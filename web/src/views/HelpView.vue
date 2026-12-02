@@ -54,7 +54,7 @@
       <button type="button" class="card feature" @click="$router.push('/plan')">
         <Cat :size="20" />
         <strong>貓耳小員的請求</strong>
-        <span>依貓耳小員的請求優先排入產品</span>
+        <span>貼上遊戲截圖自動辨識請求產品</span>
       </button>
     </div>
 

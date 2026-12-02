@@ -41,7 +41,21 @@
           <span class="badge">不保證是最佳方案</span>
         </div>
         <p class="muted favor-hint">選擇貓耳小員這週請求的 3 樣產品，會優先排入這些產品。</p>
-        <div class="solve-favor-body">
+        <div class="favor-mode segmented" role="group" aria-label="輸入方式">
+          <button type="button" :class="{ active: favorMode === 'scan' }" @click="favorMode = 'scan'">
+            <ImageUp :size="16" />從截圖讀取
+          </button>
+          <button type="button" :class="{ active: favorMode === 'manual' }" @click="favorMode = 'manual'">
+            <ListChecks :size="16" />手動選擇
+          </button>
+        </div>
+        <favor-scan
+          v-if="favorMode === 'scan'"
+          :solver="solver"
+          :active="isSolveFavor && favorMode === 'scan'"
+          @apply="(ids: number[]) => applyScannedFavors(-1, ids)"
+        />
+        <div v-else class="solve-favor-body">
           <div class="solve-favor-item mji-step-box" v-for="(item, index) in solveFavors" :key="index" @click="editFavor(-1, index)">
             <icon class="item" :class="getFavorIcon(item.id)" />
             <div class="favor-item-body">
@@ -60,11 +74,13 @@
         >
           <span class="mji mji-text-orange mji-text-small" v-if="solveFavors[2]?.id === 77" style="margin-right: 1em;">水晶像需要手動調整</span>
           <button
-            class="mji mji-text-brown"
+            v-if="favorMode === 'manual'"
+            class="btn btn-primary"
+            type="button"
             @click="createPlanFromFavor"
             :disabled="solveFavors.length < 3"
           >
-            求解
+            <Sparkles :size="17" />依請求排班
           </button>
         </div>
       </div>    
@@ -88,6 +104,16 @@
           <span>{{ progressText }}%</span>
           <span>已經過 {{ timeElapse }}・預計 {{ timeEstimate }}</span>
         </div>
+      </div>
+    </popup>
+    <popup v-if="scanPlan >= 0" @close="scanPlan = -1">
+      <div class="mji-wooden-plate">
+        <div class="mji-title mji-text-brown">從截圖讀取貓耳小員的請求</div>
+        <favor-scan
+          :solver="solverOf(workerPlans[scanPlan]) || solver"
+          :active="scanPlan >= 0"
+          @apply="(ids: number[]) => applyScannedFavors(scanPlan, ids)"
+        />
       </div>
     </popup>
     <popup v-show="recipePicker" @close="recipePicker = false">
@@ -153,6 +179,7 @@
         @edit-steps="(day: number) => editStep(key, day)"
         @del-steps="(day: number) => delStep(key, day)"
         @edit-favor="(index: number) => editFavor(key, index)"
+        @scan-favor="scanPlan = key"
       />
       </template>
       <div v-if="workerPlans.length === 0" class="card empty">
@@ -186,7 +213,9 @@ import Dialog from "@/components/Dialog.vue";
 import LoadingSpinner from "@/components/LoadingSpinner.vue";
 import ItemSelection from "@/components/ItemSelection.vue";
 import { CraftworkData } from "@/data/data";
-import { Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download } from "lucide-vue-next";
+import { Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download, ImageUp, ListChecks } from "lucide-vue-next";
+import FavorScan from "@/components/FavorScan.vue";
+import { favorNum } from "@/model/favorScan";
 @Component({
   components: {
     Plan: Plan,
@@ -195,7 +224,8 @@ import { Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download } fr
     Popup: Dialog,
     Loading: LoadingSpinner,
     ItemSelection: ItemSelection,
-    Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download,
+    Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download, ImageUp, ListChecks,
+    FavorScan,
   }
 })
 export default class PlanView extends Vue {
@@ -421,6 +451,27 @@ export default class PlanView extends Vue {
   }
 
   solveFavors: FavorItem[] = [];
+
+  /** 請求對話框目前的輸入方式 */
+  favorMode: "scan" | "manual" = "scan";
+
+  /** 正在從截圖讀取請求的排班表（-1 = 無） */
+  scanPlan = -1;
+
+  /**
+   * 套用截圖辨識出的三樣請求產品
+   * @param plan -1 = 「依請求排班」對話框；否則為排班表索引
+   */
+  applyScannedFavors(plan: number, ids: number[]) {
+    const items = ids.map(id => new FavorItem(id, favorNum(this.solver.Recipes[id].Time)));
+    if (plan < 0) {
+      this.solveFavors = items;
+      this.favorMode = "manual";
+    } else {
+      this.workerPlans[plan].favors = items;
+      this.scanPlan = -1;
+    }
+  }
 
   applyFavor(id: number) {
     let num = 6;
@@ -831,6 +882,19 @@ class WorkerPlan {
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.favor-mode {
+  display: flex;
+  margin-bottom: 12px;
+
+  button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
 }
 
 .favor-hint {

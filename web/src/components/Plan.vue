@@ -149,6 +149,9 @@
               <Plus :size="17" /><span>加入貓耳小員的請求</span>
             </button>
           </div>
+          <button class="btn btn-sm favor-scan-btn" type="button" title="從截圖讀取請求" @click="$emit('scan-favor')">
+            <ImageUp :size="17" /><span class="hide-xs">截圖讀取</span>
+          </button>
         </div>
       </div>
     </div>
@@ -181,15 +184,15 @@ import ingredients from "./Ingredients.vue";
 import Steps from "./Steps.vue";
 import { Utils } from "@/model/data";
 import { CraftworkData } from "@/data/data";
-import { Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown } from "lucide-vue-next";
+import { Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp } from "lucide-vue-next";
 @Component({
   components: {
     StepsComp: Steps,
     IngridComp: ingredients,
     Close: Close,
-    Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown,
+    Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp,
   },
-  emits: ["addSteps", "delSteps", "remove"]
+  emits: ["addSteps", "delSteps", "remove", "scan-favor"]
 })
 export default class PlanView extends Vue {
   @Prop()
@@ -790,6 +793,12 @@ export default class PlanView extends Vue {
       }
     }
   }
+}
+
+.favor-scan-btn {
+  flex: none;
+  align-self: center;
+  min-height: 52px !important;
 }
 
 /* ---------- 材料 ---------- */
