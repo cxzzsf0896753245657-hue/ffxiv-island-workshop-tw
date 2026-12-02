@@ -1,0 +1,511 @@
+<template>
+  <div class="app-shell">
+    <!-- 桌機 / 平板：側邊導覽 -->
+    <aside class="sidebar" aria-label="主要導覽">
+      <RouterLink to="/plan" class="brand">
+        <span class="brand-mark"><Hammer :size="18" /></span>
+        <span class="brand-text">
+          <strong>無人島工坊求解器</strong>
+          <small>繁體中文版</small>
+        </span>
+      </RouterLink>
+      <nav class="side-nav">
+        <RouterLink
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          :title="item.label"
+          class="side-link"
+          :class="{ active: isActive(item) }"
+          :aria-current="isActive(item) ? 'page' : undefined"
+        >
+          <component :is="item.icon" :size="24" :stroke-width="isActive(item) ? 2.25 : 1.75" />
+          <span>{{ item.side }}</span>
+        </RouterLink>
+      </nav>
+      <div class="side-bottom">
+        <RouterLink v-if="inited" to="/pred" class="week-card">
+          <span class="week-num">第 {{ solver.week + 1 }} 週</span>
+          <span v-if="solver.isCurrentWeekPattern" class="week-state ok" title="本週趨勢已套用"><CircleCheck :size="16" />本週趨勢已套用</span>
+          <span v-else class="week-state custom" title="使用自訂趨勢"><CircleAlert :size="16" />使用自訂趨勢</span>
+        </RouterLink>
+        <button class="theme-toggle" type="button" :title="'外觀：' + modeName" @click="theme.cycleMode()">
+          <component :is="modeIcon" :size="18" />
+          <span>{{ modeName }}</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 手機：頂部列 -->
+    <header class="topbar">
+      <RouterLink to="/plan" class="brand compact">
+        <span class="brand-mark"><Hammer :size="16" /></span>
+        <strong>{{ currentTitle }}</strong>
+      </RouterLink>
+      <div class="topbar-actions">
+        <RouterLink v-if="inited" to="/pred" class="badge" :class="solver.isCurrentWeekPattern ? 'accent' : 'warn'">
+          第 {{ solver.week + 1 }} 週
+        </RouterLink>
+        <button class="icon-btn" type="button" :aria-label="'外觀：' + modeName" @click="theme.cycleMode()">
+          <component :is="modeIcon" :size="20" />
+        </button>
+      </div>
+    </header>
+
+    <main class="main" :step-style="style">
+      <RouterView
+        v-if="inited"
+        :solver="solver"
+        class="body"
+        :step-style="style"
+      />
+      <div v-else class="body-loading">
+        <Loading />
+        <template v-if="errMessage">
+          <h2>求解器載入失敗</h2>
+          <p class="muted">{{ errMessage }}</p>
+          <button class="btn" type="button" @click="reload">重新整理</button>
+        </template>
+        <template v-else>
+          <h2>正在載入求解器…</h2>
+          <p class="muted">第一次開啟需要幾秒鐘。若一直沒有反應，請重新整理頁面。</p>
+        </template>
+      </div>
+
+      <footer class="site-footer">
+        <p>
+          原作：<a href="https://github.com/ffxiv-cyou/ffxiv-island-sanctuary-craftwork" target="_blank" rel="noopener">ffxiv-cyou / 無人島工坊求解器</a>
+          ・產品、材料名稱與遊戲用語依繁中服遊戲資料
+        </p>
+        <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved. 本站為玩家自製工具，與 SQUARE ENIX 無關；遊戲圖片與資料版權屬於 SQUARE ENIX。</p>
+      </footer>
+    </main>
+
+    <!-- 手機：底部分頁 -->
+    <nav class="tabbar" aria-label="主要導覽">
+      <RouterLink
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="tab"
+        :class="{ active: isActive(item) }"
+        :aria-current="isActive(item) ? 'page' : undefined"
+      >
+        <component :is="item.icon" :size="22" :stroke-width="isActive(item) ? 2.25 : 1.75" />
+        <span>{{ item.short }}</span>
+      </RouterLink>
+    </nav>
+
+    <Onboarding v-if="inited && showOnboarding" :solver="solver" @close="closeOnboarding" />
+
+    <ItemDetail
+      v-if="solver.config.showItemPopup"
+      :id="hoverID"
+      ref="detail"
+      :solver="solver"
+      :style="{ 'top': top + 'px', 'left': left + 'px' }"
+    />
+  </div>
+</template>
+
+<script lang="ts">
+import { Component, Vue } from "vue-facing-decorator";
+import { SolverProxy } from "./model/solver";
+import { themeState, ModeOptions } from "./model/theme";
+import "purecss";
+import "@/assets/icons.css";
+import "@/assets/mji.css";
+import "@/assets/theme.css";
+import LoadingSpinner from "./components/LoadingSpinner.vue";
+import ItemDetailComponent from "./components/ItemDetail.vue";
+import Onboarding from "./components/Onboarding.vue";
+import {
+  CalendarDays, TrendingUp, Calculator, Settings, BookOpen, Hammer,
+  Sun, Moon, Monitor, CircleCheck, CircleAlert,
+} from "lucide-vue-next";
+
+const ONBOARD_KEY = "MJICraftworksOnboarded";
+
+interface NavItem { to: string; label: string; side: string; short: string; icon: any; match: string[] }
+
+@Component({
+  components: {
+    Loading: LoadingSpinner,
+    ItemDetail: ItemDetailComponent,
+    Onboarding,
+    Hammer, CircleCheck, CircleAlert,
+  }
+})
+export default class App extends Vue {
+  solver: SolverProxy = new SolverProxy();
+  theme = themeState;
+
+  inited = false;
+  errMessage = "";
+  showOnboarding = false;
+
+  navItems: NavItem[] = [
+    { to: "/plan", label: "排班表", side: "排班表", short: "排班", icon: CalendarDays, match: ["/plan"] },
+    { to: "/pred", label: "需求與趨勢", side: "需求趨勢", short: "趨勢", icon: TrendingUp, match: ["/pred", "/pat"] },
+    { to: "/solver", label: "單日求解", side: "單日求解", short: "求解", icon: Calculator, match: ["/solver"] },
+    { to: "/setting", label: "設定", side: "設定", short: "設定", icon: Settings, match: ["/setting"] },
+    { to: "/help", label: "使用說明", side: "說明", short: "說明", icon: BookOpen, match: ["/help"] },
+  ];
+
+  mounted() {
+    this.solver.init().then(() => {
+      this.inited = true;
+      try {
+        this.showOnboarding = !localStorage.getItem(ONBOARD_KEY);
+      } catch (e) {
+        this.showOnboarding = false;
+      }
+    }).catch((err: ErrorEvent) => {
+      this.errMessage = err.message;
+    });
+  }
+
+  isActive(item: NavItem) {
+    const path = this.$route.path;
+    return item.match.some(m => path === m || path.startsWith(m + "/"));
+  }
+
+  get currentTitle() {
+    const item = this.navItems.find(i => this.isActive(i));
+    return item ? item.label : "無人島工坊求解器";
+  }
+
+  get modeName() {
+    return ModeOptions.find(m => m.id === this.theme.mode)?.name ?? "";
+  }
+
+  get modeIcon() {
+    return this.theme.mode === "system" ? Monitor : (this.theme.mode === "dark" ? Moon : Sun);
+  }
+
+  closeOnboarding() {
+    this.showOnboarding = false;
+    try { localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) { /* ignore */ }
+  }
+
+  reload() {
+    location.reload();
+  }
+
+  get style() {
+    return this.solver.config.styleStepWidth ? "monospace" : "";
+  }
+
+  get top() {
+    let y = this.solver.event.HoverPosY;
+    let h = ((this.$refs['detail'] as ItemDetailComponent)?.$el as HTMLElement)?.offsetHeight ?? 0;
+    let maxY = document.documentElement.clientHeight - 30;
+    if (y + h > maxY) {
+      y = maxY - h;
+    }
+    return y;
+  }
+
+  get left() {
+    return this.solver.event.HoverPosX;
+  }
+
+  get hoverID() {
+    return this.solver.event.HoverRecipeID;
+  }
+}
+</script>
+
+<style lang="scss">
+.app-shell {
+  min-height: 100vh;
+}
+
+/* ---------- 側邊欄（窄欄：圖示在上、文字在下） ---------- */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px 8px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 0 12px;
+  color: var(--text);
+  text-decoration: none;
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .brand-text {
+    display: none;
+  }
+
+  &.compact {
+    justify-content: flex-start;
+    padding: 0;
+    gap: 8px;
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+    }
+    strong {
+      font-size: 18px;
+    }
+  }
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 64px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  &.active {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    font-weight: 700;
+  }
+}
+
+.side-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.week-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  text-align: center;
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  .week-num {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .week-state {
+    display: inline-flex;
+    font-size: 0;
+
+    &.ok {
+      color: var(--positive);
+    }
+    &.custom {
+      color: var(--warn-text);
+    }
+  }
+}
+
+.theme-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 12px / 1.2 var(--font);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+/* ---------- 主內容 ---------- */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.body {
+  flex: 1;
+  width: 100%;
+  padding: 28px clamp(16px, 2vw, 32px) 24px;
+}
+
+.body-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 40px 20px;
+
+  h2 {
+    font-size: 18px;
+  }
+  p {
+    margin: 0;
+  }
+  .lds-spinner div::after {
+    background: var(--accent);
+  }
+}
+
+.site-footer {
+  padding: 20px clamp(16px, 2vw, 32px) 28px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+
+  p {
+    margin: 0;
+  }
+  a {
+    color: var(--text-2);
+  }
+}
+
+/* ---------- 手機頂部列 / 底部分頁 ---------- */
+.topbar,
+.tabbar {
+  display: none;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--topbar-h);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .badge {
+      text-decoration: none;
+    }
+  }
+}
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-3);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+
+    &.active {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+  }
+  .topbar,
+  .tabbar {
+    display: flex;
+  }
+  .main {
+    margin-left: 0;
+    min-height: calc(100vh - var(--topbar-h));
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+  .body {
+    padding: 16px 14px 20px;
+  }
+  .page-header {
+    margin-bottom: 14px;
+
+    h1 {
+      display: none;
+    }
+  }
+}
+</style>

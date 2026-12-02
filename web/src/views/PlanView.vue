@@ -1,0 +1,893 @@
+<template>
+  <div class="plan-view page">
+    <div class="page-header">
+      <div>
+        <h1>排班表</h1>
+        <p class="subtitle">
+          使用第 {{ solver.week + 1 }} 週的需求趨勢計算
+          <RouterLink to="/pred" class="subtle-link">檢查趨勢</RouterLink>
+        </p>
+      </div>
+      <div class="page-actions">
+        <button class="btn" type="button" title="依貓耳小員的請求排班" @click="isSolveFavor = true">
+          <Cat :size="18" /><span class="hide-xs">貓耳小員的請求</span>
+        </button>
+        <button class="btn" type="button" @click="createPlan">
+          <Plus :size="18" />空白排班表
+        </button>
+        <button class="btn" type="button" title="本週與下週各排一份" @click="createPlanFromSolve(2)">
+          <CalendarRange :size="18" />兩週一起排
+        </button>
+        <button class="btn btn-primary" type="button" @click="createPlanFromSolve(1)">
+          <Sparkles :size="18" />一鍵排班
+        </button>
+      </div>
+    </div>
+    <popup
+      v-show="solverDialog"
+      @close="close"
+    >
+      <simple-solver
+        ref="ssolver"
+        class="solver"
+        :solver="editSolver || solver"
+        @apply="applyWorkerSteps"
+      />
+    </popup>
+    <popup v-show="isSolveFavor" @close="isSolveFavor = false">
+      <div class="mji-wooden-plate">
+        <div class="mji-title mji-text-brown">
+          依貓耳小員的請求排班
+          <span class="badge">不保證是最佳方案</span>
+        </div>
+        <p class="muted favor-hint">選擇貓耳小員這週請求的 3 樣產品，會優先排入這些產品。</p>
+        <div class="solve-favor-body">
+          <div class="solve-favor-item mji-step-box" v-for="(item, index) in solveFavors" :key="index" @click="editFavor(-1, index)">
+            <icon class="item" :class="getFavorIcon(item.id)" />
+            <div class="favor-item-body">
+              <span>{{getFavorName(item.id)}}</span>
+            </div>
+          </div>
+          <div class="solve-favor-item" v-if="solveFavors.length < 3" @click="editFavor(-1, solveFavors.length)">
+            <button class="plan-add">
+              <icon class="sched sched-add" />
+            </button>
+          </div>
+        </div>
+        <div
+          class="mji-footer"
+          style="text-align: right;"
+        >
+          <span class="mji mji-text-orange mji-text-small" v-if="solveFavors[2]?.id === 77" style="margin-right: 1em;">水晶像需要手動調整</span>
+          <button
+            class="mji mji-text-brown"
+            @click="createPlanFromFavor"
+            :disabled="solveFavors.length < 3"
+          >
+            求解
+          </button>
+        </div>
+      </div>    
+    </popup>
+    <popup
+      v-show="isLoading"
+      :no-close="true"
+    >
+      <div class="card solve-progress">
+        <div class="progress-head">
+          <Loader :size="22" class="spin" />
+          <div>
+            <h2>正在計算{{ progressWeekLabel }}的最佳排班…</h2>
+            <p class="muted">已比較 {{ progress }} / {{ totalProgress }} 種排法</p>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" :aria-valuenow="progress" :aria-valuemax="totalProgress">
+          <div class="progress-fill" :style="{ width: progressText + '%' }" />
+        </div>
+        <div class="progress-label">
+          <span>{{ progressText }}%</span>
+          <span>已經過 {{ timeElapse }}・預計 {{ timeEstimate }}</span>
+        </div>
+      </div>
+    </popup>
+    <popup v-show="recipePicker" @close="recipePicker = false">
+      <item-selection :solver="solver" @on-select="applyFavor" :filter-override="currentFavor + 1"/>
+    </popup>
+    <popup
+      v-if="shareCode"
+      :no-close="true"
+    >
+      <div class="plan-share-view">
+        <plan
+          v-if="shareCode"
+          :solver="solver"
+          :worker-steps="shareSteps"
+          :hide-share="true"
+          :hide-btn="true"
+          :favors="[]"
+        >
+          <template #header>
+            <div class="mji-title">
+              <span class="mji-text-brown">別人分享的排班表</span>
+              <span class="muted mji-text-small">收益依你目前的需求趨勢計算，可能與分享者看到的不同</span>
+            </div>
+          </template>
+          <template #footer>
+            <div
+              class="mji-footer"
+              style="text-align: right;"
+            >
+              <button
+                class="btn"
+                type="button"
+                @click="$router.push('/plan')"
+              >
+                取消
+              </button>
+              <button
+                class="btn btn-primary"
+                type="button"
+                @click="importPlan"
+              >
+                <Download :size="18" />加入我的排班表
+              </button>
+            </div>
+          </template>
+        </plan>
+      </div>
+    </popup>
+    <div class="plan-list">
+      <template v-for="(plan, key) in workerPlans" :key="key">
+      <div v-if="!solverOf(plan)" class="card plan-loading">
+        <Loader :size="20" class="spin" />正在準備第 {{ (plan.week ?? 0) + 1 }} 週的資料…
+      </div>
+      <plan
+        v-else
+        :solver="solverOf(plan)"
+        :worker-steps="plan.steps"
+        :removeable="true"
+        :favors="plan.favors"
+        :index="key"
+        :week-label="weekLabel(plan)"
+        @remove="removePlan(key)"
+        @edit-steps="(day: number) => editStep(key, day)"
+        @del-steps="(day: number) => delStep(key, day)"
+        @edit-favor="(index: number) => editFavor(key, index)"
+      />
+      </template>
+      <div v-if="workerPlans.length === 0" class="card empty">
+        <span class="empty-icon"><CalendarDays :size="28" /></span>
+        <h2>還沒有排班表</h2>
+        <p>按「一鍵排班」自動算出這週收益最高的排法；「兩週一起排」會同時排好本週與下週。也可以建立空白排班表自己排。</p>
+        <div class="actions">
+          <button class="btn btn-primary btn-lg" type="button" @click="createPlanFromSolve(1)">
+            <Sparkles :size="18" />一鍵排班
+          </button>
+          <button class="btn btn-lg" type="button" @click="createPlanFromSolve(2)">
+            <CalendarRange :size="18" />兩週一起排
+          </button>
+          <button class="btn btn-lg" type="button" @click="createPlan">
+            <Plus :size="18" />空白排班表
+          </button>
+        </div>
+        <p class="mji-text-small">排班表會存在這個瀏覽器，下次打開還在。</p>
+      </div>
+    </div>
+  </div>
+</template>
+<script lang="ts">
+import Close from "@/components/Close.vue";
+import SimpleSolver from "@/components/SimpleSolver.vue";
+import { FromShareCode, parsePlanV1, parsePlanV2 } from "@/model/share";
+import { WorkerSteps, type SolverProxy, FavorItem } from "@/model/solver";
+import { Component, Prop, Vue, Watch } from "vue-facing-decorator";
+import Plan from "../components/Plan.vue"
+import Dialog from "@/components/Dialog.vue";
+import LoadingSpinner from "@/components/LoadingSpinner.vue";
+import ItemSelection from "@/components/ItemSelection.vue";
+import { CraftworkData } from "@/data/data";
+import { Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download } from "lucide-vue-next";
+@Component({
+  components: {
+    Plan: Plan,
+    SimpleSolver: SimpleSolver,
+    Close: Close,
+    Popup: Dialog,
+    Loading: LoadingSpinner,
+    ItemSelection: ItemSelection,
+    Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download,
+  }
+})
+export default class PlanView extends Vue {
+  @Prop()
+  solver!: SolverProxy;
+
+  /**
+   * 分享的排班表
+   */
+  shareSteps: WorkerSteps[][] = [];
+
+  /**
+   * 排班表儲存
+   */
+  workerPlans: WorkerPlan[] = [];
+
+  /**
+   * 求解器當前排班表ID
+   */
+  currentPlan: number = 0;
+
+  /**
+   * 求解器當前日期
+   */
+  currentDay: number = 0;
+
+  /**
+   * 求解器當前索引ID
+   */
+  currentFavor: number = 0;
+
+  get shareCode() {
+    return this.$route.params["share"];
+  }
+
+  get workerNum() {
+    return this.solver.config.workers;
+  }
+
+  get seqNum() {
+    return this.solver.config.differentWorkers;
+  }
+
+  /**
+   * 求解器視窗狀態
+   */
+  solverDialog = false;
+
+  /**
+   * 求解整週的狀態
+   */
+  isLoading = false;
+
+  /**
+   * 貓票選擇狀態
+   */
+  isSolveFavor = false;
+
+  /**
+   * 配方選擇器狀態
+   */
+  recipePicker = false;
+
+  /**
+   * 當前時間
+   */
+  now = 0;
+
+  /**
+   * 當前求解進度
+   */
+  progress = 0;
+
+  /**
+   * 總進度
+   */
+  totalProgress = 1;
+
+  get progressText() {
+    return Math.round(this.progress / this.totalProgress * 100);
+  }
+
+  /**
+   * 開始求解時間
+   */
+  beginTime = 0;
+
+  /**
+   * 上次求解進度更新時間
+   */
+  lastProgressTime = 0;
+
+  /**
+   * 已經過時間
+   */
+  get timeElapse() {
+    if (this.now === 0) return "0:00";
+    let sec = (this.now - this.beginTime) / 1000;
+    return Math.floor(sec / 60) + ":" + this.getText(Math.floor(sec % 60));
+  }
+  /**
+   * 預計求解時間
+   */
+  get timeEstimate() {
+    if (this.lastProgressTime === 0 || this.progress === 0) {
+      let sec = (this.now - this.beginTime) / 1000;
+      if (sec < 0) return "N/A";
+      sec *= this.totalProgress;
+      let min = Math.ceil(sec / 300) * 5;
+      return min + "分鐘以內";
+    };
+    let full = (this.lastProgressTime - this.beginTime) / 1000 / (this.progress / this.totalProgress);
+    return Math.floor(full / 60) + "分鐘";
+  }
+
+  getText(num: number) {
+    let text = String(num);
+    if (text.length < 2)
+      return "0" + text;
+    return text;
+  }
+
+  updateNow() {
+    this.now = new Date().getTime();
+  }
+
+  /**
+   * 編輯指定排班表的指定天數的排班
+   * @param id 排班表Index
+   * @param day 天數
+   */
+  async editStep(id: number, day: number) {
+    this.currentPlan = id;
+    this.currentDay = day;
+    const s = this.solverOf(this.workerPlans[id]) ?? this.solver;
+    this.editSolver = s;
+    await this.$nextTick();
+
+    let origDemands = s.predictDemands[day];
+    let demands = [];
+    for (let i = 0; i < origDemands.length; i++) {
+      demands.push(origDemands[i]);
+    }
+    let tension = 0;
+    let plan = this.workerPlans[id].steps;
+
+    // 計算工坊氣勢疊加
+    for (let i = 0; i < day; i++) {
+      let dayPlan = plan[i];
+      for (let j = 0; j < dayPlan.length; j++) {
+        const workers = dayPlan[j];
+        if (workers.steps.length > 0)
+          tension += (workers.steps.length - 1) * workers.worker;
+      }
+    }
+
+    // 計算需求變動
+    for (let i = 0; i < (s.config.totalDemand ? plan.length : day); i++) {
+      let dayPlan = plan[i];
+      if (i === day) continue;
+      for (let j = 0; j < dayPlan.length; j++) {
+        const workers = dayPlan[j];
+        for (let k = 0; k < workers.steps.length; k++) {
+          const step = workers.steps[k];
+          demands[step] -= ((k == 0) ? 1 : 2) * workers.worker;
+        }
+      }
+    }
+
+    // 計算已經做完的貓耳小員的請求
+    let favors: FavorItem[] = []; 
+    this.workerPlans[id].favors.forEach(item => {
+      favors.push(item.clone());
+    });
+
+    plan.forEach((steps, d) => {
+      if (d != day)
+        steps.forEach(step => favors.forEach(favor => favor.apply(step)));
+    });
+    favors.forEach(item => item.num = Math.max(item.num, 0));
+
+    // 獲取已有sets
+    let setWorker = [...plan[day]];
+
+    this.solverDialog = true;
+    (this.$refs["ssolver"] as SimpleSolver).solveBatch(demands, setWorker, tension, favors);
+  }
+
+  /**
+   * 應用排班表
+   * @param steps 步驟
+   */
+  applyWorkerSteps(steps: WorkerSteps[]) {
+    this.close();
+    this.workerPlans[this.currentPlan].steps[this.currentDay] = steps;
+    this.onStepChange();
+  }
+
+  /**
+   * 關閉求解器彈窗
+   */
+  close() {
+    this.solverDialog = false;
+  }
+
+  /**
+   * 為排班表刪除某天的內容
+   * @param id 排班表Index
+   * @param day 天數
+   */
+  delStep(id: number, day: number) {
+    this.workerPlans[id].steps[day] = [];
+    this.onStepChange();
+  }
+
+  /**
+   * 編輯指定的請求專案
+   */
+  editFavor(id: number, index: number) {
+    this.currentPlan = id;
+    this.currentFavor = index;
+    this.recipePicker = true;
+  }
+
+  solveFavors: FavorItem[] = [];
+
+  applyFavor(id: number) {
+    let num = 6;
+    switch(this.solver.Recipes[id].Time) {
+      case 4:
+      case 8:
+        num = 8;
+        break;
+      case 6:
+        num = 6;
+        break;
+    }
+    if (this.currentPlan < 0) {
+      this.solveFavors[this.currentFavor] = new FavorItem(id, num);
+    } else {
+      this.workerPlans[this.currentPlan].favors[this.currentFavor] = new FavorItem(id, num);
+    }
+    this.recipePicker = false;
+  }
+  
+  getFavorIcon(id: number) {
+    return "item-" +  this.solver.Recipes[id].Icon;
+  }
+
+  getFavorName(id: number) {
+    return CraftworkData.DisplayName(this.solver.Recipes[id].Name);
+  }
+
+  /**
+   * 從儲存中載入歷史排班表
+   */
+  load() {
+    let arr = [];
+  
+    // v4: 帶貓票
+    let planWithFavorStr = localStorage.getItem("MJIPlanWithFavors");
+    if (planWithFavorStr) {
+      let obj = JSON.parse(planWithFavorStr);
+      for (let i = 0; i < obj.length; i++) { // index
+        let plan = new WorkerPlan([]);
+        let steps = obj[i].steps;
+        for (let j = 0; j < steps.length; j++) { // day
+          let day = [];
+          for (let k = 0; k < steps[j].length; k++) { // seq
+            day.push(new WorkerSteps(steps[j][k].worker, steps[j][k].steps));
+          }
+          plan.steps.push(day);
+        }
+        let favors = obj[i].favors;
+        for (let j = 0; j < favors.length; j++) {
+          plan.favors.push(new FavorItem(favors[j].id, favors[j].num));
+        }
+        if (typeof obj[i].week === "number")
+          plan.week = obj[i].week;
+        arr.push(plan);
+      }
+    }
+
+    // v3: 多排班表多工坊
+    let workerPlanStr = localStorage.getItem("MJIWorkerPlans");
+    if (workerPlanStr) {
+      let obj = JSON.parse(workerPlanStr);
+      localStorage.removeItem("MJIWorkerPlans");
+      for (let i = 0; i < obj.length; i++) { // index
+        let plan = [];
+        for (let j = 0; j < obj[i].length; j++) { // day
+          let day = [];
+          for (let k = 0; k < obj[i][j].length; k++) { // seq
+            day.push(new WorkerSteps(obj[i][j][k].worker, obj[i][j][k].steps));
+          }
+          plan.push(day);
+        }
+        arr.push(new WorkerPlan(plan));
+      }
+    }
+
+    // 老舊資料遷移
+    // v2: 多排班表版本
+    let planStr = localStorage.getItem("MJIPlans");
+    if (planStr) {
+      let plans = JSON.parse(planStr);
+      localStorage.removeItem("MJIPlans");
+      for (let i = 0; i < plans.length; i++) {
+        arr.push(new WorkerPlan(this.planMigrate(plans[i])));
+      }
+    }
+
+    // v1: 單排班表版本
+    let str = localStorage.getItem("MJIPlanItem");
+    if (str) {
+      arr.push(new WorkerPlan(this.planMigrate(JSON.parse(str))));
+      localStorage.removeItem("MJIPlanItem");
+    }
+
+    this.workerPlans = arr;
+    this.resizePlan();
+    this.save();
+  }
+
+  /**
+   * 儲存當前排班表
+   */
+  @Watch("workerPlans", { deep: true })
+  save() {
+    localStorage.setItem("MJIPlanWithFavors", JSON.stringify(this.workerPlans));
+  }
+
+  /**
+   * 新建一個排班表
+   */
+  createPlan() {
+    this.workerPlans.push(WorkerPlan.Empty());
+    this.onStepChange();
+  }
+
+  /**
+   * 刪除排班表
+   * @param id 排班表Index
+   */
+  removePlan(id: number) {
+    this.workerPlans.splice(id, 1);
+    this.onStepChange();
+  }
+
+  /**
+   * 匯入排班表
+   */
+  importPlan() {
+    this.workerPlans.push(new WorkerPlan(this.shareSteps));
+    this.resizePlan();
+    this.save();
+    this.closePlan();
+  }
+
+  closePlan() {
+    this.$router.push('/plan');
+  }
+
+  /**
+   * 排班表變動後儲存
+   */
+  onStepChange() {
+    if (!this.shareCode) {
+      // this.save();
+    }
+  }
+
+  /**
+   * 分享程式碼變動後更新
+   */
+  @Watch("shareCode")
+  onShareCodeChange() {
+    if (!this.shareCode)
+      return;
+
+    let binary = FromShareCode(this.shareCode as string);
+    if (binary[0] < 0x80) {
+      this.shareSteps = this.planMigrate(parsePlanV1(binary));
+    } else {
+      this.shareSteps = parsePlanV2(binary);
+    }
+  }
+
+  /**
+   * 新建一個排班表
+   */
+  /**
+   * 各週的獨立計算環境（下週以後）
+   */
+  weekViews: Record<number, SolverProxy> = {};
+
+  /**
+   * 目前「編輯這天」使用的計算環境
+   */
+  editSolver: SolverProxy | null = null;
+
+  progressWeekLabel = "本週";
+
+  /**
+   * 排班表使用的計算環境：下週以後的排班表用該週的趨勢，其餘用目前設定
+   */
+  solverOf(plan: WorkerPlan): SolverProxy | undefined {
+    if (plan.week !== undefined && plan.week > this.solver.week)
+      return this.weekViews[plan.week];
+    return this.solver;
+  }
+
+  weekLabel(plan: WorkerPlan): string | undefined {
+    if (plan.week === undefined) return undefined;
+    const cur = this.solver.week;
+    const tag = plan.week === cur ? "本週" : plan.week === cur + 1 ? "下週" : plan.week < cur ? "已過" : "之後";
+    return `第 ${plan.week + 1} 週（${tag}）`;
+  }
+
+  async ensureWeekViews() {
+    for (const plan of this.workerPlans) {
+      const w = plan.week;
+      if (w !== undefined && w > this.solver.week && !this.weekViews[w]) {
+        const view = await this.solver.forWeek(w);
+        this.weekViews[w] = view;
+      }
+    }
+  }
+
+  /**
+   * 一鍵排班
+   * @param weeks 1 = 本週；2 = 本週與下週各一份
+   */
+  async createPlanFromSolve(weeks: number = 1) {
+    this.isLoading = true;
+    this.progress = 0;
+    this.beginTime = new Date().getTime();
+    this.lastProgressTime = 0;
+    this.updateNow();
+    let handler = setInterval(this.updateNow, 1000);
+
+    try {
+      const cur = this.solver.week;
+      const multi = this.solver.config.differentWorkers > 1;
+      const per = multi ? 30 : 1;
+      this.totalProgress = per * weeks;
+
+      for (let k = 0; k < weeks; k++) {
+        const week = cur + k;
+        this.progressWeekLabel = weeks > 1 ? `第 ${week + 1} 週（${k === 0 ? "本週" : "下週"}）` : "本週";
+        const s = await this.solver.forWeek(week);
+        if (week > cur) this.weekViews[week] = s;
+
+        let maxSteps: WorkerSteps[][] = [];
+        if (multi) {
+          const [, steps] = await s.solveWeekParallel(s.config.defaultBanList, (done) => {
+            this.progress = k * per + done;
+            this.lastProgressTime = new Date().getTime();
+          });
+          maxSteps = steps;
+        } else {
+          maxSteps = await s.solveWeek(s.config.defaultBanList);
+          this.progress = (k + 1) * per;
+          this.lastProgressTime = new Date().getTime();
+        }
+
+        let empty: WorkerSteps[][] = [[]];
+        const plan = new WorkerPlan(empty.concat(maxSteps));
+        plan.week = week;
+        this.workerPlans.push(plan);
+      }
+      this.onStepChange();
+    } finally {
+      this.isLoading = false;
+      clearInterval(handler);
+    }
+  }
+
+  /**
+   * 新建一個排班表
+   */
+   async createPlanFromFavor() {
+    this.isSolveFavor = false;
+    this.isLoading = true;
+    this.progress = 0;
+    this.beginTime = new Date().getTime();
+    this.lastProgressTime = 0;
+    this.updateNow();
+    let handler = setInterval(this.updateNow, 1000);
+
+    this.totalProgress = 1;
+    let maxSteps = await this.solver.solveWeekFavor(this.solver.config.defaultBanList, this.solveFavors);
+
+    let empty: WorkerSteps[][] = [[]];
+    let plan = new WorkerPlan(empty.concat(maxSteps));
+    plan.week = this.solver.week;
+    plan.favors = this.solveFavors;
+    this.workerPlans.push(plan);
+    this.onStepChange();
+
+    this.isLoading = false;
+    clearInterval(handler);
+  }
+
+
+  planMigrate(steps: number[][]): WorkerSteps[][] {
+    let arr = [];
+    for (let i = 0; i < steps.length; i++) {
+      arr.push([new WorkerSteps(this.workerNum, steps[i])]);
+    }
+    return arr;
+  }
+
+  // @Watch("seqNum")
+  resizePlan() {
+    for (let i = 0; i < this.workerPlans.length; i++) {
+      let plan = this.workerPlans[i].steps;
+      for (let j = 0; j < plan.length; j++) {
+        const day = plan[j];
+        for (let k = 0; k < day.length; k++) {
+          if (day[k].steps.length === 0) {
+            day.splice(k, 1);
+            k--;
+          }
+        }
+      }
+    }
+    // console.log("resize plan", this.workerPlans);
+  }
+
+  mounted() {
+    this.load();
+    this.ensureWeekViews();
+    this.onShareCodeChange();
+  }
+}
+
+class WorkerPlan {
+  public steps: WorkerSteps[][] = [];
+  public favors: FavorItem[] = [];
+  /** 這份排班表對應的無人島週次；未設定表示使用目前設定 */
+  public week?: number;
+
+  constructor(steps: WorkerSteps[][]) {
+    this.steps = steps;
+  }
+
+  static Empty(): WorkerPlan {
+    let arr = [];
+    for (let i = 0; i < 7; i++) {
+      let subarr: WorkerSteps[] = [];
+      arr.push(subarr);
+    }
+    return new WorkerPlan(arr);
+  }
+}
+</script>
+<style lang="scss">
+.subtle-link {
+  margin-left: 6px;
+  font-size: var(--fs-sm);
+}
+
+.plan-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+}
+
+.plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.plan-share-view,
+.solver {
+  width: min(1100px, calc(100vw - 48px));
+}
+
+.solver {
+  height: 85vh;
+}
+
+.solve-progress {
+  width: min(440px, calc(100vw - 32px));
+
+  .progress-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    h2 {
+      font-size: 17px;
+    }
+    p {
+      margin: 2px 0 0;
+      font-size: var(--fs-sm);
+    }
+    svg {
+      color: var(--accent);
+    }
+  }
+
+  .progress-track {
+    margin-top: 18px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 300ms var(--ease);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.favor-hint {
+  margin: -4px 0 12px;
+  font-size: var(--fs-sm);
+}
+
+.solve-favor-body {
+  width: min(360px, calc(100vw - 64px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.solve-favor-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 4px;
+  user-select: none;
+  cursor: pointer;
+  min-height: 50px;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  .favor-item-body {
+    flex: 1;
+    min-width: 0;
+    span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .plan-add {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .plan-share-view,
+  .solver {
+    width: 100%;
+  }
+  .solver {
+    height: 88vh;
+  }
+  .plan-view .page-actions {
+    width: 100%;
+
+    .btn-primary {
+      flex: 1;
+    }
+  }
+}
+</style>

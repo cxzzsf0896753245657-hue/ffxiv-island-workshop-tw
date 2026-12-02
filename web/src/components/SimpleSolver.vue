@@ -1,0 +1,744 @@
+<template>
+  <div class="solver-view mji-wooden-plate">
+    <legend class="mji-title mji-text-brown solver-head">
+      <span class="solver-title">編輯這天的工坊</span>
+      <div class="solver-control">
+        <span class="max-worker" v-if="solverMethod < 2">
+          <label
+            class="mji-text-small"
+            for="maximum-worker"
+          >佇列最大工坊數</label>
+          <input
+            id="maximum-worker"
+            v-model="maxWorkerPerQueue"
+            min="1"
+            :max="maxWorker"
+            type="number"
+          >
+        </span>
+        <span class="max-worker" v-if="solverMethod == 2">
+          <label
+            class="mji-text-small"
+            for="maximum-worker"
+          >請求工坊數</label>
+          <input
+            id="maximum-worker"
+            v-model="favorWorker"
+            min="1"
+            :max="maxWorker"
+            type="number"
+          >
+        </span>
+        <span class="solver-method mji-text-small">
+          <label for="solver-method">求解演算法</label>
+          <div class="select-wrap">
+            <select id="solver-method" v-model.number="solverMethod">
+              <option value=0>單佇列</option>
+              <option value=1>多佇列（實驗性）</option>
+              <option value=2>貓耳小員的請求</option>
+            </select>
+          </div>
+        </span>
+        <button
+          class="btn btn-primary"
+          type="button"
+          @click="apply"
+        >
+          套用到排班表
+        </button>
+      </div>
+    </legend>
+    <template v-if="hasSetWorker">
+      <legend class="mji-title mji-text-orange mji-text-small">
+        已設定佇列
+        <span
+          v-if="setValues.length > 0"
+          class="worker-value mji-text-brown"
+        >
+          <icon class="blue-coin" />{{ sumVal }}
+          (
+          <icon class="blue-coin" />{{ -sumCost }})
+          <span v-if="solver.config.showNetValue"> =
+            <icon class="blue-coin" />{{ netVal }}
+          </span>
+        </span>
+      </legend>
+      <div class="set-workers mji-info-box">
+        <div
+          v-for="(worker, index) in setValues"
+          :key="index + 1000"
+          class="set-worker"
+        >
+          <batch-view
+            :solver="solver"
+            :batch="worker"
+            :patterns="patterns"
+            :favors="favors"
+          >
+            <button
+              class="icon-btn sm danger"
+              type="button"
+              title="移除這條佇列"
+              aria-label="移除這條佇列"
+              @click="removeSet(index)"
+            >
+              <Minus :size="16" />
+            </button>
+            <div class="set-worker-num">
+              <input
+                type="number"
+                min="0"
+                :max="maxWorker"
+                :value="setSteps[index].worker"
+                @input="setWorkerNum(index, $event)"
+              >
+              <span class="cross">&times;</span>
+            </div>
+          </batch-view>
+        </div>
+      </div>
+    </template>
+    <legend
+      v-if="banList.length > 0"
+      class="mji-title mji-text-orange mji-text-small"
+    >
+      停用列表
+    </legend>
+    <div class="ban-list">
+      <div
+        v-for="(val, key) in banList"
+        :key="key"
+        class="ban-item mji-step-box"
+      >
+        <icon
+          class="item"
+          :class="iconPath(val)"
+        />
+        <span>{{ itemName(val) }}</span>
+        <close @click="removeBan(key)" />
+      </div>
+    </div>
+    <legend class="batch-header mji-title mji-text-orange mji-text-small">
+      <span class="batches-value hide-xs">總收益</span>
+      <span class="batch-worker-num">數量</span>
+      <span class="batch-value">收益</span>
+      <span>佇列</span>
+    </legend>
+    <div
+      v-if="!isFull"
+      class="batches"
+    >
+      <div
+        v-for="(batch, key1) in batches"
+        :key="key1"
+        class="mji-info-box batches-item"
+        @click="add(key1)"
+      >
+        <div class="batches-left hide-xs">
+          <span class="bench-value">
+            <icon class="blue-coin" />{{ batch.value }}
+          </span>
+          <span class="bench-cost mji-text-small">
+            (-{{ batch.cost }})
+          </span>
+        </div>
+        <div class="batches-right">
+          <batch-view
+            v-for="(steps, key2) in batch.batches"
+            :key="key1*1000+key2"
+            :solver="solver"
+            :batch="steps"
+            :removeable="true"
+            :demands="stepDemands[key1][key2]"
+            :pops="stepPops[key1][key2]"
+            :patterns="patterns"
+            :delta-val="steps.workerVal"
+            :favors="favors"
+            @remove="addBan(key1, key2, $event)"
+          >
+            <div class="batch-worker-num">
+              {{ steps.workers }}<span class="cross">&times;</span>
+            </div>
+          </batch-view>
+        </div>
+      </div>
+    </div>
+    <div v-else class="solver-full">
+      <span>這天的工坊都已安排好了，按「套用到排班表」完成。</span>
+    </div>
+    <div
+      v-if="isLoading"
+      class="loading"
+    >
+      <Loading />
+    </div>
+  </div>
+</template>
+<script lang="ts">
+import { Minus } from "lucide-vue-next";
+import { WorkerSteps, type BatchValues, type SolverProxy, BatchesValues, FavorItem } from "@/model/solver";
+import { Component, Vue, Prop, Watch } from "vue-facing-decorator";
+import BatchView from "@/components/BatchView.vue";
+import Close from "@/components/Close.vue";
+import { CraftworkData } from "@/data/data";
+import LoadingSpinner from "./LoadingSpinner.vue";
+import Steps from "./Steps.vue";
+import { Utils } from "@/model/data";
+@Component({
+  components: {
+    Minus,
+    StepsComp: Steps,
+    BatchView: BatchView,
+    Close: Close,
+    Loading: LoadingSpinner,
+  },
+  emits: ["apply"]
+})
+export default class SimpleSolver extends Vue {
+  @Prop()
+  solver!: SolverProxy;
+
+  /**
+   * 當前停用列表
+   */
+  banList: number[] = [];
+
+  /**
+   * 計算結果
+   */
+  batches: BatchesValues[] = [];
+
+  /**
+   * 是否計算中
+   */
+  isLoading = true;
+
+  /**
+   * 是否已有其他工坊
+   */
+  get hasSetWorker() {
+    return this.setSteps.length > 0;
+  }
+
+  get maxWorker() {
+    return this.solver.config.workers;
+  }
+
+  get isFull() {
+    return this.remainWorker <= 0;
+  }
+
+  get sumVal() {
+    let val = 0;
+    for (let i = 0; i < this.setValues.length; i++) {
+      val += this.setValues[i].value * this.setSteps[i].worker;
+    }
+    return val;
+  }
+
+  get sumCost() {
+    let cost = 0;
+    for (let i = 0; i < this.setValues.length; i++) {
+      cost += this.setValues[i].cost * this.setSteps[i].worker;
+    }
+    return cost;
+  }
+  get netVal() {
+    return this.sumVal - this.sumCost;
+  }
+  /**
+   * 新增一個停用物品
+   * @param i 第幾個計算結果
+   * @param j 的第幾個物品
+   */
+  addBan(i: number, j: number, k: number) {
+    let recipe = this.batches[i].batches[j].steps[k];
+    if (this.banList.indexOf(recipe) >= 0) return;
+    this.banList.push(recipe);
+  }
+
+  /**
+   * 移除一個停用物品
+   * @param index 當前停用物品的Index
+   */
+  removeBan(index: number) {
+    this.banList.splice(index, 1);
+  }
+
+  /**
+   * 計算各個物品的受歡迎度
+   * @param steps 物品列表
+   */
+  calcPops(steps: number[]) {
+    let props = [];
+    for (let i = 0; i < steps.length; i++) {
+      const element = steps[i];
+      props[i] = this.solver.Popularity[this.solver.popPattern][element];
+    }
+    return props;
+  }
+
+  get patterns() {
+    return this.solver.config.demandPatterns;
+  }
+
+  get favors() {
+    let arr: number[] = [];
+    this.favorItems.forEach(x => arr.push(x.id));
+    return arr;
+  }
+
+  /**
+   * 計算結果中每個物品的需求值
+   */
+  stepDemands: number[][][] = [];
+  /**
+   * 計算結果中每個物品的受歡迎度
+   */
+  stepPops: number[][][] = [];
+
+  /**
+   * 求解時各個物品的需求值
+   */
+  cachedDemands?: number[];
+  /**
+   * 求解時的工坊氣勢
+   */
+  cachedtension?: number;
+  /**
+   * 求解時已有的工坊列表
+   */
+  setSteps: WorkerSteps[] = [];
+  /**
+   * 求解得到的取值
+   */
+  setValues: BatchValues[] = [];
+  /**
+   * 求解演算法
+   */
+  solverMethod: number = 0;
+  /**
+   * 佇列最大工坊數
+   */
+  maxWorkerPerQueue: number = 3;
+  /**
+   * 請求工坊數
+   */
+  favorWorker: number = 1;
+  /**
+   * 當前請求專案
+   */
+  favorItems: FavorItem[] = [];
+
+  /**
+   * 獲取剩餘可用的工坊數量
+   */
+  get remainWorker() {
+    let currentWorker = 0;
+    for (let i = 0; i < this.setSteps.length; i++) {
+      currentWorker += this.setSteps[i].worker;
+    }
+    return this.maxWorker - currentWorker;
+  }
+
+  setWorkerNum(index: number, evt: Event) {
+    let val = Number((evt.target as HTMLInputElement).value);
+    let workers = [];
+    for (let i = 0; i < this.setSteps.length; i++) {
+      workers.push(this.setSteps[i].worker);
+    }
+    Utils.ChangeArrayVal(workers, index, val, this.maxWorker);
+    for (let i = 0; i < this.setSteps.length; i++) {
+      this.setSteps[i].worker = workers[i];
+    }
+    this.solve();
+  }
+
+  removeSet(index: number) {
+    this.setSteps.splice(index, 1);
+    this.setValues.splice(index, 1);
+    this.solve();
+  }
+
+  @Watch("solverMethod")
+  async switchMode() {
+    await this.solve();
+  }
+
+  /**
+   * 根據當前需求值和工坊氣勢求解推薦佇列
+   */
+  @Watch("banList", { deep: true })
+  @Watch("maxWorkerPerQueue")
+  @Watch("favorWorker")
+  async solve() {
+    if (this.cachedDemands === undefined ||
+      this.cachedtension === undefined ||
+      this.setSteps === undefined)
+      return;
+
+    // 更新當前值
+    this.setValues = await this.solver.simulateMulti(this.setSteps, this.cachedDemands, this.cachedtension);
+
+    if (this.isFull)
+      return;
+
+    this.isLoading = true;
+    this.stepDemands = [];
+    this.stepPops = [];
+    this.batches = [];
+
+    let worker = this.remainWorker < 1 ? 1 : this.remainWorker;
+    let batches: BatchesValues[] = [];
+
+    let method = this.solverMethod;
+    if (method == 1 && this.setSteps.length > 0) {
+      method = 0;
+    }
+
+    switch(method) {
+      case 0:
+        if (worker > this.maxWorkerPerQueue) worker = this.maxWorkerPerQueue;
+        batches = await this.solver.solveMultiDay(this.cachedDemands, this.setSteps, this.banList, this.cachedtension, worker);
+      break;
+      case 1:
+        batches = await this.solver.solveDayDual(this.cachedDemands, this.banList, this.cachedtension, worker);
+      break;
+      case 2:
+        if (worker > this.favorWorker) worker = this.favorWorker;
+        batches = await this.solver.solveDayFavor(this.cachedDemands, this.setSteps, this.banList, this.cachedtension, this.favorItems, worker);
+      break;
+    }
+
+    batches.forEach(b => b.batches.forEach(c => { if (c.workerVal != 0) c.workerVal -= this.sumVal; }));
+
+    this.isLoading = false;
+
+    // 計算各個佇列步驟對應的需求值和受歡迎度，用於顯示
+    this.batches = batches.slice(0, 100);
+    for (let b = 0; b < this.batches.length; b++) {
+      this.stepDemands.push([]);
+      this.stepPops.push([]);
+      let batchWorkers = this.batches[b].batches;
+
+      for (let c = 0; c < batchWorkers.length; c++) {
+        let steps = batchWorkers[c].steps;
+
+        // 當前同時工作的其他工坊
+        let setSteps: number[][] = [];
+        let setWorkers: number[] = [];
+        for (let j = 0; j < batchWorkers.length; j++) {
+          if (j == c) continue;
+          setSteps.push(batchWorkers[j].steps);
+          setWorkers.push(batchWorkers[j].workers);
+        }
+        for (let j = 0; j < this.setSteps.length; j++) {
+          setSteps.push(this.setSteps[j].steps);
+          setWorkers.push(this.setSteps[j].worker);
+        }
+
+        this.stepDemands[b].push([]);
+        this.stepPops[b].push([]);
+
+        let endTime = 0;
+        for (let i = 0; i < steps.length; i++) {
+          let step = steps[i];
+          endTime += this.solver.data.GetRecipe(step).Time;
+
+          let demand = this.cachedDemands[step];
+          // 計算本配方的疊箱
+          for (let j = 0; j < i; j++) {
+            if (steps[j] == step) {
+              demand -= (j === 0 ? 1 : 2) * batchWorkers[c].workers;
+            }
+          }
+          // 計算其他配方的疊箱
+          for (let j = 0; j < setSteps.length; j++) {
+            let time = 0;
+            let steps = setSteps[j];
+            for (let k = 0; k < steps.length; k++) {
+              let setStep = steps[k];
+              time += this.solver.data.GetRecipe(setStep).Time;
+              if (time >= endTime) break;
+              if (setStep == step) {
+                demand -= (k === 0 ? 1 : 2) * setWorkers[j];
+              }
+            }
+          }
+          this.stepDemands[b][c].push(demand);
+          this.stepPops[b][c].push(this.solver.Popularity[this.solver.popPattern][step]);
+        }
+      }
+    }
+  }
+
+  /**
+   * 求解推薦佇列
+   * @param demands 各個物品的需求值
+   * @param tension 當前工坊氣勢
+   */
+  public solveBatch(demands: number[], sets: WorkerSteps[], tension: number, favors: FavorItem[]) {
+    this.cachedDemands = demands;
+    this.cachedtension = tension;
+    this.setSteps = [];
+    this.favorItems = favors;
+    sets.forEach(ele => {
+      this.setSteps.push(ele.clone());
+    });
+    this.isLoading = false;
+    this.setValues = [];
+    this.banList = [];
+    this.solver.config.defaultBanList.forEach(ele => this.banList.push(ele));
+    this.solve();
+  }
+
+  add(index: number) {
+    let batch = this.batches[index];
+    batch.batches.forEach(b => {
+      this.setSteps.push(new WorkerSteps(b.workers, b.steps));
+      this.setValues.push(b);
+    });
+    this.solve();
+  }
+  /**
+   * 應用變更
+   */
+  apply() {
+    this.$emit("apply", this.setSteps);
+  }
+
+  iconPath(id: number) {
+    return "item-" + this.solver.data.GetRecipe(id).Icon;
+  }
+  itemName(id: number) {
+    return CraftworkData.DisplayName(this.solver.data.GetRecipe(id).Name);
+  }
+}
+</script>
+<style lang="scss">
+.solver-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .set-worker,
+  .batch,
+  .steps {
+    min-width: 0;
+  }
+}
+
+.solver-head {
+  justify-content: space-between;
+}
+
+.solver-title {
+  font-size: 17px;
+}
+
+.solver-control {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-weight: 400;
+
+  .max-worker,
+  .solver-method {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    user-select: none;
+
+    label {
+      color: var(--text-2);
+      font-size: var(--fs-xs);
+      font-weight: 500;
+    }
+  }
+
+  input[type=number] {
+    width: 72px;
+  }
+
+  select {
+    min-width: 170px;
+  }
+}
+
+.solver-full {
+  padding: 18px;
+  text-align: center;
+  color: var(--text-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.batch-header {
+  span {
+    display: inline-block;
+  }
+
+  .batch-apply {
+    width: 36px;
+    text-align: center;
+  }
+}
+
+.set-worker-num {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  color: var(--text-2);
+
+  .cross {
+    font-size: 13px;
+  }
+  input {
+    width: 44px;
+    min-height: 32px !important;
+    padding: 2px 4px !important;
+    text-align: center;
+  }
+}
+
+.worker-value {
+  margin-left: 0.5em;
+}
+
+.batch-worker-num {
+  width: 2em;
+  text-align: center;
+
+  .cross {
+    font-size: 14px;
+  }
+}
+
+.ban-list {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.ban-item {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+
+  icon.item {
+    width: 32px;
+    height: 32px;
+    background-size: 32px 32px;
+  }
+
+  *+* {
+    margin-left: 5px;
+  }
+}
+
+.add-item {
+  --scale: 0.5 !important;
+}
+
+.batches {
+  overflow-y: auto;
+}
+
+.batches {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.batches-item {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .batches-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: center;
+    padding-left: 6px;
+  }
+
+  .batches-right {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+}
+
+.bench-value {
+  font-weight: 700;
+}
+
+.set-workers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  margin-bottom: 12px;
+}
+
+.batch-header {
+  display: flex;
+  gap: 6px;
+  padding: 0 6px 6px;
+  color: var(--text-3) !important;
+  font-weight: 600;
+}
+
+.batches-value {
+  width: 60px;
+}
+
+@media (max-width: 568px) {
+  .batches-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .set-workers .batch-value {
+    width: 52px;
+    font-size: 0.9em;
+  }
+  .set-worker-num {
+    input {
+      width: 40px;
+    }
+  }
+}
+
+legend.mji-text-small {
+  padding-left: 6px;
+}
+
+.batches-item:hover {
+  border-color: rgba(222, 206, 181, 0.95);
+  background-color: rgba(0, 0, 0, 0.15);
+
+  .mji-step-box {
+    background-color: rgba(214, 211, 206, 0.95);
+  }
+}
+
+.loading {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+</style>
