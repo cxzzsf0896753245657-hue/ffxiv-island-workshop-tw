@@ -294,15 +294,20 @@
     <template v-else-if="tab === 'landmark'">
       <header class="sec-head">
         <h2>地標</h2>
-        <p>地標能讓開拓據點各設施裡工作的魔法人偶能力上升。</p>
+        <p>每蓋好一個地標，開拓工坊的幹勁上限就會提高（0～5 個地標：10／15／20／25／35／45）。地標用地最多 5 塊，蓋好的地標之後可以交材料換成別的。</p>
       </header>
       <section class="card mat-table-card">
-        <div class="mat-table no-rank">
+        <div class="mat-table lm-table">
           <div class="mt-row mt-head">
-            <span>地標</span><span class="mt-mats-head">需要的材料</span>
+            <span>地標</span><span>開拓等級</span><span class="mt-mats-head">需要的材料</span>
           </div>
           <div v-for="b in landmarks" :key="b.key" class="mt-row">
-            <span class="mt-name">{{ b.name }}</span>
+            <span class="mt-name lm-name">
+              {{ b.name }}
+              <small v-if="b.how === 'exchange'" class="badge warn">需兌換建造許可證書</small>
+              <small v-else-if="b.how === 'quest'" class="badge accent">任務取得建造許可證書</small>
+            </span>
+            <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span></span>
             <div class="mt-mats">
               <span v-for="m in b.mats" :key="m.pouch" class="mat-cell" :title="m.name">
                 <icon class="item" :class="'item-' + m.icon" />
@@ -313,6 +318,37 @@
           </div>
         </div>
       </section>
+      <p class="muted lm-note">每個地標建造約需 11–12 小時。開放等級參考 wrd.ffsusu.com 的整理；獺獺噴泉與小島魔法樹的許可證書向貿易小員兌換，船景跳跳樂的許可證書是 15 級任務的獎勵。</p>
+    </template>
+
+    <!-- 兌換獎勵 -->
+    <template v-else-if="tab === 'shop'">
+      <header class="sec-head">
+        <h2>兌換獎勵</h2>
+        <p>在開拓據點找<strong>收購小員</strong>，用開拓工坊賺的<b>青船幣</b>（<img :src="cowrieIcon" alt="" class="inline-ic">）或囤貨倉庫出貨換來的<b>綠島幣</b>（<img :src="greenIcon" alt="" class="inline-ic">）兌換。標示等級的獎勵要先取得對應開拓等級的成就才會出現在商店裡。</p>
+      </header>
+      <div class="shop-filter segmented">
+        <button v-for="c in shopCats" :key="c" type="button" :class="{ active: shopCat === c }" @click="shopCat = c">
+          {{ c }}<small>{{ shopCount(c) }}</small>
+        </button>
+      </div>
+      <section v-for="g in shopGroups" :key="g.cat" class="card shop-card">
+        <h3>{{ g.cat }}</h3>
+        <div class="shop-grid">
+          <div v-for="s in g.items" :key="s.item" class="shop-item">
+            <img :src="shopIcon(s.icon)" alt="" loading="lazy">
+            <div class="si-body">
+              <span class="si-name">{{ s.name }}<template v-if="s.count > 1"> ×{{ s.count }}</template></span>
+              <span class="si-cost">
+                <span v-if="s.blue" class="cost blue" title="青船幣"><img :src="cowrieIcon" alt="">{{ fmt(s.blue) }}</span>
+                <span v-if="s.green" class="cost green" title="綠島幣"><img :src="greenIcon" alt="">{{ fmt(s.green) }}</span>
+                <span v-if="s.rank" class="badge accent">開拓等級 {{ s.rank }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <p class="muted lm-note">另外，種子也是用青船幣在收購小員那邊買，每顆 2 青船幣，種類隨開拓等級增加。</p>
     </template>
 
     <!-- 遠征探索 -->
@@ -352,7 +388,13 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
-import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb } from "lucide-vue-next";
+import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Gift } from "lucide-vue-next";
+import ShopData from "@/data/islandShop.json";
+
+interface ShopItem { item: number; name: string; icon: number; cat: string; count: number; blue: number | null; green: number | null; rank?: number | null }
+const Shop = ShopData as ShopItem[];
+const ShopCatOrder = ["坐騎", "寵物", "服裝", "時尚配飾與其他", "陸行鳥裝甲", "管弦樂琴樂譜", "九宮幻卡", "傢俱與庭具", "消耗品與素材"];
+const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
 import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
 import { islandIcon, isRare, SizeNames } from "@/model/island";
 import { PanelFunctions, Modes, ExpSources, Currencies, PriceFactors, FarmTips, Tutorial, RankDetails, LevelGuide, FarmLayout } from "@/model/guideContent";
@@ -417,7 +459,30 @@ export default class GuideView extends Vue {
     { id: "build", name: "建築材料", icon: Home },
     { id: "landmark", name: "地標", icon: Landmark },
     { id: "expedition", name: "遠征探索", icon: Ship },
+    { id: "shop", name: "兌換獎勵", icon: Gift },
   ];
+
+  shopCats = ["全部", ...ShopCatOrder.filter(c => Shop.some(s => s.cat === c))];
+  shopCat = "全部";
+  cowrieIcon = islandIcon(65096);
+  greenIcon = islandIcon(65097);
+
+  shopCount(c: string) {
+    return c === "全部" ? Shop.length : Shop.filter(s => s.cat === c).length;
+  }
+
+  get shopGroups() {
+    return ShopCatOrder
+      .filter(c => this.shopCat === "全部" || this.shopCat === c)
+      .map(cat => ({ cat, items: Shop.filter(s => s.cat === cat).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) }))
+      .filter(g => g.items.length);
+  }
+
+  shopIcon(id: number) {
+    const name = ("000000" + id).slice(-6) + ".png";
+    const key = Object.keys(shopIcons).find(k => k.endsWith("/" + name));
+    return key ? shopIcons[key] : "";
+  }
 
   tips = [
     { icon: Backpack, title: "開拓包", text: "島上採集的素材放在獨立的開拓包，每種最多 999 個。把模式切到「收穫」就能直接採集。" },
@@ -1127,6 +1192,114 @@ export default class GuideView extends Vue {
 }
 
 /* 建築／地標：材料表 */
+.lm-table .mt-row {
+  grid-template-columns: 150px 70px minmax(0, 1fr);
+}
+
+.lm-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  small.badge {
+    font-weight: 600;
+  }
+}
+
+.inline-ic {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+}
+
+.shop-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  button small {
+    margin-left: 4px;
+    opacity: .6;
+    font-size: 11px;
+  }
+}
+
+.shop-card {
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: var(--fs-md, 15px);
+  }
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.shop-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--border, rgba(127, 127, 127, .2));
+  border-radius: 8px;
+
+  > img {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+}
+
+.si-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.si-name {
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.si-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+
+  .cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .green {
+    color: #3a9a5b;
+  }
+}
+
+.lm-note {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
 .mat-table-card {
   padding: 18px 20px !important;
   margin-bottom: 14px;
@@ -1332,7 +1505,8 @@ export default class GuideView extends Vue {
     font-size: 21px;
   }
   .mt-row,
-  .mat-table.no-rank .mt-row {
+  .mat-table.no-rank .mt-row,
+  .lm-table .mt-row {
     grid-template-columns: 1fr auto;
     gap: 8px;
   }

@@ -673,7 +673,9 @@
      "icon": 21209,
      "count": 5
     }
-   ]
+   ],
+   "rank": 4,
+   "how": "build"
   },
   {
    "key": "2",
@@ -709,7 +711,9 @@
      "icon": 21672,
      "count": 5
     }
-   ]
+   ],
+   "rank": 4,
+   "how": "build"
   },
   {
    "key": "3",
@@ -745,7 +749,9 @@
      "icon": 29031,
      "count": 3
     }
-   ]
+   ],
+   "rank": 5,
+   "how": "build"
   },
   {
    "key": "4",
@@ -781,7 +787,9 @@
      "icon": 21211,
      "count": 3
     }
-   ]
+   ],
+   "rank": 9,
+   "how": "build"
   },
   {
    "key": "5",
@@ -817,7 +825,9 @@
      "icon": 22627,
      "count": 3
     }
-   ]
+   ],
+   "rank": 9,
+   "how": "exchange"
   },
   {
    "key": "6",
@@ -853,7 +863,9 @@
      "icon": 22627,
      "count": 5
     }
-   ]
+   ],
+   "rank": 12,
+   "how": "build"
   },
   {
    "key": "7",
@@ -889,7 +901,9 @@
      "icon": 29404,
      "count": 5
     }
-   ]
+   ],
+   "rank": 15,
+   "how": "quest"
   },
   {
    "key": "8",
@@ -925,43 +939,9 @@
      "icon": 21211,
      "count": 5
     }
-   ]
-  },
-  {
-   "key": "9",
-   "name": "小島魔法樹",
-   "mats": [
-    {
-     "pouch": 9,
-     "name": "無人島原木",
-     "icon": 22407,
-     "count": 15
-    },
-    {
-     "pouch": 23,
-     "name": "無人島花崗岩",
-     "icon": 21251,
-     "count": 15
-    },
-    {
-     "pouch": 96,
-     "name": "無人島水晶層",
-     "icon": 21488,
-     "count": 10
-    },
-    {
-     "pouch": 11,
-     "name": "無人島藤蔓",
-     "icon": 21672,
-     "count": 10
-    },
-    {
-     "pouch": 27,
-     "name": "無人島香薺",
-     "icon": 22627,
-     "count": 5
-    }
-   ]
+   ],
+   "rank": 15,
+   "how": "build"
   },
   {
    "key": "10",
@@ -997,7 +977,47 @@
      "icon": 21211,
      "count": 5
     }
-   ]
+   ],
+   "rank": 19,
+   "how": "build"
+  },
+  {
+   "key": "9",
+   "name": "小島魔法樹",
+   "mats": [
+    {
+     "pouch": 9,
+     "name": "無人島原木",
+     "icon": 22407,
+     "count": 15
+    },
+    {
+     "pouch": 23,
+     "name": "無人島花崗岩",
+     "icon": 21251,
+     "count": 15
+    },
+    {
+     "pouch": 96,
+     "name": "無人島水晶層",
+     "icon": 21488,
+     "count": 10
+    },
+    {
+     "pouch": 11,
+     "name": "無人島藤蔓",
+     "icon": 21672,
+     "count": 10
+    },
+    {
+     "pouch": 27,
+     "name": "無人島香薺",
+     "icon": 22627,
+     "count": 5
+    }
+   ],
+   "rank": 20,
+   "how": "exchange"
   }
  ],
  "expeditions": [

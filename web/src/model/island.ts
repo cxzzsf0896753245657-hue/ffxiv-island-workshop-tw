@@ -45,6 +45,8 @@ export interface MatCount extends IconItem {
 export interface Building {
   key: string;
   rank?: number;
+  /** 地標的取得方式：build 直接建造、exchange 兌換許可證書、quest 任務獎勵的許可證書 */
+  how?: string;
   name: string;
   mats: MatCount[];
 }

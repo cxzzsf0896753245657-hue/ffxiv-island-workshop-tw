@@ -1,0 +1,962 @@
+[
+ {
+  "item": 38455,
+  "name": "加隆德GL-II鑰匙",
+  "icon": 26014,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 24000,
+  "green": null,
+  "rank": 10
+ },
+ {
+  "item": 33678,
+  "name": "海島曼德拉草",
+  "icon": 59442,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 12000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 33679,
+  "name": "海島洋蔥王子",
+  "icon": 59477,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 12000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 33680,
+  "name": "海島茄子騎士",
+  "icon": 59478,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 12000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38444,
+  "name": "貓耳小小員",
+  "icon": 59856,
+  "cat": "寵物",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38538,
+  "name": "藍色仙子族之翼",
+  "icon": 58028,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 6000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38442,
+  "name": "髮型樣式：高馬尾辮",
+  "icon": 26178,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 6000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38443,
+  "name": "髮型樣式：樸素單馬尾",
+  "icon": 26178,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 6000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38637,
+  "name": "管弦樂琴樂譜：冒險途中的小憩",
+  "icon": 25945,
+  "cat": "管弦樂琴樂譜",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38638,
+  "name": "管弦樂琴樂譜：豐饒之島",
+  "icon": 25945,
+  "cat": "管弦樂琴樂譜",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38441,
+  "name": "海島開拓者裝甲",
+  "icon": 58767,
+  "cat": "陸行鳥裝甲",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 39369,
+  "name": "九宮幻卡：貓耳小員",
+  "icon": 27663,
+  "cat": "九宮幻卡",
+  "count": 1,
+  "blue": 1000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 39503,
+  "name": "貓耳小傘",
+  "icon": 58029,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 6000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 39495,
+  "name": "海島短吻鱷角笛",
+  "icon": 26038,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 35000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39578,
+  "name": "肖像教材：海島假日",
+  "icon": 26625,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 39579,
+  "name": "肖像教材：海島追憶",
+  "icon": 26625,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 39475,
+  "name": "天藍背魔鳥",
+  "icon": 59868,
+  "cat": "寵物",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 40382,
+  "name": "海島水牛角笛",
+  "icon": 26038,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 50000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 33681,
+  "name": "海島蒜頭明星",
+  "icon": 59479,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 18000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 33682,
+  "name": "海島番茄國王",
+  "icon": 59480,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 18000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 33683,
+  "name": "海島曼德拉王后",
+  "icon": 59481,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 18000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 40368,
+  "name": "貓耳裝甲",
+  "icon": 58782,
+  "cat": "陸行鳥裝甲",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 40372,
+  "name": "蒸氣飛空獺獺",
+  "icon": 59881,
+  "cat": "寵物",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 40366,
+  "name": "監工小員傘",
+  "icon": 58032,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 6000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 40704,
+  "name": "管弦樂琴樂譜：清涼的洞窟",
+  "icon": 25945,
+  "cat": "管弦樂琴樂譜",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 41496,
+  "name": "加隆德GL-IIT鑰匙",
+  "icon": 26014,
+  "cat": "坐騎",
+  "count": 1,
+  "blue": 100000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 41476,
+  "name": "小小休假員",
+  "icon": 59896,
+  "cat": "寵物",
+  "count": 1,
+  "blue": 4000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 41468,
+  "name": "胡蘿蔔陽傘",
+  "icon": 58036,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 6000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 46822,
+  "name": "肖像教材：海島時光",
+  "icon": 26625,
+  "cat": "時尚配飾與其他",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 38217,
+  "name": "海島探險者帽",
+  "icon": 41990,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38218,
+  "name": "海島探險者上衣",
+  "icon": 42866,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38219,
+  "name": "海島探險者半指皮手套",
+  "icon": 56010,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38220,
+  "name": "海島探險者軟甲褲",
+  "icon": 47895,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38221,
+  "name": "海島探險者靴",
+  "icon": 49493,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38222,
+  "name": "海島探險者及膝褲",
+  "icon": 47896,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38628,
+  "name": "陸行鳥飼養用具",
+  "icon": 52352,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 38589,
+  "name": "椰汁",
+  "icon": 53440,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 38610,
+  "name": "農場麥稈床",
+  "icon": 52753,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 39252,
+  "name": "海島假日遮陽帽",
+  "icon": 56528,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39253,
+  "name": "海島假日襯衫",
+  "icon": 42907,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39254,
+  "name": "海島假日腕環",
+  "icon": 56046,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39255,
+  "name": "海島假日短下身",
+  "icon": 47938,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39256,
+  "name": "海島假日涼鞋",
+  "icon": 49533,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39257,
+  "name": "海島假日系結襯衫",
+  "icon": 42906,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39258,
+  "name": "海島假日夏褲",
+  "icon": 47937,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39259,
+  "name": "海島假日繩編涼鞋",
+  "icon": 49532,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 12
+ },
+ {
+  "item": 39419,
+  "name": "樹籬隔離矮牆",
+  "icon": 52361,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 39425,
+  "name": "賣檸檬水的攤位",
+  "icon": 52360,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 39427,
+  "name": "石製花園圍牆",
+  "icon": 52362,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 39428,
+  "name": "五彩繽紛的花叢",
+  "icon": 52353,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 40431,
+  "name": "海島度假草帽",
+  "icon": 56571,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 40432,
+  "name": "海島度假襯衫",
+  "icon": 42952,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 40433,
+  "name": "海島度假手錶",
+  "icon": 56086,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 40434,
+  "name": "海島度假長褲",
+  "icon": 47982,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 40435,
+  "name": "海島度假繩編涼鞋",
+  "icon": 49575,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 16
+ },
+ {
+  "item": 40627,
+  "name": "謝爾達萊盆栽",
+  "icon": 52783,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 40671,
+  "name": "海島庭園圍欄",
+  "icon": 52363,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 40672,
+  "name": "海島陽傘桌",
+  "icon": 52364,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 40673,
+  "name": "海島庭園木椅",
+  "icon": 52365,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 40675,
+  "name": "庭院小溪",
+  "icon": 52367,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 40676,
+  "name": "分層臺階式蘑菇燈",
+  "icon": 52368,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": 2500,
+  "rank": null
+ },
+ {
+  "item": 41576,
+  "name": "貓耳小員兜帽",
+  "icon": 56612,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 41577,
+  "name": "貓耳小員束腰衣",
+  "icon": 42993,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 41578,
+  "name": "貓耳小員手套",
+  "icon": 56120,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 41579,
+  "name": "貓耳小員束膝褲",
+  "icon": 57521,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 3000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 41580,
+  "name": "貓耳小員高筒靴",
+  "icon": 49615,
+  "cat": "服裝",
+  "count": 1,
+  "blue": 2000,
+  "green": null,
+  "rank": 20
+ },
+ {
+  "item": 41104,
+  "name": "仙子花飾壁燈",
+  "icon": 51542,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 41139,
+  "name": "花亭",
+  "icon": 52385,
+  "cat": "傢俱與庭具",
+  "count": 1,
+  "blue": 1000,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 38540,
+  "name": "蔬菜禮花筒",
+  "icon": 22646,
+  "cat": "消耗品與素材",
+  "count": 10,
+  "blue": 20,
+  "green": 50,
+  "rank": null
+ },
+ {
+  "item": 12669,
+  "name": "高級強心劑",
+  "icon": 20623,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 60,
+  "green": 150,
+  "rank": null
+ },
+ {
+  "item": 30116,
+  "name": "寶石紅染劑",
+  "icon": 22805,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30117,
+  "name": "櫻桃粉染劑",
+  "icon": 22805,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30118,
+  "name": "絲雀黃染劑",
+  "icon": 22806,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30119,
+  "name": "香草黃染劑",
+  "icon": 22806,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30120,
+  "name": "龍騎藍染劑",
+  "icon": 22804,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30121,
+  "name": "松石藍染劑",
+  "icon": 22804,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30122,
+  "name": "砲銅黑染劑",
+  "icon": 22816,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 2500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30123,
+  "name": "珍珠白染劑",
+  "icon": 22820,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 2500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 30124,
+  "name": "金屬銅染劑",
+  "icon": 22815,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 2500,
+  "green": null,
+  "rank": null
+ },
+ {
+  "item": 33922,
+  "name": "達識魔晶石玖型",
+  "icon": 20283,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 750,
+  "green": 1750,
+  "rank": null
+ },
+ {
+  "item": 33923,
+  "name": "博識魔晶石玖型",
+  "icon": 20283,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 750,
+  "green": 1750,
+  "rank": null
+ },
+ {
+  "item": 33924,
+  "name": "器識魔晶石玖型",
+  "icon": 20283,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 750,
+  "green": 1750,
+  "rank": null
+ },
+ {
+  "item": 33925,
+  "name": "名匠魔晶石玖型",
+  "icon": 20285,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 750,
+  "green": 1750,
+  "rank": null
+ },
+ {
+  "item": 33926,
+  "name": "魔匠魔晶石玖型",
+  "icon": 20285,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 750,
+  "green": 1750,
+  "rank": null
+ },
+ {
+  "item": 33927,
+  "name": "巨匠魔晶石玖型",
+  "icon": 20285,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 750,
+  "green": 1750,
+  "rank": null
+ },
+ {
+  "item": 33935,
+  "name": "達識魔晶石拾型",
+  "icon": 20288,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 1500,
+  "green": 3500,
+  "rank": null
+ },
+ {
+  "item": 33936,
+  "name": "博識魔晶石拾型",
+  "icon": 20288,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 1500,
+  "green": 3500,
+  "rank": null
+ },
+ {
+  "item": 33937,
+  "name": "器識魔晶石拾型",
+  "icon": 20288,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 1500,
+  "green": 3500,
+  "rank": null
+ },
+ {
+  "item": 33938,
+  "name": "名匠魔晶石拾型",
+  "icon": 20290,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 1500,
+  "green": 3500,
+  "rank": null
+ },
+ {
+  "item": 33939,
+  "name": "魔匠魔晶石拾型",
+  "icon": 20290,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 1500,
+  "green": 3500,
+  "rank": null
+ },
+ {
+  "item": 33940,
+  "name": "巨匠魔晶石拾型",
+  "icon": 20290,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": 1500,
+  "green": 3500,
+  "rank": null
+ },
+ {
+  "item": 39502,
+  "name": "熱帶禮花筒",
+  "icon": 22646,
+  "cat": "消耗品與素材",
+  "count": 10,
+  "blue": 20,
+  "green": 50,
+  "rank": null
+ },
+ {
+  "item": 40393,
+  "name": "海洋禮花筒",
+  "icon": 22646,
+  "cat": "消耗品與素材",
+  "count": 10,
+  "blue": 20,
+  "green": 50,
+  "rank": null
+ },
+ {
+  "item": 41501,
+  "name": "海島禮花筒",
+  "icon": 22646,
+  "cat": "消耗品與素材",
+  "count": 10,
+  "blue": 20,
+  "green": 50,
+  "rank": null
+ },
+ {
+  "item": 21800,
+  "name": "幻象棱晶",
+  "icon": 26235,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": null,
+  "green": 150,
+  "rank": null
+ },
+ {
+  "item": 7621,
+  "name": "驅幻晶",
+  "icon": 26228,
+  "cat": "消耗品與素材",
+  "count": 1,
+  "blue": null,
+  "green": 150,
+  "rank": null
+ }
+]
