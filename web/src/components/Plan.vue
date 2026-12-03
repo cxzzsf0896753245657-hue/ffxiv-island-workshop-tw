@@ -49,23 +49,6 @@
       </div>
     </div>
 
-    <!-- 一週總覽：每天收益 -->
-    <div v-if="!isWeek" class="week-strip" role="list" aria-label="每天收益">
-      <button
-        v-for="(val, d) in batchValues"
-        :key="'s' + d"
-        type="button"
-        role="listitem"
-        class="week-day"
-        :class="{ rest: isRest(d) }"
-        @click="scrollToDay(d)"
-      >
-        <span class="wd-label">第 {{ d + 1 }} 天</span>
-        <span class="wd-value">{{ isRest(d) ? '休息' : fmt(getDayValue(d)) }}</span>
-        <span class="wd-bar"><span :style="{ width: barWidth(d) + '%' }" /></span>
-      </button>
-    </div>
-
     <div class="plan-batches">
       <div
         v-for="(val, index) in batchValues"
@@ -860,6 +843,65 @@ export default class PlanView extends Vue {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     column-gap: 24px;
     padding: 4px 16px 14px;
+  }
+}
+
+/* ---------- 一天一列：精簡高度，讓 7 天放進一個畫面 ---------- */
+.plan:not(.layout-week) {
+  .plan-header {
+    margin-bottom: 12px;
+
+    .total-value {
+      font-size: 30px;
+    }
+  }
+
+  .plan-batches {
+    gap: 5px;
+  }
+
+  .plan-batch {
+    padding: 5px 8px;
+    gap: 10px;
+
+    &.is-rest {
+      padding-top: 3px;
+      padding-bottom: 3px;
+    }
+  }
+
+  .plan-workers {
+    gap: 4px;
+  }
+
+  .plan-steps .step-item {
+    min-height: 46px;
+  }
+
+  .worker-badge {
+    height: 32px;
+    line-height: 32px;
+  }
+
+  .plan-rest {
+    min-height: 30px;
+  }
+
+  .plan-add {
+    min-height: 46px;
+  }
+
+  .plan-favors .plan-favor-item,
+  .favor-scan-btn {
+    min-height: 46px !important;
+  }
+
+  .plan-ingredients {
+    margin-top: 10px;
+
+    summary {
+      min-height: 44px;
+    }
   }
 }
 
