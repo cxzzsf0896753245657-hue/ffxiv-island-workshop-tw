@@ -21,6 +21,8 @@ export class Config {
   _autoWeeklyPattern: boolean = true;
   /** 材料限制：0 不限制、1 排除選取的材料、2 只用選取的材料 */
   _materialMode: number = 0;
+  /** 依請求排班時，所有工坊排同一套班表 */
+  _favorUniform: boolean = true;
   _materials: number[] = [];
   /** 最近一次自動套用（或手動確認）需求趨勢的週次 */
   _appliedWeek: number = -1;
@@ -188,6 +190,14 @@ export class Config {
     this.save();
   }
 
+  public get favorUniform() {
+    return this._favorUniform;
+  }
+  public set favorUniform(val: boolean) {
+    this._favorUniform = val;
+    this.save();
+  }
+
   public get materialMode() {
     return this._materialMode;
   }
@@ -266,6 +276,7 @@ export class Config {
     cfg._defaultBanList = obj._defaultBanList ?? [];
     cfg._autoWeeklyPattern = obj._autoWeeklyPattern ?? true;
     cfg._materialMode = obj._materialMode ?? 0;
+    cfg._favorUniform = obj._favorUniform ?? true;
     cfg._materials = obj._materials ?? [];
     cfg._appliedWeek = obj._appliedWeek ?? -1;
     return cfg;

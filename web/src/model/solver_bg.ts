@@ -190,7 +190,7 @@ export class SolverBG {
     });
   }
 
-  public solve_week_favor(state: WorkerInfo, level: number, ban_list: Uint8Array, time: number, with_cost: boolean, pattern: Uint8Array, favors: Uint8Array) {
+  public solve_week_favor(state: WorkerInfo, level: number, ban_list: Uint8Array, time: number, with_cost: boolean, pattern: Uint8Array, favors: Uint8Array, uniform: boolean) {
     return this.postMsg<Uint16Array>({
       type: "solve_week_favor",
       state: this.toInfoObj(state),
@@ -199,7 +199,8 @@ export class SolverBG {
       pattern: pattern,
       time: time,
       with_cost: with_cost,
-      favors: favors
+      favors: favors,
+      uniform: uniform
     });
   }
 

@@ -151,3 +151,35 @@ fn test_gsolver_favor() {
     println!("code: {}", to_plan_code(&result));
     print_week_result(&result);
 }
+
+#[test]
+fn test_gsolver_favor_uniform() {
+    let limit = make_limit(&[]);
+    let (repo, mut info, pat) =
+        from_pattern_code(b"G7AmgbJbpypjsbNMVZQkzKlkdonFyhg5gTenJkwVc5uYtGo1ghxnNLlYAAAAAAA");
+    info.workers = 4;
+    let favors = [Favor::new(56, 8), Favor::new(80, 6), Favor::new(43, 8)];
+
+    let t = std::time::Instant::now();
+    let mut solver = FavorSolver::new(MildSolver::new(), BFSolver::new());
+    let mut ctx = SolverCtx::new(&repo, info.clone(), limit);
+    let split = solver.solve(&mut ctx, &pat, &favors);
+    println!("split {:?}", t.elapsed());
+    print_week_result(&split);
+
+    let limit = make_limit(&[]);
+    let t = std::time::Instant::now();
+    let mut solver = FavorSolver::new(MildSolver::new(), BFSolver::new());
+    let mut ctx = SolverCtx::new(&repo, info, limit);
+    let uni = solver.solve_uniform(&mut ctx, &pat, &favors);
+    println!("uniform {:?}", t.elapsed());
+    print_week_result(&uni);
+    let sum = |r: &[Option<mji_craftwork::solver::Batches>; 6]| r.iter().map(|b| b.map(|x| x.value as u32).unwrap_or(0)).sum::<u32>();
+    println!("split total {} uniform total {}", sum(&split), sum(&uni));
+    let cnt = |r: &[Option<mji_craftwork::solver::Batches>; 6]| {
+        let mut f = mji_craftwork::data::Favors::<3>::new(&favors);
+        for b in r.iter().flatten() { for (w, bb) in b.batches.iter() { if *w > 0 { f.add_seq(bb, *w); } } }
+        f.to_favors().iter().map(|x| x.num).collect::<Vec<_>>()
+    };
+    println!("remaining split {:?} uniform {:?}", cnt(&split), cnt(&uni));
+}

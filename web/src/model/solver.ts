@@ -675,12 +675,12 @@ export class SolverProxy {
      * @param banList 停用列表
      * @returns 
      */
-    async solveWeekFavor(banList: number[], favors: FavorItem[]): Promise<WorkerSteps[][]> {
+    async solveWeekFavor(banList: number[], favors: FavorItem[], uniform = this.config.favorUniform): Promise<WorkerSteps[][]> {
         const info = this.infoWithTension(0);
         const banArr = new Uint8Array(banList);
         const patternArr = new Uint8Array(this.config.demandPatterns);
 
-        const arr = await this.solver.solve_week_favor(info, this.config.level, banArr, 24, this.config.withCost, patternArr, FavorItem.toU8Array(favors));
+        const arr = await this.solver.solve_week_favor(info, this.config.level, banArr, 24, this.config.withCost, patternArr, FavorItem.toU8Array(favors), uniform);
         return WorkerSteps.fromSolverArray(arr);
     }
 

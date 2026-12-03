@@ -137,7 +137,8 @@ async function init_worker() {
           data.time,
           data.with_cost,
           data.pattern,
-          data.favors);
+          data.favors,
+          !!data.uniform);
         self.postMessage(result, [result.buffer]);
         break;
       }

@@ -344,6 +344,7 @@ impl APIv2 {
         with_cost: bool,
         pattern: &[u8],
         favors: &[u8],
+        uniform: bool,
     ) -> Vec<u16> {
         let limit = SolveLimit::new(level, ban_list, time, with_cost);
         let mut ctx = SolverCtx::new(&self.repo, state.clone(), limit);
@@ -354,7 +355,10 @@ impl APIv2 {
         }
 
         let vec = DemandPattern::from_u8(pattern);
-        let batches = self.week_solver_favor.solve(&mut ctx, &vec, &favor_list);
+        let batches = match uniform {
+            true => self.week_solver_favor.solve_uniform(&mut ctx, &vec, &favor_list),
+            false => self.week_solver_favor.solve(&mut ctx, &vec, &favor_list),
+        };
 
         let mut ret = vec![];
         for batch in batches {

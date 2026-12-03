@@ -68,6 +68,13 @@
             </button>
           </div>
         </div>
+        <label class="favor-uniform">
+          <input v-model="favorUniform" type="checkbox">
+          <span>
+            <strong>所有工坊排同一套班表</strong>
+            <small class="muted">在遊戲裡設好一間後存成預設，其他工坊直接套用；收益可能比分開排略低一點。</small>
+          </span>
+        </label>
         <div
           class="mji-footer"
           style="text-align: right;"
@@ -728,7 +735,15 @@ export default class PlanView extends Vue {
   /**
    * 新建一個排班表
    */
-   async createPlanFromFavor() {
+   get favorUniform() {
+    return this.solver.config.favorUniform;
+  }
+
+  set favorUniform(v: boolean) {
+    this.solver.config.favorUniform = v;
+  }
+
+  async createPlanFromFavor() {
     this.isSolveFavor = false;
     this.isLoading = true;
     this.progress = 0;
@@ -894,6 +909,34 @@ class WorkerPlan {
     align-items: center;
     justify-content: center;
     gap: 6px;
+  }
+}
+
+.favor-uniform {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+
+  input {
+    margin-top: 4px;
+    flex: none;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  small {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
   }
 }
 
