@@ -92,6 +92,21 @@ export function islandIcon(id: number): string {
   return key ? icons[key] : "";
 }
 
+/** 開拓工具的開放等級（玩家整理的資料，參考 FFXIV Console Games Wiki） */
+export const ToolRanks: Record<string, number> = {
+  "空手": 1,
+  "開拓用石斧": 1,
+  "開拓用石錘": 3,
+  "開拓用銅鏟": 5,
+  "開拓用銅鐮": 6,
+  "開拓用青銅魚叉": 7,
+  "開拓用十字鎬": 8,
+  "開拓用鐵斧": 9,
+  "開拓用鋼錘": 13,
+  "開拓用秘銀十字鎬": 17,
+  "開拓用鑿子": 17,
+};
+
 export const SizeNames = ["", "小型", "中型", "大型"];
 export const SizeTools = ["", "捕獸網", "捕獸繩", "睡眠球"];
 

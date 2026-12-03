@@ -19,7 +19,7 @@
             <input v-model="keyword" type="search" placeholder="搜尋素材名稱" aria-label="搜尋素材名稱">
           </div>
           <div v-for="g in groups" :key="g.tool" class="tool-group">
-            <div class="tool-name">{{ g.tool }}</div>
+            <div class="tool-name"><span>{{ g.tool }}</span><span class="tool-rank">開拓等級 {{ toolRank(g.tool) }} 開放</span></div>
             <div class="mat-grid">
               <button
                 v-for="it in g.items"
@@ -66,9 +66,9 @@
             <icon class="item" :class="'item-' + selected.icon" />
             <div>
               <strong>{{ selected.name }}</strong>
-              <span class="muted">開拓工具：{{ selected.tool }}</span>
+              <span class="muted">開拓工具：{{ selected.tool }}・開拓等級 {{ toolRank(selected.tool) }} 開放</span>
             </div>
-            <span v-if="selected.cave" class="badge warn">在{{ caveName }}裡（開拓等級 12 開放）</span>
+            <span v-if="selected.cave" class="badge warn">在{{ caveName }}裡</span>
             <span v-else class="badge accent">{{ selected.areas.length }} 個主要範圍</span>
           </template>
           <span v-else class="muted">從左邊選一樣素材。</span>
@@ -87,7 +87,7 @@
         <p class="muted map-note">
           <template v-if="layer === 'gather'">圓圈是素材較集中的範圍，不是所有採集點；部分素材分布較零散。</template>
           <template v-else>位置為動物常出沒的地點，實際會在附近移動。</template>
-          資料參考 <a href="https://wrd.ffsusu.com/#/map" target="_blank" rel="noopener">wrd.ffsusu.com</a>，地圖與名稱為遊戲資料。
+          資料參考 <a href="https://wrd.ffsusu.com/#/map" target="_blank" rel="noopener">wrd.ffsusu.com</a>，工具開放等級參考 FFXIV Console Games Wiki，地圖與名稱為遊戲資料。
         </p>
       </section>
     </div>
@@ -99,7 +99,7 @@ import { Component, Vue } from "vue-facing-decorator";
 import { Pickaxe, PawPrint, Search } from "lucide-vue-next";
 import "@/assets/items.css";
 import IslandMap, { type MapPin } from "@/components/IslandMap.vue";
-import { Island, islandIcon, isRare, SizeNames, type GatherItem, type Animal } from "@/model/island";
+import { Island, islandIcon, isRare, SizeNames, ToolRanks, type GatherItem, type Animal } from "@/model/island";
 
 const TOOL_ORDER = ["空手", "開拓用石斧", "開拓用石錘", "開拓用銅鏟", "開拓用銅鐮", "開拓用青銅魚叉", "開拓用十字鎬", "開拓用鐵斧", "開拓用鋼錘", "開拓用秘銀十字鎬", "開拓用鑿子"];
 
@@ -123,6 +123,10 @@ export default class IslandMapView extends Vue {
     if (!this.selected) this.selected = Island.gathering[0];
   }
 
+  toolRank(tool: string) {
+    return ToolRanks[tool] ?? 1;
+  }
+
   shortName(n: string) {
     return n.replace(/^無人島/, "").replace(/^海島/, "");
   }
@@ -131,7 +135,7 @@ export default class IslandMapView extends Vue {
     const kw = this.keyword.trim();
     const list = Island.gathering.filter(g => !kw || g.name.includes(kw));
     const tools = Array.from(new Set(list.map(g => g.tool)))
-      .sort((a, b) => TOOL_ORDER.indexOf(a) - TOOL_ORDER.indexOf(b));
+      .sort((a, b) => (this.toolRank(a) - this.toolRank(b)) || (TOOL_ORDER.indexOf(a) - TOOL_ORDER.indexOf(b)));
     return tools.map(t => ({ tool: t, items: list.filter(g => g.tool === t) }));
   }
 
@@ -225,10 +229,23 @@ export default class IslandMapView extends Vue {
 
 .tool-group {
   .tool-name {
-    font-size: var(--fs-xs);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--fs-sm);
     font-weight: 700;
-    color: var(--text-3);
+    color: var(--text-2);
     margin-bottom: 6px;
+  }
+
+  .tool-rank {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 99px;
   }
 }
 

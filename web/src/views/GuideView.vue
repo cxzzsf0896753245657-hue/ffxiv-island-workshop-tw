@@ -56,7 +56,8 @@
     <template v-else-if="tab === 'rank'">
       <header class="sec-head">
         <h2>開拓等級</h2>
-        <p>從 1 級升到 {{ maxRank }} 級共需 <strong>{{ fmt(totalExp) }}</strong> 經驗值。右欄是升到該等級後可以建造或解鎖的項目。</p>
+        <p>從 1 級升到 {{ maxRank }} 級共需 <strong>{{ fmt(totalExp) }}</strong> 經驗值。點建築名稱可以直接看它的材料。</p>
+        <p class="legend"><span class="badge">建築</span><span class="badge tool">開拓工具</span><span class="badge accent">其他解鎖</span></p>
       </header>
       <section class="card table-card">
         <div class="table-wrap">
@@ -70,7 +71,8 @@
                 <td class="num">{{ r.exp ? fmt(r.exp) : '最高等級' }}</td>
                 <td class="num muted">{{ fmt(r.total) }}</td>
                 <td>
-                  <span v-for="b in r.unlocks" :key="b" class="badge">{{ b }}</span>
+                  <button v-for="b in r.unlocks" :key="b" type="button" class="badge build-link" :title="'查看' + b + '的材料'" @click="goBuilding(b)">{{ b }}<ArrowRight :size="13" /></button>
+                  <span v-for="n in r.tools" :key="n" class="badge tool">{{ n }}</span>
                   <span v-for="n in r.notes" :key="n" class="badge accent">{{ n }}</span>
                 </td>
               </tr>
@@ -92,7 +94,7 @@
           <div class="mt-row mt-head">
             <span>階段</span><span>開拓等級</span><span class="mt-mats-head">需要的材料</span>
           </div>
-          <div v-for="b in g.items" :key="b.key" class="mt-row">
+          <div v-for="b in g.items" :id="'b-' + b.key" :key="b.key" class="mt-row" :class="{ flash: flashKey === b.key }">
             <span class="mt-name">{{ stage(b.name) }}</span>
             <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span></span>
             <div class="mt-mats">
@@ -162,22 +164,34 @@
     </template>
 
     <p class="source-note muted">
-      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>。
+      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具與捕獸道具的開放等級參考 FFXIV Console Games Wiki。
     </p>
   </div>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
-import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package } from "lucide-vue-next";
+import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight } from "lucide-vue-next";
 import "@/assets/items.css";
-import { Island, type Building } from "@/model/island";
+import { Island, ToolRanks, type Building } from "@/model/island";
 
 @Component({
-  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package },
+  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight },
 })
 export default class GuideView extends Vue {
   tab = "start";
+  flashKey = "";
+
+  goBuilding(name: string) {
+    const b = Island.buildings.find(x => x.name === name);
+    if (!b) return;
+    this.tab = "build";
+    this.flashKey = b.key;
+    this.$nextTick(() => {
+      document.getElementById("b-" + b.key)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => { if (this.flashKey === b.key) this.flashKey = ""; }, 2200);
+    });
+  }
   tabs = [
     { id: "start", name: "開始之前", icon: Compass },
     { id: "rank", name: "開拓等級", icon: TrendingUp },
@@ -221,8 +235,13 @@ export default class GuideView extends Vue {
       2: ["捕獸網（小型動物）"],
       6: ["捕獸繩（中型動物）"],
       8: ["睡眠球（大型動物）"],
-      12: ["尖尖山洞"],
     };
+    const tools: Record<number, string[]> = {};
+    for (const name of Object.keys(ToolRanks)) {
+      const rank = ToolRanks[name];
+      if (name === "空手") continue;
+      (tools[rank] = tools[rank] ?? []).push(name.replace("開拓用", ""));
+    }
     let total = 0;
     return Island.ranks.map(r => {
       const row = {
@@ -230,6 +249,7 @@ export default class GuideView extends Vue {
         exp: r.exp,
         total,
         unlocks: Island.buildings.filter(b => b.rank === r.rank).map(b => b.name),
+        tools: tools[r.rank] ?? [],
         notes: notes[r.rank] ?? [],
       };
       total += r.exp;
@@ -430,6 +450,47 @@ export default class GuideView extends Vue {
   background: var(--surface-3);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+.sec-head .legend {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.badge.tool {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: transparent;
+}
+
+.badge.build-link {
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+
+  svg {
+    opacity: 0.55;
+  }
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+
+    svg {
+      opacity: 1;
+    }
+  }
+}
+
+.mt-row.flash {
+  border-radius: 10px;
+  animation: row-flash 2.2s var(--ease);
+}
+
+@keyframes row-flash {
+  0%, 60% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
 }
 
 /* 建築／地標：材料表 */
