@@ -22,16 +22,19 @@
       <ol class="step-cards">
         <li class="card step-card">
           <span class="step-no">1</span>
+          <img :src="guideIcon(26189)" alt="" class="step-img">
           <h3>接任務</h3>
           <p>完成 6.0 主線劇情後，在<strong>舊薩雷安</strong>接受任務<strong>「出發！前往無人島！」</strong>。</p>
         </li>
         <li class="card step-card">
           <span class="step-no">2</span>
+          <img :src="guideIcon(53915)" alt="" class="step-img">
           <h3>找擺渡員</h3>
           <p>到<strong>拉諾西亞低地・莫拉比造船廠</strong>找<strong>無人島擺渡員 巴爾丁</strong>，之後隨時可以找他上島。</p>
         </li>
         <li class="card step-card">
           <span class="step-no">3</span>
+          <img :src="guideIcon(53919)" alt="" class="step-img">
           <h3>升開拓等級</h3>
           <p>所有進度都看<strong>開拓等級</strong>，和能工巧匠、大地使者的職業等級無關。</p>
         </li>
@@ -44,7 +47,8 @@
       <div class="tips-grid">
         <div v-for="t in tips" :key="t.title" class="card tip">
           <div class="tip-head">
-            <span class="tip-icon"><component :is="t.icon" :size="20" /></span>
+            <img v-if="t.img" :src="guideIcon(t.img)" alt="" class="tip-img">
+            <span v-else class="tip-icon"><component :is="t.icon" :size="20" /></span>
             <h3>{{ t.title }}</h3>
           </div>
           <p>{{ t.text }}</p>
@@ -63,7 +67,9 @@
           <h3>{{ blk.title }}</h3>
           <p class="muted">{{ blk.desc }}</p>
           <ol class="num-list">
-            <li v-for="it in blk.items" :key="it.name"><strong>{{ it.name }}</strong><span>{{ it.text }}</span></li>
+            <li v-for="it in blk.items" :key="it.name">
+              <strong class="mode-name"><img v-if="blk === modes && modeIcons[it.name]" :src="guideIcon(modeIcons[it.name])" alt="" class="mode-ic">{{ it.name }}</strong><span>{{ it.text }}</span>
+            </li>
           </ol>
         </section>
       </div>
@@ -75,11 +81,11 @@
         <section class="card info-card">
           <h3>怎麼拿到開拓經驗值</h3>
           <table class="kv-table">
-            <tr v-for="e in expSources" :key="e.name"><td>{{ e.name }}</td><td class="num">{{ e.exp }}</td></tr>
+            <tr v-for="(e, i) in expSources" :key="e.name"><td><span class="ic-cell"><img :src="guideIcon(expIcons[i])" alt="">{{ e.name }}</span></td><td class="num">{{ e.exp }}</td></tr>
           </table>
         </section>
-        <section v-for="c in currencies" :key="c.name" class="card info-card">
-          <h3>{{ c.name }}</h3>
+        <section v-for="(c, ci) in currencies" :key="c.name" class="card info-card">
+          <h3 class="ic-title"><img :src="guideIcon(ci === 0 ? 65096 : 65097)" alt="">{{ c.name }}</h3>
           <div class="cur-cols">
             <div><div class="mini-label">用途</div><ul><li v-for="u in c.use" :key="u">{{ u }}</li></ul></div>
             <div><div class="mini-label">取得方式</div><ul><li v-for="g in c.get" :key="g">{{ g }}</li></ul></div>
@@ -93,11 +99,20 @@
         <p>產品售價 = 基礎價值 × 受歡迎度 × 市場需求 × 工坊等級 ×（1 + 幹勁 %）。倍率取自遊戲資料。</p>
       </header>
       <div class="factor-grid">
-        <section v-for="f in priceFactors" :key="f.name" class="card info-card">
-          <h3>{{ f.name }}</h3>
+        <section v-for="(f, fi) in priceFactors" :key="f.name" class="card info-card">
+          <h3 class="ic-title"><img :src="factorImg[fi]" alt="">{{ f.name }}</h3>
           <p class="muted">{{ f.desc }}</p>
           <table class="kv-table">
-            <tr v-for="r in f.rows" :key="r[0]"><td>{{ r[0] }}</td><td class="num"><b>{{ r[1] }}</b></td></tr>
+            <tr v-for="(r, ri) in f.rows" :key="r[0]">
+              <td>
+                <span class="ic-cell">
+                  <img v-if="fi === 2" :src="guideIcon(buildingIcon(r[0].replace('開拓工坊 ', '開拓工坊 ')))" alt="">
+                  <span v-else-if="fi === 3" class="lm-dots"><img v-for="k in ri" :key="k" :src="guideIcon(lmOrder[k - 1])" alt=""></span>
+                  {{ r[0] }}
+                </span>
+              </td>
+              <td class="num"><b>{{ r[1] }}</b></td>
+            </tr>
           </table>
         </section>
       </div>
@@ -107,8 +122,10 @@
       </header>
       <div class="basics-grid">
         <section v-for="f in farmTips" :key="f.name" class="card info-card">
-          <h3>{{ f.name }}</h3>
-          <ul class="dot-list"><li v-for="pt in f.points" :key="pt">{{ pt }}</li></ul>
+          <h3 class="ic-title big"><img :src="guideIcon(buildingIcon(f.name))" alt="">{{ f.name }}</h3>
+          <ul class="dot-list feed-list">
+            <li v-for="pt in f.points" :key="pt" :class="{ 'with-ic': feedIcon(pt) }"><img v-if="feedIcon(pt)" :src="guideIcon(feedIcon(pt))" alt="">{{ pt }}</li>
+          </ul>
         </section>
       </div>
     </template>
@@ -124,6 +141,7 @@
           <div class="tut-head">
             <span class="step-no">{{ i + 1 }}</span>
             <h3>{{ s.title }}</h3>
+            <span class="tut-imgs"><img v-for="im in tutImgs[i]" :key="im" :src="guideIcon(im)" alt=""></span>
           </div>
           <ol class="tut-steps">
             <li v-for="st in s.steps" :key="st">{{ st }}</li>
@@ -264,9 +282,9 @@
                     </div>
                   </div>
                   <div class="unlock-badges">
-                  <button v-for="b in r.unlocks" :key="b" type="button" class="badge build-link" :title="'查看' + b + '的材料'" @click="goBuilding(b)">{{ b }}<ArrowRight :size="13" /></button>
-                  <span v-for="n in r.tools" :key="n" class="badge tool">{{ n }}</span>
-                  <span v-for="n in r.notes" :key="n" class="badge accent">{{ n }}</span>
+                  <button v-for="b in r.unlocks" :key="b" type="button" class="badge build-link ic-badge" :title="'查看' + b + '的材料'" @click="goBuilding(b)"><img :src="guideIcon(buildingIcon(b))" alt="">{{ b }}<ArrowRight :size="13" /></button>
+                  <span v-for="n in r.tools" :key="n" class="badge tool ic-badge"><img v-if="toolIcon(n)" :src="guideIcon(toolIcon(n))" alt="">{{ n }}</span>
+                  <span v-for="n in r.notes" :key="n" class="badge accent ic-badge"><img v-if="toolIcon(n)" :src="guideIcon(toolIcon(n))" alt="">{{ n }}</span>
                   <button v-if="milestones.indexOf(r.rank) >= 0" type="button" class="badge build-link farm-link" @click="farmRank = r.rank; tab = 'farm'"><Sprout :size="13" />種植與畜牧建議<ArrowRight :size="13" /></button>
                   </div>
                 </td>
@@ -284,13 +302,13 @@
         <p>每棟建築由 I 改建到 V，每一階都要先達到需要的開拓等級。</p>
       </header>
       <section v-for="g in buildingGroups" :key="g.name" class="card mat-table-card">
-        <h3 class="mat-table-title">{{ g.name }}</h3>
+        <h3 class="mat-table-title ic-title big"><img :src="guideIcon(buildingIcon(g.name + ' V'))" alt="">{{ g.name }}</h3>
         <div class="mat-table">
           <div class="mt-row mt-head">
             <span>階段</span><span>開拓等級</span><span class="mt-mats-head">需要的材料</span>
           </div>
           <div v-for="b in g.items" :id="'b-' + b.key" :key="b.key" class="mt-row" :class="{ flash: flashKey === b.key }">
-            <span class="mt-name">{{ stage(b.name) }}</span>
+            <span class="mt-name bd-name"><img :src="guideIcon(buildingIcon(b.name))" alt="">{{ stage(b.name) }}</span>
             <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span></span>
             <div class="mt-mats">
               <span v-for="m in b.mats" :key="m.pouch" class="mat-cell" :title="m.name">
@@ -307,7 +325,7 @@
     <!-- 地標 -->
     <template v-else-if="tab === 'landmark'">
       <header class="sec-head">
-        <h2>地標</h2>
+        <h2 class="ic-title big"><img :src="guideIcon(53927)" alt="">地標</h2>
         <p>每蓋好一個地標，開拓工坊的幹勁上限就會提高（0～5 個地標：10／15／20／25／35／45）。地標用地最多 5 塊，蓋好的地標之後可以交材料換成別的。</p>
       </header>
       <section class="card mat-table-card">
@@ -386,7 +404,7 @@
     <!-- 兌換獎勵 -->
     <template v-else-if="tab === 'shop'">
       <header class="sec-head">
-        <h2>兌換獎勵</h2>
+        <h2 class="ic-title big"><img :src="guideIcon(65096)" alt="">兌換獎勵</h2>
         <p>在開拓據點找<strong>收購小員</strong>，用開拓工坊賺的<b>青船幣</b>（<img :src="cowrieIcon" alt="" class="inline-ic">）或囤貨倉庫出貨換來的<b>綠島幣</b>（<img :src="greenIcon" alt="" class="inline-ic">）兌換。標示等級的獎勵要先取得對應開拓等級的成就才會出現在商店裡。</p>
       </header>
       <div class="shop-filter segmented">
@@ -416,7 +434,7 @@
     <!-- 遠征探索 -->
     <template v-else-if="tab === 'expedition'">
       <header class="sec-head">
-        <h2>遠征探索</h2>
+        <h2 class="ic-title big"><img :src="guideIcon(53924)" alt="">遠征探索</h2>
         <p>從囤貨倉庫派魔法人偶到各區域探索。每個區域的<strong>稀有素材</strong>固定會帶回，其他素材隨機。</p>
       </header>
       <div class="exp-grid">
@@ -458,6 +476,9 @@ const Shop = ShopData as ShopItem[];
 const ShopCatOrder = ["坐騎", "寵物", "服裝", "時尚配飾與其他", "陸行鳥裝甲", "管弦樂琴樂譜", "九宮幻卡", "傢俱與庭具", "消耗品與素材"];
 import PermitData from "@/data/landmarkPermit.json";
 import RankRewards from "@/data/rankRewards.json";
+import { guideIcon, buildingIcon, toolIcon, ModeIcons } from "@/model/guideIcons";
+import DemandImg from "@/assets/mjicraftdemandresearch_hr1.png";
+import ScheduleImg from "@/assets/mjicraftschedule_hr1.png";
 const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
 const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
 import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
@@ -544,6 +565,22 @@ export default class GuideView extends Vue {
   }
 
   Permit = PermitData as any;
+  guideIcon = guideIcon;
+  buildingIcon = buildingIcon;
+  toolIcon = toolIcon;
+  modeIcons = ModeIcons;
+  // 採集、製作、捕獸、牧場、耕地、工坊、建築
+  expIcons = [82042, 23713, 23717, 53925, 53926, 53916, 53915];
+  tutImgs = [[23713], [53919], [23702, 53926], [23717, 53925], [23712, 53916]];
+  lmOrder = [53914, 53911, 53910, 53913, 53927];
+  factorImg = [DemandImg, ScheduleImg, guideIcon(53937), guideIcon(53914)];
+
+  feedIcon(text: string) {
+    if (text.startsWith("無人島果實飼料")) return 23710;
+    if (text.startsWith("無人島蔬菜飼料")) return 27555;
+    if (text.startsWith("無人島高級蔬菜飼料")) return 23711;
+    return 0;
+  }
 
   rewardsAt(rank: number): any[] {
     return (RankRewards as any[]).filter(q => q.rank === rank);
@@ -577,11 +614,11 @@ export default class GuideView extends Vue {
   }
 
   tips = [
-    { icon: Backpack, title: "開拓包", text: "島上採集的素材放在獨立的開拓包，每種最多 999 個。把模式切到「收穫」就能直接採集。" },
-    { icon: Package, title: "工具與設備", text: "開拓工具要先升開拓等級才做得出來；新工具能採到新的素材，擴張開拓據點則需要對應的開拓設備。" },
-    { icon: Factory, title: "開拓工坊", text: "魔法人偶會自動製作海島產品並出口換成青船幣。排班就交給「排班表」頁面。" },
-    { icon: Sprout, title: "耕地", text: "切到「播種」種下種子並澆水，作物會經過發芽、幼苗、開花後可以收成。" },
-    { icon: PawPrint, title: "牧場", text: "用捕獸網、捕獸繩、睡眠球抓小、中、大型動物，帶回牧場飼養，每天可以收集畜產素材。稀有動物看「動物時鐘」。" },
+    { icon: Backpack, title: "開拓包", img: 82042, text: "島上採集的素材放在獨立的開拓包，每種最多 999 個。把模式切到「收穫」就能直接採集。" },
+    { icon: Package, title: "工具與設備", img: 23713, text: "開拓工具要先升開拓等級才做得出來；新工具能採到新的素材，擴張開拓據點則需要對應的開拓設備。" },
+    { icon: Factory, title: "開拓工坊", img: 53916, text: "魔法人偶會自動製作海島產品並出口換成青船幣。排班就交給「排班表」頁面。" },
+    { icon: Sprout, title: "耕地", img: 53926, text: "切到「播種」種下種子並澆水，作物會經過發芽、幼苗、開花後可以收成。" },
+    { icon: PawPrint, title: "牧場", img: 53925, text: "用捕獸網、捕獸繩、睡眠球抓小、中、大型動物，帶回牧場飼養，每天可以收集畜產素材。稀有動物看「動物時鐘」。" },
     { icon: Users, title: "邀請朋友", text: "在開拓管理視窗的設定裡開放入島許可，小隊、部隊成員或好友就能來你的島玩。" },
   ];
 
@@ -1821,6 +1858,136 @@ export default class GuideView extends Vue {
   .guide-tabs button {
     font-size: var(--fs-sm);
     padding: 0 10px;
+  }
+}
+
+/* ---- 圖示輔助 ---- */
+.step-img {
+  width: 56px;
+  height: 56px;
+  display: block;
+  margin: 2px 0 8px;
+}
+
+.tip-img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.mode-ic {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+  margin-right: 6px;
+  border-radius: 6px;
+}
+
+.mode-name {
+  display: inline-flex;
+  align-items: center;
+}
+
+.num-list li:has(.mode-ic) {
+  align-items: center;
+}
+
+.ic-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  > img {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+}
+
+.lm-dots {
+  display: inline-flex;
+  min-width: 0;
+
+  img {
+    width: 22px;
+    height: 22px;
+    margin-right: -6px;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--surface, #fff);
+  }
+
+  &:not(:empty) {
+    margin-right: 6px;
+  }
+}
+
+.ic-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > img {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 6px;
+  }
+
+  &.big > img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.feed-list li.with-ic {
+  list-style: none;
+  margin-left: -1.1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  img {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+}
+
+.tut-imgs {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+
+  img {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
+}
+
+.ic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 3px;
+
+  img {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+  }
+}
+
+.bd-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  img {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 6px;
   }
 }
 </style>
