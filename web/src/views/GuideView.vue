@@ -249,6 +249,20 @@
                   <ul v-if="rankDetails[r.rank]" class="unlock-list">
                     <li v-for="(d, i) in rankDetails[r.rank]" :key="i">{{ d }}</li>
                   </ul>
+                  <div v-for="q in rewardsAt(r.rank)" :key="q.name" class="rank-reward" :class="q.type">
+                    <div class="rr-head">
+                      <span class="rr-kind">{{ q.type === 'quest' ? (q.note === '外傳任務' ? '外傳任務' : '等級任務') : '成就' }}</span>
+                      <strong>{{ q.name }}</strong>
+                    </div>
+                    <p v-if="q.type === 'quest'" class="rr-cond">{{ q.cond }}，找{{ q.npc }}接取。<template v-if="q.note && q.note !== '外傳任務'">{{ q.note }}。</template></p>
+                    <p v-else class="rr-cond">開拓等級升到 {{ r.rank }} 級時取得<template v-if="q.title">，獲得稱號「{{ q.title }}」</template>。<template v-if="shopAt(r.rank).length">收購小員的商店新增：</template></p>
+                    <div class="rr-items">
+                      <span v-for="it in (q.type === 'quest' ? q.items : shopAt(r.rank))" :key="it.name" class="rr-item" :title="it.name">
+                        <img :src="shopIcon(it.icon)" alt="">
+                        <span>{{ it.name }}<b v-if="it.count > 1"> ×{{ fmt(it.count) }}</b></span>
+                      </span>
+                    </div>
+                  </div>
                   <div class="unlock-badges">
                   <button v-for="b in r.unlocks" :key="b" type="button" class="badge build-link" :title="'查看' + b + '的材料'" @click="goBuilding(b)">{{ b }}<ArrowRight :size="13" /></button>
                   <span v-for="n in r.tools" :key="n" class="badge tool">{{ n }}</span>
@@ -443,6 +457,7 @@ interface ShopItem { item: number; name: string; icon: number; cat: string; coun
 const Shop = ShopData as ShopItem[];
 const ShopCatOrder = ["坐騎", "寵物", "服裝", "時尚配飾與其他", "陸行鳥裝甲", "管弦樂琴樂譜", "九宮幻卡", "傢俱與庭具", "消耗品與素材"];
 import PermitData from "@/data/landmarkPermit.json";
+import RankRewards from "@/data/rankRewards.json";
 const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
 const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
 import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
@@ -529,6 +544,14 @@ export default class GuideView extends Vue {
   }
 
   Permit = PermitData as any;
+
+  rewardsAt(rank: number): any[] {
+    return (RankRewards as any[]).filter(q => q.rank === rank);
+  }
+
+  shopAt(rank: number) {
+    return Shop.filter(s => s.rank === rank).map(s => ({ name: s.name, icon: s.icon, count: 1 }));
+  }
 
   get permitList(): { lmName: string; p: any }[] {
     return Object.keys(this.Permit.permits).map(k => ({ lmName: k, p: this.Permit.permits[k] }));
@@ -1261,6 +1284,66 @@ export default class GuideView extends Vue {
 }
 
 /* 建築／地標：材料表 */
+.rank-reward {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft, rgba(40, 160, 120, .08));
+  border-left: 3px solid var(--accent, #2a8);
+
+  &.achievement {
+    background: rgba(200, 150, 40, .09);
+    border-left-color: #c9962a;
+  }
+}
+
+.rr-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.rr-kind {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent, #2a8);
+  color: #fff;
+
+  .achievement & {
+    background: #c9962a;
+  }
+}
+
+.rr-cond {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.rr-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rr-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 8px;
+  background: var(--surface, rgba(255, 255, 255, .7));
+  font-size: 13px;
+
+  img {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 .lm-table .mt-row {
   grid-template-columns: 230px 70px minmax(0, 1fr);
 }
