@@ -116,15 +116,16 @@ export default class Steps extends Vue {
   }
 }
 
+/* 格子寬度一律依製作時間：4h = 1/6、6h = 1/4、8h = 1/3，跨列對齊 */
+.steps .step-item {
+  flex: none;
+  min-width: 0;
+}
+
 @media (max-width: 767px) {
   .steps .step-item {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
     min-height: 60px;
     padding: 1px;
   }
-  .steps .step-6 { flex-grow: 1.5; }
-  .steps .step-8 { flex-grow: 2; }
 }
 </style>
