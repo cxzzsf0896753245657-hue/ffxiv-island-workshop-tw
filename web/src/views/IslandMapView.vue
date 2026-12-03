@@ -3,16 +3,22 @@
     <div class="page-header">
       <div>
         <h1>採集地圖</h1>
-        <p class="subtitle">點選素材，地圖會標出主要的採集範圍和需要的開拓工具。</p>
-      </div>
-      <div class="segmented" role="group" aria-label="地圖圖層">
-        <button type="button" :class="{ active: layer === 'gather' }" @click="layer = 'gather'"><Pickaxe :size="15" />採集素材</button>
-        <button type="button" :class="{ active: layer === 'animal' }" @click="layer = 'animal'"><PawPrint :size="15" />動物位置</button>
+        <p class="subtitle">點選素材，地圖會標出主要的採集範圍和需要的開拓工具；切到「動物位置」可以看所有動物在哪裡。</p>
       </div>
     </div>
 
+    <!-- 手機：地圖在最上面，切換鈕放在地圖上方 -->
+    <div class="segmented layer-tabs layer-tabs-xs" role="tablist" aria-label="地圖圖層">
+        <button type="button" role="tab" :aria-selected="layer === 'gather'" :class="{ active: layer === 'gather' }" @click="layer = 'gather'"><Pickaxe :size="16" />採集素材</button>
+        <button type="button" role="tab" :aria-selected="layer === 'animal'" :class="{ active: layer === 'animal' }" @click="layer = 'animal'"><PawPrint :size="16" />動物位置</button>
+      </div>
+
     <div class="map-layout">
       <section class="card map-side">
+        <div class="segmented layer-tabs" role="tablist" aria-label="地圖圖層">
+          <button type="button" role="tab" :aria-selected="layer === 'gather'" :class="{ active: layer === 'gather' }" @click="layer = 'gather'"><Pickaxe :size="16" />採集素材</button>
+          <button type="button" role="tab" :aria-selected="layer === 'animal'" :class="{ active: layer === 'animal' }" @click="layer = 'animal'"><PawPrint :size="16" />動物位置</button>
+        </div>
         <template v-if="layer === 'gather'">
           <div class="map-search">
             <Search :size="16" />
@@ -362,6 +368,31 @@ export default class IslandMapView extends Vue {
   }
 }
 
+/* 左上：採集素材／動物位置切換 */
+.layer-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  /* 捲動時蓋住上方留白，素材不會從切換鈕上面露出來 */
+  box-shadow: 0 -16px 0 0 var(--surface), 0 0 0 6px var(--surface);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    font-size: var(--fs-md);
+    font-weight: 700;
+  }
+}
+
+.layer-tabs-xs {
+  display: none !important;
+}
+
 /* 分組切換 */
 .list-tools {
   display: flex;
@@ -620,6 +651,15 @@ export default class IslandMapView extends Vue {
   }
   .mg-head {
     position: static;
+  }
+  .map-side .layer-tabs {
+    display: none;
+  }
+  .layer-tabs-xs {
+    display: grid !important;
+    position: static;
+    box-shadow: none;
+    margin-bottom: 12px;
   }
 }
 
