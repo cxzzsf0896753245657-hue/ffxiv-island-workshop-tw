@@ -303,9 +303,12 @@
           </div>
           <div v-for="b in landmarks" :key="b.key" class="mt-row">
             <span class="mt-name lm-name">
-              {{ b.name }}
-              <small v-if="b.how === 'exchange'" class="badge warn">需兌換建造許可證書</small>
-              <small v-else-if="b.how === 'quest'" class="badge accent">任務取得建造許可證書</small>
+              <img :src="lmIcon(Permit.images[b.name])" alt="" class="lm-img">
+              <span class="lm-text">
+                <span class="lm-title">{{ b.name }}</span>
+                <button v-if="b.how === 'exchange'" type="button" class="badge warn lm-link" @click="goPermit(b.name)">需兌換建造許可證書 ›</button>
+                <button v-else-if="b.how === 'quest'" type="button" class="badge accent lm-link" @click="goPermit(b.name)">任務取得建造許可證書 ›</button>
+              </span>
             </span>
             <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span></span>
             <div class="mt-mats">
@@ -318,7 +321,52 @@
           </div>
         </div>
       </section>
-      <p class="muted lm-note">每個地標建造約需 11–12 小時。開放等級參考 wrd.ffsusu.com 的整理；獺獺噴泉與小島魔法樹的許可證書向貿易小員兌換，船景跳跳樂的許可證書是 15 級任務的獎勵。</p>
+      <p class="muted lm-note">每個地標建造約需 11–12 小時。開放等級參考 wrd.ffsusu.com 的整理。</p>
+
+      <header class="sec-head sub-head">
+        <h3>如何取得建造許可證書</h3>
+        <p>
+          獺獺噴泉、船景跳跳樂、小島魔法樹要先有<strong>建造許可證書</strong>才能蓋。完成任務「{{ Permit.unlockQuest }}」後，
+          找開拓據點的<strong>貿易小員</strong>選「交換建造許可證書」，交出下面三種零件各 2 個就能換到。
+          零件要用 <b>Lv90 生產職</b>製作，需要學會對應的<b>秘笈第十卷</b>；配方裡的各種精油是用「精選」取得的素材。
+        </p>
+      </header>
+      <section v-for="{ lmName, p } in permitList" :id="'permit-' + lmName" :key="lmName" class="card permit-card" :class="{ flash: flashKey === 'permit-' + lmName }">
+        <div class="permit-head">
+          <img :src="lmIcon(Permit.images[lmName])" alt="" class="permit-lm">
+          <div>
+            <h3>{{ lmName }}</h3>
+            <div class="permit-name">
+              <img :src="lmIcon(p.icon)" alt="">{{ p.name }}
+            </div>
+            <p class="permit-cond">
+              <template v-if="lmName === '船景跳跳樂'">把開拓據點的空地建築全部蓋完後接任務「{{ p.quest }}」，任務獎勵就會給一張證書；之後也能在貿易小員用零件兌換。</template>
+              <template v-else-if="p.quest">完成任務「{{ p.quest }}」後，貿易小員的兌換清單才會出現這張證書。</template>
+              <template v-else>完成「{{ Permit.unlockQuest }}」後就能在貿易小員兌換。</template>
+            </p>
+          </div>
+        </div>
+        <div class="permit-parts">
+          <div v-for="part in p.parts" :key="part.name" class="part">
+            <div class="part-head">
+              <img :src="lmIcon(part.icon)" alt="">
+              <div>
+                <strong>{{ part.name }}</strong>
+                <span class="part-count">× {{ part.count }}</span>
+              </div>
+            </div>
+            <div class="part-crafters">
+              <span v-for="c in part.crafters" :key="c" class="badge">{{ c }}</span>
+              <small>Lv90・{{ part.crafters.map((c: string) => c + '秘笈第十卷').join('／') }}</small>
+            </div>
+            <div class="part-mats">
+              <span v-for="m in part.mats" :key="m.name" class="pm">
+                <img :src="lmIcon(m.icon)" alt="">{{ m.name }} <b>×{{ m.count }}</b>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
     </template>
 
     <!-- 兌換獎勵 -->
@@ -394,6 +442,8 @@ import ShopData from "@/data/islandShop.json";
 interface ShopItem { item: number; name: string; icon: number; cat: string; count: number; blue: number | null; green: number | null; rank?: number | null }
 const Shop = ShopData as ShopItem[];
 const ShopCatOrder = ["坐騎", "寵物", "服裝", "時尚配飾與其他", "陸行鳥裝甲", "管弦樂琴樂譜", "九宮幻卡", "傢俱與庭具", "消耗品與素材"];
+import PermitData from "@/data/landmarkPermit.json";
+const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
 const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
 import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
 import { islandIcon, isRare, SizeNames } from "@/model/island";
@@ -476,6 +526,25 @@ export default class GuideView extends Vue {
       .filter(c => this.shopCat === "全部" || this.shopCat === c)
       .map(cat => ({ cat, items: Shop.filter(s => s.cat === cat).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) }))
       .filter(g => g.items.length);
+  }
+
+  Permit = PermitData as any;
+
+  get permitList(): { lmName: string; p: any }[] {
+    return Object.keys(this.Permit.permits).map(k => ({ lmName: k, p: this.Permit.permits[k] }));
+  }
+
+  goPermit(name: string) {
+    const id = "permit-" + name;
+    this.flashKey = id;
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => { if (this.flashKey === id) this.flashKey = ""; }, 2200);
+  }
+
+  lmIcon(id: number) {
+    const name = ("000000" + id).slice(-6) + ".png";
+    const key = Object.keys(lmIcons).find(k => k.endsWith("/" + name));
+    return key ? lmIcons[key] : "";
   }
 
   shopIcon(id: number) {
@@ -1193,18 +1262,161 @@ export default class GuideView extends Vue {
 
 /* 建築／地標：材料表 */
 .lm-table .mt-row {
-  grid-template-columns: 150px 70px minmax(0, 1fr);
+  grid-template-columns: 230px 70px minmax(0, 1fr);
+}
+
+.sub-head {
+  margin-top: 28px;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 19px;
+  }
+
+  p {
+    line-height: 1.7;
+  }
+}
+
+.permit-card {
+  margin-bottom: 12px;
+}
+
+.permit-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+
+  .permit-lm {
+    width: 72px;
+    height: 72px;
+    flex: none;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+}
+
+.permit-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+
+  img {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.permit-cond {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.6;
+  color: var(--text-2, inherit);
+}
+
+.permit-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.part {
+  border: 1px solid var(--border, rgba(127, 127, 127, .2));
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.part-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  img {
+    width: 40px;
+    height: 40px;
+  }
+
+  strong {
+    display: block;
+    line-height: 1.35;
+  }
+}
+
+.part-count {
+  font-weight: 700;
+  color: var(--accent, #2a8);
+}
+
+.part-crafters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+
+  small {
+    width: 100%;
+    opacity: .7;
+    font-size: 11px;
+  }
+}
+
+.part-mats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+
+  .pm {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    img {
+      width: 24px;
+      height: 24px;
+    }
+  }
 }
 
 .lm-name {
   display: flex;
+  gap: 10px;
+  align-items: center;
+
+  .lm-img {
+    width: 48px;
+    height: 48px;
+    flex: none;
+  }
+}
+
+.lm-text {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
+}
 
-  small.badge {
-    font-weight: 600;
-  }
+.lm-link {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: normal;
+  text-align: left;
+}
+
+.permit-card.flash {
+  animation: row-flash 2.2s var(--ease);
 }
 
 .inline-ic {
@@ -1250,8 +1462,8 @@ export default class GuideView extends Vue {
   border-radius: 8px;
 
   > img {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     flex: none;
   }
 }
