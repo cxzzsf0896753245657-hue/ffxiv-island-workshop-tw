@@ -458,10 +458,24 @@ export default class PlanView extends Vue {
   gap: 12px;
   margin-bottom: 18px;
 
+  align-items: center;
+
   .plan-total {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    min-width: 0;
+  }
+
+  .total-value {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .plan-cost {
+    white-space: nowrap;
   }
 
   .plan-label {
