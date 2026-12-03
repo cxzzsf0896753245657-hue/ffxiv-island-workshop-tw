@@ -611,8 +611,9 @@ export default class DemandPattern extends Vue {
 
   .name-text {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    white-space: normal;
   }
 }
 

@@ -100,7 +100,7 @@
             <div class="mt-mats">
               <span v-for="m in b.mats" :key="m.pouch" class="mat-cell" :title="m.name">
                 <icon class="item" :class="'item-' + m.icon" />
-                <span class="mc-name">{{ shortName(m.name) }}</span>
+                <span class="mc-name">{{ m.name }}</span>
                 <b>{{ m.count }}</b>
               </span>
             </div>
@@ -125,7 +125,7 @@
             <div class="mt-mats">
               <span v-for="m in b.mats" :key="m.pouch" class="mat-cell" :title="m.name">
                 <icon class="item" :class="'item-' + m.icon" />
-                <span class="mc-name">{{ shortName(m.name) }}</span>
+                <span class="mc-name">{{ m.name }}</span>
                 <b>{{ m.count }}</b>
               </span>
             </div>
@@ -156,7 +156,7 @@
           <div class="exp-mats">
             <span v-for="m in e.mats" :key="m.pouch" class="mat-cell" :title="m.name">
               <icon class="item" :class="'item-' + m.icon" />
-              <span class="mc-name">{{ shortName(m.name) }}</span>
+              <span class="mc-name">{{ m.name }}</span>
             </span>
           </div>
         </section>
@@ -554,8 +554,8 @@ export default class GuideView extends Vue {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 44px;
-  padding: 0 12px 0 4px;
+  min-height: 44px;
+  padding: 3px 12px 3px 4px;
   border-radius: 9px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -570,9 +570,8 @@ export default class GuideView extends Vue {
   .mc-name {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
   }
 
   b {
@@ -643,7 +642,7 @@ export default class GuideView extends Vue {
   gap: 6px;
 
   .mat-cell {
-    height: 40px;
+    min-height: 40px;
   }
 
   icon.item {

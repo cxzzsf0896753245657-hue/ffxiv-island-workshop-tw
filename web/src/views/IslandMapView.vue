@@ -31,7 +31,7 @@
                 @click="selected = it"
               >
                 <icon class="item" :class="'item-' + it.icon" />
-                <span>{{ shortName(it.name) }}</span>
+                <span>{{ it.name }}</span>
               </button>
             </div>
           </div>
@@ -286,9 +286,8 @@ export default class IslandMapView extends Vue {
   }
 
   span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
   }
 
   &:hover {

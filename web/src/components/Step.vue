@@ -92,7 +92,7 @@ export default class Step extends Vue {
   favor?: boolean;
 
   get name() {
-    return CraftworkData.TrimName(this.step.Name);
+    return CraftworkData.DisplayName(this.step.Name);
   }
   get time() {
     return this.step.Time;
@@ -180,16 +180,19 @@ export default class Step extends Vue {
       }
     }
 
-    .item-name,
     .item-desc {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    /* 名稱一律完整顯示，太長就換行 */
     .item-name {
       display: block;
       min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
       font-size: 15px;
       font-weight: 700;
       color: var(--text);

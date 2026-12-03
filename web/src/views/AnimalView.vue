@@ -73,7 +73,7 @@
           <div class="animal-rewards">
             <span v-for="(r, i) in row.a.rewards" :key="i" class="reward">
               <icon class="item" :class="'item-' + r.icon" />
-              <span><small>{{ i === 0 ? '一般' : '稀有' }}</small>{{ shortReward(r.name) }}</span>
+              <span><small>{{ i === 0 ? '一般' : '稀有' }}</small>{{ r.name }}</span>
             </span>
           </div>
         </div>
