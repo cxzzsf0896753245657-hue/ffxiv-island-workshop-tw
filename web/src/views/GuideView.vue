@@ -164,7 +164,7 @@
     </template>
 
     <p class="source-note muted">
-      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具與捕獸道具的開放等級參考 FFXIV Console Games Wiki。
+      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具、捕獸道具與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料。
     </p>
   </div>
 </template>
@@ -235,6 +235,8 @@ export default class GuideView extends Vue {
       2: ["捕獸網（小型動物）"],
       6: ["捕獸繩（中型動物）"],
       8: ["睡眠球（大型動物）"],
+      12: ["尖尖山洞"],
+      15: ["山洞擴建"],
     };
     const tools: Record<number, string[]> = {};
     for (const name of Object.keys(ToolRanks)) {

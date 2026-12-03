@@ -68,7 +68,7 @@
               <strong>{{ selected.name }}</strong>
               <span class="muted">開拓工具：{{ selected.tool }}・開拓等級 {{ toolRank(selected.tool) }} 開放</span>
             </div>
-            <span v-if="selected.cave" class="badge warn">在{{ caveName }}裡</span>
+            <span v-if="selected.cave" class="badge warn">在{{ caveName }}擴建後的深處（開拓等級 15）</span>
             <span v-else class="badge accent">{{ selected.areas.length }} 個主要範圍</span>
           </template>
           <span v-else class="muted">從左邊選一樣素材。</span>

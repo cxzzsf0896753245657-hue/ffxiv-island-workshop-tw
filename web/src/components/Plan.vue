@@ -932,6 +932,27 @@ export default class PlanView extends Vue {
   }
 }
 
+.plan.layout-week .plan-header {
+  margin-bottom: 10px;
+
+  .plan-total {
+    gap: 4px 10px;
+  }
+
+  .total-value {
+    font-size: 20px;
+    font-weight: 700;
+
+    icon.blue-coin {
+      --scale: 0.45;
+    }
+  }
+
+  .plan-cost {
+    font-size: var(--fs-xs);
+  }
+}
+
 /* ---------- 顯示方式切換 ---------- */
 .layout-switch {
   margin-right: 6px;
@@ -1033,8 +1054,17 @@ export default class PlanView extends Vue {
       min-width: 0;
     }
 
+    /* 高度依製作時間：4h : 6h : 8h = 2 : 3 : 4 */
     .step-item {
-      min-height: 50px;
+      min-height: 0;
+    }
+
+    .step-4 { height: 52px !important; }
+    .step-6 { height: 78px !important; }
+    .step-8 { height: 104px !important; }
+
+    [step-style=monospace] & .step-item {
+      height: 52px !important;
     }
   }
 
