@@ -328,7 +328,8 @@ export default class IslandMapView extends Vue {
 
 .map-layout {
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(0, 780px);
+  /* 地圖欄寬跟著視窗高度：整張地圖不用捲動就看得到 */
+  grid-template-columns: minmax(320px, 1fr) min(920px, max(420px, calc(100vh - 190px)));
   gap: 16px;
   align-items: start;
 }
@@ -598,6 +599,8 @@ export default class IslandMapView extends Vue {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  position: sticky;
+  top: 16px;
 }
 
 .map-info {
@@ -644,6 +647,7 @@ export default class IslandMapView extends Vue {
   }
   .map-main {
     order: -1;
+    position: static;
   }
   .map-side {
     position: static;
