@@ -8,48 +8,6 @@
     </div>
 
     <section class="card set-card">
-      <h2 class="set-title"><Palette :size="18" />外觀</h2>
-      <div class="set-row">
-        <div class="set-text">
-          <span class="set-label">深淺色</span>
-          <p>「跟隨系統」會依你的裝置設定自動切換。</p>
-        </div>
-        <div class="segmented" role="group" aria-label="深淺色">
-          <button
-            v-for="m in modeOptions"
-            :key="m.id"
-            type="button"
-            :class="{ active: theme.mode === m.id }"
-            :aria-pressed="theme.mode === m.id"
-            @click="theme.setMode(m.id)"
-          >{{ m.name }}</button>
-        </div>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <span class="set-label">主題色</span>
-          <p>按鈕、選取狀態等強調元素使用的顏色。</p>
-        </div>
-        <div class="swatches" role="radiogroup" aria-label="主題色">
-          <button
-            v-for="a in accentOptions"
-            :key="a.id"
-            type="button"
-            role="radio"
-            class="swatch"
-            :class="{ active: theme.accent === a.id }"
-            :aria-checked="theme.accent === a.id"
-            :title="a.name"
-            @click="theme.setAccent(a.id)"
-          >
-            <span class="dot" :style="{ background: a.swatch }"><Check v-if="theme.accent === a.id" :size="14" /></span>
-            <span class="swatch-name">{{ a.name }}</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card set-card">
       <h2 class="set-title"><Hammer :size="18" />我的工坊</h2>
       <div class="num-grid">
         <label class="num-field" for="level">
@@ -72,50 +30,6 @@
           <input id="max-tension" v-model="max_tension" type="number" min="0" max="45" inputmode="numeric">
           <small>0–45，通常不需要修改</small>
         </label>
-      </div>
-    </section>
-
-
-    <section class="card set-card">
-      <h2 class="set-title"><LayoutGrid :size="18" />顯示</h2>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="show-net-value">顯示淨收益</label>
-          <p>在排班表顯示扣除材料成本後的收益。</p>
-        </div>
-        <label class="switch"><input id="show-net-value" v-model="config.showNetValue" type="checkbox"><span class="track" /></label>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="hide-ingredients">隱藏材料用量</label>
-          <p>排班表旁不顯示這份排班需要的材料。</p>
-        </div>
-        <label class="switch"><input id="hide-ingredients" v-model="config.hideIngredients" type="checkbox"><span class="track" /></label>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="step-monospace">產品格子等寬</label>
-          <p>每格寬度固定，不依製作時間長短變化。</p>
-        </div>
-        <label class="switch"><input id="step-monospace" v-model="stepMonospace" type="checkbox"><span class="track" /></label>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="show-item-popup">滑過時顯示產品詳情</label>
-          <p>滑鼠移到產品上時，顯示分類、材料等資訊。</p>
-        </div>
-        <label class="switch"><input id="show-item-popup" v-model="config.showItemPopup" type="checkbox"><span class="track" /></label>
-      </div>
-    </section>
-
-    <section class="card set-card">
-      <h2 class="set-title"><Globe :size="18" />資料</h2>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="region">使用國際服資料</label>
-          <p>改用國際服的配方與英文產品名稱。</p>
-        </div>
-        <label class="switch"><input id="region" v-model="region" type="checkbox"><span class="track" /></label>
       </div>
     </section>
 
@@ -201,6 +115,91 @@
             </div>
           </div>
         </template>
+      </div>
+    </section>
+
+    <section class="card set-card">
+      <h2 class="set-title"><Palette :size="18" />外觀</h2>
+      <div class="set-row">
+        <div class="set-text">
+          <span class="set-label">深淺色</span>
+          <p>「跟隨系統」會依你的裝置設定自動切換。</p>
+        </div>
+        <div class="segmented" role="group" aria-label="深淺色">
+          <button
+            v-for="m in modeOptions"
+            :key="m.id"
+            type="button"
+            :class="{ active: theme.mode === m.id }"
+            :aria-pressed="theme.mode === m.id"
+            @click="theme.setMode(m.id)"
+          >{{ m.name }}</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <span class="set-label">主題色</span>
+          <p>按鈕、選取狀態等強調元素使用的顏色。</p>
+        </div>
+        <div class="swatches" role="radiogroup" aria-label="主題色">
+          <button
+            v-for="a in accentOptions"
+            :key="a.id"
+            type="button"
+            role="radio"
+            class="swatch"
+            :class="{ active: theme.accent === a.id }"
+            :aria-checked="theme.accent === a.id"
+            :title="a.name"
+            @click="theme.setAccent(a.id)"
+          >
+            <span class="dot" :style="{ background: a.swatch }"><Check v-if="theme.accent === a.id" :size="14" /></span>
+            <span class="swatch-name">{{ a.name }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card set-card">
+      <h2 class="set-title"><LayoutGrid :size="18" />顯示</h2>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="show-net-value">顯示淨收益</label>
+          <p>在排班表顯示扣除材料成本後的收益。</p>
+        </div>
+        <label class="switch"><input id="show-net-value" v-model="config.showNetValue" type="checkbox"><span class="track" /></label>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="hide-ingredients">隱藏材料用量</label>
+          <p>排班表旁不顯示這份排班需要的材料。</p>
+        </div>
+        <label class="switch"><input id="hide-ingredients" v-model="config.hideIngredients" type="checkbox"><span class="track" /></label>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="step-monospace">產品格子等寬</label>
+          <p>每格寬度固定，不依製作時間長短變化。</p>
+        </div>
+        <label class="switch"><input id="step-monospace" v-model="stepMonospace" type="checkbox"><span class="track" /></label>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="show-item-popup">滑過時顯示產品詳情</label>
+          <p>滑鼠移到產品上時，顯示分類、材料等資訊。</p>
+        </div>
+        <label class="switch"><input id="show-item-popup" v-model="config.showItemPopup" type="checkbox"><span class="track" /></label>
+      </div>
+    </section>
+
+    <section class="card set-card">
+      <h2 class="set-title"><Globe :size="18" />資料</h2>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="region">使用國際服資料</label>
+          <p>改用國際服的配方與英文產品名稱。</p>
+        </div>
+        <label class="switch"><input id="region" v-model="region" type="checkbox"><span class="track" /></label>
       </div>
     </section>
 

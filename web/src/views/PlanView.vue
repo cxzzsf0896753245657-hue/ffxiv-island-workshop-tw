@@ -9,13 +9,13 @@
         </p>
       </div>
       <div class="page-actions">
-        <button class="btn" type="button" title="依貓耳小員的請求排班" @click="isSolveFavor = true">
-          <Cat :size="18" /><span class="hide-xs">貓耳小員的請求</span>
+        <button class="btn btn-ghost" type="button" title="依貓耳小員的請求排班" @click="isSolveFavor = true">
+          <Cat :size="18" /><span class="hide-xs">貓耳小員的請求</span><span class="show-xs">貓耳請求</span>
         </button>
-        <button class="btn" type="button" @click="createPlan">
+        <button class="btn btn-ghost" type="button" title="建立空白排班表自己排" @click="createPlan">
           <Plus :size="18" />空白排班表
         </button>
-        <button class="btn" type="button" title="本週與下週各排一份" @click="createPlanFromSolve(2)">
+        <button class="btn btn-ghost" type="button" title="本週與下週各排一份" @click="createPlanFromSolve(2)">
           <CalendarRange :size="18" />兩週一起排
         </button>
         <button class="btn btn-primary" type="button" @click="createPlanFromSolve(1)">
@@ -192,16 +192,10 @@
       <div v-if="workerPlans.length === 0" class="card empty">
         <span class="empty-icon"><CalendarDays :size="28" /></span>
         <h2>還沒有排班表</h2>
-        <p>按「一鍵排班」自動算出這週收益最高的排法；「兩週一起排」會同時排好本週與下週。也可以建立空白排班表自己排。</p>
+        <p>按「一鍵排班」，幾秒內就會算出這週收益最高的排法。<br>想同時排下週、依貓耳小員的請求排，或自己排，可以用右上角的按鈕。</p>
         <div class="actions">
           <button class="btn btn-primary btn-lg" type="button" @click="createPlanFromSolve(1)">
             <Sparkles :size="18" />一鍵排班
-          </button>
-          <button class="btn btn-lg" type="button" @click="createPlanFromSolve(2)">
-            <CalendarRange :size="18" />兩週一起排
-          </button>
-          <button class="btn btn-lg" type="button" @click="createPlan">
-            <Plus :size="18" />空白排班表
           </button>
         </div>
         <p class="mji-text-small">排班表會存在這個瀏覽器，下次打開還在。</p>
@@ -796,6 +790,15 @@ export default class PlanView extends Vue {
     this.load();
     this.ensureWeekViews();
     this.onShareCodeChange();
+    this.onAutoSolve();
+  }
+
+  /** 新手引導按「幫我排好這週」時帶 ?autosolve=1 過來，直接一鍵排班 */
+  @Watch("$route.query.autosolve")
+  onAutoSolve() {
+    if (this.$route.query.autosolve !== "1") return;
+    this.$router.replace({ path: this.$route.path, query: {} });
+    if (!this.isLoading) this.createPlanFromSolve(1);
   }
 }
 

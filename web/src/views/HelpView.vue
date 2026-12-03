@@ -48,7 +48,7 @@
       </RouterLink>
       <RouterLink to="/solver" class="card feature">
         <Calculator :size="20" />
-        <strong>單日求解</strong>
+        <strong>單日排班</strong>
         <span>自訂工坊氣勢、需求，查看最佳組合</span>
       </RouterLink>
       <RouterLink to="/animals" class="card feature">
@@ -71,13 +71,18 @@
         <strong>貓耳小員的請求</strong>
         <span>貼上遊戲截圖自動辨識請求產品</span>
       </button>
+      <RouterLink to="/setting" class="card feature">
+        <SettingsIcon :size="20" />
+        <strong>設定</strong>
+        <span>開拓等級、工坊數量、外觀與排班計算方式</span>
+      </RouterLink>
     </div>
 
   </div>
 </template>
 
 <script lang="ts">
-import { CalendarDays, TrendingUp, Calculator, Cat, PawPrint, Map as MapIcon, Compass } from "lucide-vue-next";
+import { CalendarDays, TrendingUp, Calculator, Cat, PawPrint, Map as MapIcon, Compass, Settings as SettingsIcon } from "lucide-vue-next";
 import Close from "@/components/Close.vue";
 import Step from "@/components/Step.vue";
 import Steps from "@/components/Steps.vue";
@@ -89,7 +94,7 @@ import { Component, Prop, Vue } from "vue-facing-decorator";
     StepsComp: Steps,
     Step: Step,
     Close: Close,
-    CalendarDays, TrendingUp, Calculator, Cat, PawPrint, MapIcon, Compass,
+    CalendarDays, TrendingUp, Calculator, Cat, PawPrint, MapIcon, Compass, SettingsIcon,
   }
 })
 export default class TemplateView extends Vue {
@@ -110,7 +115,6 @@ export default class TemplateView extends Vue {
 
 <style lang="scss" scoped>
 .help-page {
-  max-width: 960px;
   display: flex;
   flex-direction: column;
   gap: 16px;

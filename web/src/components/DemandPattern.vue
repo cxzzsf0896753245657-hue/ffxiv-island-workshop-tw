@@ -90,7 +90,7 @@
             </button>
           </span>
           <span class="recipe-pop">
-            <sort-label :active="sortMethod === 2" :active-up="sortDir" @click="sort(2, $event)">受歡迎度</sort-label>
+            <sort-label :active="sortMethod === 2" :active-up="sortDir" @click="sort(2, $event)"><span class="lbl-long">受歡迎度</span><span class="lbl-short">人氣</span></sort-label>
           </span>
           <span class="recipe-value">
             <sort-label :active="sortMethod === 3" :active-up="sortDir" @click="sort(3, $event)">基礎時薪</sort-label>
@@ -603,6 +603,10 @@ export default class DemandPattern extends Vue {
   }
 }
 
+.lbl-short {
+  display: none;
+}
+
 .recipe-pop,
 .recipe-value {
   text-align: center;
@@ -641,9 +645,23 @@ export default class DemandPattern extends Vue {
   .recipes {
     max-height: 70vh;
   }
+  /* 手機：產品名後面直接接 7 天需求，分類、時薪、趨勢移到最後，不用滑很遠才看得到需求 */
   .recipe-item,
   .recipe-header {
-    grid-template-columns: 132px 130px 54px 64px 100px repeat(7, 70px);
+    grid-template-columns: 124px 44px repeat(7, 62px) 60px 100px 150px;
+  }
+  .recipe-pop { order: 1; padding: 0 4px !important; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline !important; }
+  .recipe-demand { order: 2; }
+  .recipe-value { order: 3; }
+  .recipe-pattern { order: 4; }
+  .recipe-theme {
+    order: 5;
+    flex-wrap: nowrap;
+  }
+  .recipe-name {
+    font-size: 14px;
   }
   .recipe-grid {
     min-width: 0;

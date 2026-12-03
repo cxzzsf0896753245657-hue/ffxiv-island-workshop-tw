@@ -2,7 +2,7 @@
   <div class="page solver-page">
     <div class="page-header">
       <div>
-        <h1>單日求解</h1>
+        <h1>單日排班</h1>
         <p class="subtitle">設定某一天的條件，列出收益最高的工坊佇列組合。</p>
       </div>
       <div class="page-actions">
@@ -134,10 +134,7 @@
           </div>
           <div v-if="batches.length == 0" class="empty compact">
             <span class="empty-icon"><Calculator :size="26" /></span>
-            <p>設定左側條件後，按「計算最佳組合」。</p>
-            <button class="btn btn-primary" type="button" @click="solve">
-              <Calculator :size="18" />計算最佳組合
-            </button>
+            <p>設定好條件後，按頁面上方的「計算最佳組合」，<br>收益最高的組合會列在這裡。</p>
           </div>
           <div v-else class="batches">
             <div

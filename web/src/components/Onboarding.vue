@@ -4,8 +4,8 @@
       <div class="ob-head">
         <span class="ob-icon"><Sparkles :size="22" /></span>
         <div>
-          <h2>三步驟開始排班</h2>
-          <p class="muted">幫你算出無人島工坊這週收益最高的排班。</p>
+          <h2>歡迎使用無人島工坊求解器</h2>
+          <p class="muted">FFXIV 無人島開拓的輔助工具：自動排出開拓工坊這週收益最高的排班，也整理了動物時鐘、採集地圖和開拓攻略。</p>
         </div>
       </div>
 
@@ -43,8 +43,8 @@
         <li>
           <span class="ob-num">3</span>
           <div class="ob-body">
-            <h3>按「一鍵排班」</h3>
-            <p class="muted">在「排班表」頁按下按鈕，幾秒內就會排好整週。點任何一天可以再手動調整。</p>
+            <h3>按下面的按鈕，馬上排好這週</h3>
+            <p class="muted">幾秒內就會算好整週。排好後點任何一天都能手動調整，之後在排班表頁按「一鍵排班」可以重新排。</p>
           </div>
         </li>
       </ol>
@@ -52,7 +52,7 @@
       <div class="ob-foot">
         <button class="btn btn-ghost" type="button" @click="$emit('close')">之後再說</button>
         <button class="btn btn-primary btn-lg" type="button" @click="start">
-          開始排班
+          幫我排好這週
           <ArrowRight :size="18" />
         </button>
       </div>
@@ -90,8 +90,7 @@ export default class Onboarding extends Vue {
 
   start() {
     this.$emit("close");
-    if (this.$route.path !== "/plan")
-      this.$router.push("/plan");
+    this.$router.push({ path: "/plan", query: { autosolve: "1" } });
   }
 }
 </script>

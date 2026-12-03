@@ -8,7 +8,7 @@
     </div>
 
     <nav class="guide-tabs segmented" aria-label="攻略章節">
-      <button v-for="t in tabs" :key="t.id" type="button" :class="{ active: tab === t.id }" @click="tab = t.id">
+      <button v-for="t in tabs" :key="t.id" type="button" :class="{ active: tab === t.id }" @click="selectTab(t.id, $event)">
         <component :is="t.icon" :size="16" />{{ t.name }}
       </button>
     </nav>
@@ -96,7 +96,7 @@
 
       <header class="sec-head sub">
         <h2>工坊售價怎麼算</h2>
-        <p>產品售價 = 基礎價值 × 受歡迎度 × 市場需求 × 工坊等級 ×（1 + 幹勁 %）。倍率取自遊戲資料。</p>
+        <p>產品售價 = 基礎價值 × 受歡迎度 × 市場需求 × 工坊等級 ×（1 + 工坊氣勢 %）。倍率取自遊戲資料。</p>
       </header>
       <div class="factor-grid">
         <section v-for="(f, fi) in priceFactors" :key="f.name" class="card info-card">
@@ -326,7 +326,7 @@
     <template v-else-if="tab === 'landmark'">
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(53927)" alt="">地標</h2>
-        <p>每蓋好一個地標，開拓工坊的幹勁上限就會提高（0～5 個地標：10／15／20／25／35／45）。地標用地最多 5 塊，蓋好的地標之後可以交材料換成別的。</p>
+        <p>每蓋好一個地標，開拓工坊的工坊氣勢上限就會提高（0～5 個地標：10／15／20／25／35／45）。地標用地最多 5 塊，蓋好的地標之後可以交材料換成別的。</p>
       </header>
       <section class="card mat-table-card">
         <div class="mat-table lm-table">
@@ -592,6 +592,11 @@ export default class GuideView extends Vue {
 
   get permitList(): { lmName: string; p: any }[] {
     return Object.keys(this.Permit.permits).map(k => ({ lmName: k, p: this.Permit.permits[k] }));
+  }
+
+  selectTab(id: string, evt?: Event) {
+    this.tab = id;
+    (evt?.currentTarget as HTMLElement | undefined)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }
 
   goPermit(name: string) {
@@ -1342,7 +1347,7 @@ export default class GuideView extends Vue {
 }
 
 .rr-kind {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 6px;
@@ -1484,7 +1489,7 @@ export default class GuideView extends Vue {
   small {
     width: 100%;
     opacity: .7;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -1529,7 +1534,7 @@ export default class GuideView extends Vue {
   border: 0;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: normal;
   text-align: left;
@@ -1554,7 +1559,7 @@ export default class GuideView extends Vue {
   button small {
     margin-left: 4px;
     opacity: .6;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -1855,9 +1860,56 @@ export default class GuideView extends Vue {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .guide-tabs button {
-    font-size: var(--fs-sm);
-    padding: 0 10px;
+  /* 手機：章節分頁改成一排左右滑動 */
+  .guide-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-left: -14px;
+    margin-right: -14px;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    scroll-padding: 0 14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    button {
+      flex: none;
+      white-space: nowrap;
+      font-size: var(--fs-sm);
+      padding: 0 12px;
+    }
+  }
+  /* 手機：步驟卡把編號、圖、標題排成一行 */
+  .step-card {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    padding: 16px !important;
+
+    .step-img {
+      width: 44px;
+      height: 44px;
+      margin: 0;
+    }
+
+    h3 {
+      margin: 0;
+    }
+
+    p {
+      grid-column: 1 / -1;
+      margin-top: 10px;
+    }
   }
 }
 

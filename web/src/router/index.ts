@@ -1,12 +1,13 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import AdvancedSolver from '../views/AdvancedSolver.vue';
-import HelpView from '../views/HelpView.vue';
-import PredView from '../views/DemandPredition.vue';
-import Setting from '../views/SettingView.vue';
+// 排班表以外的頁面點進去才載入，縮小首次載入的主程式
+const AdvancedSolver = () => import('../views/AdvancedSolver.vue');
+const HelpView = () => import('../views/HelpView.vue');
+const PredView = () => import('../views/DemandPredition.vue');
+const Setting = () => import('../views/SettingView.vue');
 import PlanView from '../views/PlanView.vue';
-import AnimalView from '../views/AnimalView.vue';
-import IslandMapView from '../views/IslandMapView.vue';
-import GuideView from '../views/GuideView.vue';
+const AnimalView = () => import('../views/AnimalView.vue');
+const IslandMapView = () => import('../views/IslandMapView.vue');
+const GuideView = () => import('../views/GuideView.vue');
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),

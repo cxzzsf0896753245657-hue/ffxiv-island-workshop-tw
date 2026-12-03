@@ -2,11 +2,11 @@
   <div class="app-shell">
     <!-- 桌機 / 平板：側邊導覽 -->
     <aside class="sidebar" aria-label="主要導覽">
-      <RouterLink to="/plan" class="brand">
+      <RouterLink to="/plan" class="brand" title="FFXIV 無人島工坊求解器（繁體中文版）">
         <span class="brand-mark"><Hammer :size="18" /></span>
         <span class="brand-text">
-          <strong>無人島工坊求解器</strong>
-          <small>繁體中文版</small>
+          <strong>無人島工坊</strong>
+          <small>繁中版</small>
         </span>
       </RouterLink>
       <nav class="side-nav">
@@ -26,12 +26,13 @@
       <div class="side-bottom">
         <RouterLink v-if="inited" to="/pred" class="week-card">
           <span class="week-num">第 {{ solver.week + 1 }} 週</span>
-          <span v-if="solver.isCurrentWeekPattern" class="week-state ok" title="本週趨勢已套用"><CircleCheck :size="16" />本週趨勢已套用</span>
-          <span v-else class="week-state custom" title="使用自訂趨勢"><CircleAlert :size="16" />使用自訂趨勢</span>
+          <span v-if="solver.isCurrentWeekPattern" class="week-state ok" title="排班正在使用本週內建的需求趨勢"><CircleCheck :size="13" />本週趨勢</span>
+          <span v-else class="week-state custom" title="目前使用自訂的需求趨勢"><CircleAlert :size="13" />自訂趨勢</span>
         </RouterLink>
-        <button class="theme-toggle" type="button" :title="'外觀：' + modeName" @click="theme.cycleMode()">
+        <button class="theme-toggle" type="button" :title="'外觀：' + modeName + '（點一下切換）'" @click="theme.cycleMode()">
           <component :is="modeIcon" :size="18" />
-          <span>{{ modeName }}</span>
+          <span>外觀</span>
+          <small>{{ modeShort }}</small>
         </button>
       </div>
     </aside>
@@ -167,8 +168,8 @@ export default class App extends Vue {
 
   navItems: NavItem[] = [
     { to: "/plan", label: "排班表", side: "排班表", short: "排班", icon: CalendarDays, match: ["/plan"], tab: true },
-    { to: "/pred", label: "需求與趨勢", side: "需求趨勢", short: "趨勢", icon: TrendingUp, match: ["/pred", "/pat"], tab: true },
-    { to: "/solver", label: "單日求解", side: "單日求解", short: "求解", icon: Calculator, match: ["/solver"] },
+    { to: "/pred", label: "需求與趨勢", side: "需求與趨勢", short: "趨勢", icon: TrendingUp, match: ["/pred", "/pat"], tab: true },
+    { to: "/solver", label: "單日排班", side: "單日排班", short: "單日", icon: Calculator, match: ["/solver"] },
     { to: "/animals", label: "動物時鐘", side: "動物時鐘", short: "動物", icon: PawPrint, match: ["/animals"], tab: true, sep: true },
     { to: "/map", label: "採集地圖", side: "採集地圖", short: "地圖", icon: MapIcon, match: ["/map"], tab: true },
     { to: "/guide", label: "開拓攻略", side: "開拓攻略", short: "攻略", icon: Compass, match: ["/guide"] },
@@ -224,6 +225,10 @@ export default class App extends Vue {
 
   get modeName() {
     return ModeOptions.find(m => m.id === this.theme.mode)?.name ?? "";
+  }
+
+  get modeShort() {
+    return this.theme.mode === "system" ? "自動" : this.modeName;
   }
 
   get modeIcon() {
@@ -305,6 +310,29 @@ export default class App extends Vue {
 
   .brand-text {
     display: none;
+  }
+
+  &:not(.compact) {
+    flex-direction: column;
+    gap: 6px;
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+
+      strong {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .02em;
+      }
+
+      small {
+        font-size: 11px;
+        color: var(--text-2);
+      }
+    }
   }
 
   &.compact {
@@ -405,7 +433,10 @@ export default class App extends Vue {
 
   .week-state {
     display: inline-flex;
-    font-size: 0;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
 
     &.ok {
       color: var(--positive);
@@ -430,6 +461,11 @@ export default class App extends Vue {
   color: var(--text-2);
   font: 500 12px / 1.2 var(--font);
   cursor: pointer;
+
+  small {
+    font-size: 11px;
+    color: var(--text-3, var(--text-2));
+  }
 
   &:hover {
     background: var(--surface-2);

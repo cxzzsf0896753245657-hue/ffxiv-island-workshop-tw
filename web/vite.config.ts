@@ -8,7 +8,7 @@ export default defineConfig({
   base: './',
   build: {
     minify: true,
-    assetsInlineLimit: 8192,
+    assetsInlineLimit: 0, // 圖示都輸出成獨立檔案：用到才下載，也能被瀏覽器快取
     rollupOptions: {
       input: {
         main: 'index.html',
