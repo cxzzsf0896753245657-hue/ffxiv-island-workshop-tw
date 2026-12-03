@@ -73,6 +73,15 @@
           </template>
           <span v-else class="muted">從左邊選一樣素材。</span>
         </div>
+        <div v-if="layer === 'gather' && selected && route" class="route-tip">
+          <div class="rt-head">
+            <strong>採集路線</strong>
+            <span class="badge">推薦度 {{ route.rating }}</span>
+            <span class="badge" :class="route.loop ? 'accent' : 'warn'">{{ route.loop ? '可以繞圈' : '要進出副本刷新' }}</span>
+            <span class="badge">巨集：{{ route.macro }}</span>
+          </div>
+          <p>{{ route.text }}</p>
+        </div>
         <div v-else class="map-info">
           <template v-if="selectedAnimal">
             <img class="info-icon" :src="islandIcon(selectedAnimal.icon)" alt="">
@@ -91,10 +100,22 @@
         </p>
       </section>
     </div>
+
+    <section v-if="layer === 'gather'" class="card gather-tips">
+      <h2>採集小技巧</h2>
+      <div class="gt-grid">
+        <div v-for="tip in tips" :key="tip.title" class="gt-item">
+          <strong>{{ tip.title }}</strong>
+          <p>{{ tip.text }}</p>
+        </div>
+      </div>
+      <p class="muted map-note">整理自巴哈姆特 FF14 板 Leeslet〈<a :href="tipsSource" target="_blank" rel="noopener">無人島材料採集攻略</a>〉；選素材時顯示的路線也來自這篇。</p>
+    </section>
   </div>
 </template>
 
 <script lang="ts">
+import { GatherTips, GatherRoutes, GatherTipsSource } from "@/model/gatherTips";
 import { Component, Vue } from "vue-facing-decorator";
 import { Pickaxe, PawPrint, Search } from "lucide-vue-next";
 import "@/assets/items.css";
@@ -110,6 +131,12 @@ export default class IslandMapView extends Vue {
   layer: "gather" | "animal" = "gather";
   keyword = "";
   selected: GatherItem | null = null;
+  tips = GatherTips;
+  tipsSource = GatherTipsSource;
+
+  get route() {
+    return this.selected ? GatherRoutes[this.selected.name] : undefined;
+  }
   animalFilter: "rare" | "common" | "all" = "rare";
   selectedAnimal: Animal | null = null;
 
@@ -177,6 +204,53 @@ export default class IslandMapView extends Vue {
 </script>
 
 <style lang="scss">
+.route-tip {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft, rgba(40, 160, 120, .08));
+
+  .rt-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  p {
+    margin: 6px 0 0;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+}
+
+.gather-tips {
+  margin-top: 16px;
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+}
+
+.gt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.gt-item {
+  border: 1px solid var(--border, rgba(127, 127, 127, .2));
+  border-radius: 10px;
+  padding: 10px 12px;
+
+  p {
+    margin: 4px 0 0;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+}
+
 .map-page .page-header .segmented button {
   display: inline-flex;
   align-items: center;
