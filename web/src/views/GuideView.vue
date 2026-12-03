@@ -52,28 +52,152 @@
       </div>
     </template>
 
+    <!-- 基礎內容 -->
+    <template v-else-if="tab === 'basics'">
+      <header class="sec-head">
+        <h2>基礎內容</h2>
+        <p>開拓管理視窗、模式、經驗值、貨幣，以及耕地、牧場、工坊的基本規則。</p>
+      </header>
+      <div class="basics-grid">
+        <section v-for="blk in [panel, modes]" :key="blk.title" class="card info-card">
+          <h3>{{ blk.title }}</h3>
+          <p class="muted">{{ blk.desc }}</p>
+          <ol class="num-list">
+            <li v-for="it in blk.items" :key="it.name"><strong>{{ it.name }}</strong><span>{{ it.text }}</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <header class="sec-head sub">
+        <h2>開拓經驗值與貨幣</h2>
+      </header>
+      <div class="basics-grid">
+        <section class="card info-card">
+          <h3>怎麼拿到開拓經驗值</h3>
+          <table class="kv-table">
+            <tr v-for="e in expSources" :key="e.name"><td>{{ e.name }}</td><td class="num">{{ e.exp }}</td></tr>
+          </table>
+        </section>
+        <section v-for="c in currencies" :key="c.name" class="card info-card">
+          <h3>{{ c.name }}</h3>
+          <div class="cur-cols">
+            <div><div class="mini-label">用途</div><ul><li v-for="u in c.use" :key="u">{{ u }}</li></ul></div>
+            <div><div class="mini-label">取得方式</div><ul><li v-for="g in c.get" :key="g">{{ g }}</li></ul></div>
+          </div>
+          <p v-if="c.note" class="note"><Lightbulb :size="15" />{{ c.note }}</p>
+        </section>
+      </div>
+
+      <header class="sec-head sub">
+        <h2>工坊售價怎麼算</h2>
+        <p>產品售價 = 基礎價值 × 受歡迎度 × 市場需求 × 工坊等級 ×（1 + 幹勁 %）。倍率取自遊戲資料。</p>
+      </header>
+      <div class="factor-grid">
+        <section v-for="f in priceFactors" :key="f.name" class="card info-card">
+          <h3>{{ f.name }}</h3>
+          <p class="muted">{{ f.desc }}</p>
+          <table class="kv-table">
+            <tr v-for="r in f.rows" :key="r[0]"><td>{{ r[0] }}</td><td class="num"><b>{{ r[1] }}</b></td></tr>
+          </table>
+        </section>
+      </div>
+
+      <header class="sec-head sub">
+        <h2>耕地與牧場</h2>
+      </header>
+      <div class="basics-grid">
+        <section v-for="f in farmTips" :key="f.name" class="card info-card">
+          <h3>{{ f.name }}</h3>
+          <ul class="dot-list"><li v-for="pt in f.points" :key="pt">{{ pt }}</li></ul>
+        </section>
+      </div>
+    </template>
+
+    <!-- 新手指引 -->
+    <template v-else-if="tab === 'tutorial'">
+      <header class="sec-head">
+        <h2>新手指引</h2>
+        <p>剛上島的五個新手任務，做完大約是開拓等級 4。</p>
+      </header>
+      <ol class="tut-list">
+        <li v-for="(s, i) in tutorial" :key="s.title" class="card tut-card">
+          <div class="tut-head">
+            <span class="step-no">{{ i + 1 }}</span>
+            <h3>{{ s.title }}</h3>
+          </div>
+          <ol class="tut-steps">
+            <li v-for="st in s.steps" :key="st">{{ st }}</li>
+          </ol>
+          <p v-if="s.tip" class="note"><Lightbulb :size="15" />{{ s.tip }}</p>
+        </li>
+      </ol>
+      <p class="warn-note"><Lightbulb :size="16" />青船幣在開拓等級 9 之前很吃緊，除了擴建和改建，先別拿去買外觀。</p>
+    </template>
+
+    <!-- 升級指引 -->
+    <template v-else-if="tab === 'levelup'">
+      <header class="sec-head">
+        <h2>升級指引</h2>
+        <p>每個等級區間該優先做什麼。詳細的解鎖內容在「等級與解鎖」。</p>
+      </header>
+      <div class="lv-list">
+        <section v-for="g in levelGuide" :key="g.range" class="card lv-card">
+          <div class="lv-range"><small>開拓等級</small><b>{{ g.range }}</b></div>
+          <div class="lv-body">
+            <h3>{{ g.title }}</h3>
+            <ul class="dot-list"><li v-for="pt in g.points" :key="pt">{{ pt }}</li></ul>
+            <div v-if="g.list" class="lv-extra">
+              <div class="mini-label">遠征探索建議先帶回</div>
+              <div class="lv-chips"><span v-for="x in g.list" :key="x" class="badge">{{ x }}</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <header class="sec-head sub">
+        <h2>耕地編號</h2>
+        <p>委託耕種的清單依下面的編號排列，不是照畫面上的位置；照編號種，清單才不會亂。</p>
+      </header>
+      <section class="card farm-card">
+        <div class="farm-grid">
+          <template v-for="(row, ri) in farmLayout" :key="ri">
+            <span v-for="n in row" :key="n" class="farm-cell">{{ n }}</span>
+          </template>
+        </div>
+        <div class="farm-legend muted">
+          <span>↑ 高處</span>
+          <span>低處・耕種小員在右下角 ↘</span>
+        </div>
+      </section>
+    </template>
+
     <!-- 開拓等級 -->
     <template v-else-if="tab === 'rank'">
       <header class="sec-head">
         <h2>開拓等級</h2>
-        <p>從 1 級升到 {{ maxRank }} 級共需 <strong>{{ fmt(totalExp) }}</strong> 經驗值。點建築名稱可以直接看它的材料。</p>
+        <p>從 1 級升到 {{ maxRank }} 級共需 <strong>{{ fmt(totalExp) }}</strong> 經驗值。每一級列出升上去後可以做的事；點建築名稱可以直接看它的材料。</p>
         <p class="legend"><span class="badge">建築</span><span class="badge tool">開拓工具</span><span class="badge accent">其他解鎖</span></p>
       </header>
       <section class="card table-card">
         <div class="table-wrap">
           <table class="guide-table rank-table">
             <thead>
-              <tr><th>等級</th><th class="num">升到下一級</th><th class="num">累計</th><th>解鎖</th></tr>
+              <tr><th>等級</th><th class="num">升到下一級</th><th class="num">累計</th><th>解鎖內容</th></tr>
             </thead>
             <tbody>
               <tr v-for="r in rankRows" :key="r.rank" :class="{ milestone: r.unlocks.length || r.notes.length }">
                 <td><span class="rank-num">{{ r.rank }}</span></td>
                 <td class="num">{{ r.exp ? fmt(r.exp) : '最高等級' }}</td>
                 <td class="num muted">{{ fmt(r.total) }}</td>
-                <td>
+                <td class="unlock-cell">
+                  <ul v-if="rankDetails[r.rank]" class="unlock-list">
+                    <li v-for="(d, i) in rankDetails[r.rank]" :key="i">{{ d }}</li>
+                  </ul>
+                  <div class="unlock-badges">
                   <button v-for="b in r.unlocks" :key="b" type="button" class="badge build-link" :title="'查看' + b + '的材料'" @click="goBuilding(b)">{{ b }}<ArrowRight :size="13" /></button>
                   <span v-for="n in r.tools" :key="n" class="badge tool">{{ n }}</span>
                   <span v-for="n in r.notes" :key="n" class="badge accent">{{ n }}</span>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -171,15 +295,26 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
-import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight } from "lucide-vue-next";
+import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb } from "lucide-vue-next";
+import { PanelFunctions, Modes, ExpSources, Currencies, PriceFactors, FarmTips, Tutorial, RankDetails, LevelGuide, FarmLayout } from "@/model/guideContent";
 import "@/assets/items.css";
 import { Island, ToolRanks, type Building } from "@/model/island";
 
 @Component({
-  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight },
+  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb },
 })
 export default class GuideView extends Vue {
   tab = "start";
+  panel = PanelFunctions;
+  modes = Modes;
+  expSources = ExpSources;
+  currencies = Currencies;
+  priceFactors = PriceFactors;
+  farmTips = FarmTips;
+  tutorial = Tutorial;
+  rankDetails = RankDetails;
+  levelGuide = LevelGuide;
+  farmLayout = FarmLayout;
   flashKey = "";
 
   goBuilding(name: string) {
@@ -194,7 +329,10 @@ export default class GuideView extends Vue {
   }
   tabs = [
     { id: "start", name: "開始之前", icon: Compass },
-    { id: "rank", name: "開拓等級", icon: TrendingUp },
+    { id: "basics", name: "基礎內容", icon: BookOpen },
+    { id: "tutorial", name: "新手指引", icon: ListChecks },
+    { id: "rank", name: "等級與解鎖", icon: TrendingUp },
+    { id: "levelup", name: "升級指引", icon: Rocket },
     { id: "build", name: "建築材料", icon: Home },
     { id: "landmark", name: "地標", icon: Landmark },
     { id: "expedition", name: "遠征探索", icon: Ship },
@@ -396,7 +534,301 @@ export default class GuideView extends Vue {
   }
 }
 
+/* 基礎內容 */
+.sec-head.sub {
+  margin-top: 34px;
+
+  h2 {
+    font-size: 20px;
+  }
+}
+
+.basics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.factor-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.info-card {
+  padding: 18px 20px !important;
+
+  h3 {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  > .muted {
+    margin: 4px 0 10px;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+}
+
+.num-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+  display: flex;
+  flex-direction: column;
+
+  li {
+    counter-increment: n;
+    display: grid;
+    grid-template-columns: 26px 150px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 0;
+    border-top: 1px solid var(--border);
+
+    &::before {
+      content: counter(n);
+      font-weight: 800;
+      color: var(--accent-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      color: var(--text-2);
+      font-size: var(--fs-sm);
+    }
+  }
+}
+
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+
+  td {
+    padding: 7px 0;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-md);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.cur-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+
+  ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    line-height: 1.7;
+    font-size: var(--fs-sm);
+  }
+}
+
+.mini-label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.note,
+.warn-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+
+  svg {
+    flex: none;
+    margin-top: 3px;
+  }
+}
+
+.warn-note {
+  margin-top: 16px;
+  font-size: var(--fs-md);
+}
+
+.dot-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.75;
+  color: var(--text-2);
+
+  li + li {
+    margin-top: 2px;
+  }
+}
+
+/* 新手指引 */
+.tut-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tut-card {
+  padding: 18px 20px !important;
+
+  .step-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    flex: none;
+  }
+}
+
+.tut-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h3 {
+    font-size: 18px;
+  }
+}
+
+.tut-steps {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+
+/* 升級指引 */
+.lv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lv-card {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 20px !important;
+}
+
+.lv-range {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  padding: 10px 6px;
+  align-self: start;
+
+  small {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+
+  b {
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.lv-body h3 {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.lv-extra {
+  margin-top: 10px;
+}
+
+.lv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.farm-card {
+  padding: 20px !important;
+  max-width: 460px;
+}
+
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.farm-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #8a6a3a 18%, var(--surface-2));
+  border: 1px solid var(--border);
+  font-weight: 800;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.farm-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+}
+
 /* 開拓等級 */
+.unlock-cell {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+.unlock-list {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  line-height: 1.65;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.unlock-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.guide-table td {
+  vertical-align: top !important;
+}
+
+.guide-table td .rank-num {
+  margin-top: 2px;
+}
 .table-card {
   padding: 6px 18px 10px !important;
 }
@@ -655,6 +1087,9 @@ export default class GuideView extends Vue {
 }
 
 @media (max-width: 1200px) {
+  .factor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .tips-grid,
   .exp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -665,6 +1100,29 @@ export default class GuideView extends Vue {
 }
 
 @media (max-width: 767px) {
+  .factor-grid,
+  .basics-grid,
+  .tut-list,
+  .cur-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .num-list li {
+    grid-template-columns: 22px minmax(0, 1fr);
+
+    span {
+      grid-column: 2;
+    }
+  }
+  .lv-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .lv-range {
+    flex-direction: row;
+    gap: 8px;
+    justify-self: start;
+    padding: 6px 12px;
+  }
   .step-cards,
   .tips-grid,
   .exp-grid {
