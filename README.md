@@ -48,3 +48,11 @@ cargo test --release --test prune_equivalence
 
 - 求解器核心（`mji-craftwork`）依 Apache License 2.0 授權，見 `mji-craftwork/LICENSE_APACHE`。
 - FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved. 本專案為玩家自製工具，與 SQUARE ENIX 無關；遊戲圖片與資料版權屬於 SQUARE ENIX。
+
+## 無人島資訊
+
+- **動物時鐘**：艾歐澤亞時間、無人島天氣預報，以及稀有動物下一次出現的倒數
+- **採集地圖**：每樣採集素材的主要範圍與需要的開拓工具，也能顯示動物位置
+- **開拓攻略**：開拓等級經驗值、建築與地標材料、遠征探索素材（取自繁中服遊戲資料）
+
+採集範圍與稀有動物出現條件參考 [wrd.ffsusu.com](https://wrd.ffsusu.com/) 整理的資料。

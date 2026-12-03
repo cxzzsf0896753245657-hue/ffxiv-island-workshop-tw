@@ -16,7 +16,7 @@
           :to="item.to"
           :title="item.label"
           class="side-link"
-          :class="{ active: isActive(item) }"
+          :class="{ active: isActive(item), sep: item.sep }"
           :aria-current="isActive(item) ? 'page' : undefined"
         >
           <component :is="item.icon" :size="24" :stroke-width="isActive(item) ? 2.25 : 1.75" />
@@ -84,7 +84,7 @@
     <!-- 手機：底部分頁 -->
     <nav class="tabbar" aria-label="主要導覽">
       <RouterLink
-        v-for="item in navItems"
+        v-for="item in tabItems"
         :key="item.to"
         :to="item.to"
         class="tab"
@@ -94,7 +94,27 @@
         <component :is="item.icon" :size="22" :stroke-width="isActive(item) ? 2.25 : 1.75" />
         <span>{{ item.short }}</span>
       </RouterLink>
+      <button type="button" class="tab" :class="{ active: moreActive || moreOpen }" :aria-expanded="moreOpen" @click="moreOpen = !moreOpen">
+        <Ellipsis :size="22" :stroke-width="moreActive ? 2.25 : 1.75" />
+        <span>更多</span>
+      </button>
     </nav>
+    <div v-if="moreOpen" class="more-sheet-backdrop" @click="moreOpen = false">
+      <div class="more-sheet" role="menu" @click.stop>
+        <RouterLink
+          v-for="item in moreItems"
+          :key="item.to"
+          :to="item.to"
+          class="more-item"
+          :class="{ active: isActive(item) }"
+          role="menuitem"
+          @click="moreOpen = false"
+        >
+          <component :is="item.icon" :size="22" />
+          <span>{{ item.label }}</span>
+        </RouterLink>
+      </div>
+    </div>
 
     <Onboarding v-if="inited && showOnboarding" :solver="solver" @close="closeOnboarding" />
 
@@ -121,19 +141,19 @@ import ItemDetailComponent from "./components/ItemDetail.vue";
 import Onboarding from "./components/Onboarding.vue";
 import {
   CalendarDays, TrendingUp, Calculator, Settings, BookOpen, Hammer,
-  Sun, Moon, Monitor, CircleCheck, CircleAlert,
+  Sun, Moon, Monitor, CircleCheck, CircleAlert, PawPrint, Map as MapIcon, Compass, Ellipsis,
 } from "lucide-vue-next";
 
 const ONBOARD_KEY = "MJICraftworksOnboarded";
 
-interface NavItem { to: string; label: string; side: string; short: string; icon: any; match: string[] }
+interface NavItem { to: string; label: string; side: string; short: string; icon: any; match: string[]; tab?: boolean; sep?: boolean }
 
 @Component({
   components: {
     Loading: LoadingSpinner,
     ItemDetail: ItemDetailComponent,
     Onboarding,
-    Hammer, CircleCheck, CircleAlert,
+    Hammer, CircleCheck, CircleAlert, Ellipsis,
   }
 })
 export default class App extends Vue {
@@ -145,12 +165,29 @@ export default class App extends Vue {
   showOnboarding = false;
 
   navItems: NavItem[] = [
-    { to: "/plan", label: "排班表", side: "排班表", short: "排班", icon: CalendarDays, match: ["/plan"] },
-    { to: "/pred", label: "需求與趨勢", side: "需求趨勢", short: "趨勢", icon: TrendingUp, match: ["/pred", "/pat"] },
+    { to: "/plan", label: "排班表", side: "排班表", short: "排班", icon: CalendarDays, match: ["/plan"], tab: true },
+    { to: "/pred", label: "需求與趨勢", side: "需求趨勢", short: "趨勢", icon: TrendingUp, match: ["/pred", "/pat"], tab: true },
     { to: "/solver", label: "單日求解", side: "單日求解", short: "求解", icon: Calculator, match: ["/solver"] },
-    { to: "/setting", label: "設定", side: "設定", short: "設定", icon: Settings, match: ["/setting"] },
+    { to: "/animals", label: "動物時鐘", side: "動物時鐘", short: "動物", icon: PawPrint, match: ["/animals"], tab: true, sep: true },
+    { to: "/map", label: "採集地圖", side: "採集地圖", short: "地圖", icon: MapIcon, match: ["/map"], tab: true },
+    { to: "/guide", label: "開拓攻略", side: "開拓攻略", short: "攻略", icon: Compass, match: ["/guide"] },
+    { to: "/setting", label: "設定", side: "設定", short: "設定", icon: Settings, match: ["/setting"], sep: true },
     { to: "/help", label: "使用說明", side: "說明", short: "說明", icon: BookOpen, match: ["/help"] },
   ];
+
+  moreOpen = false;
+
+  get tabItems() {
+    return this.navItems.filter(i => i.tab);
+  }
+
+  get moreItems() {
+    return this.navItems.filter(i => !i.tab);
+  }
+
+  get moreActive() {
+    return this.moreItems.some(i => this.isActive(i));
+  }
 
   mounted() {
     this.solver.init().then(() => {
@@ -282,13 +319,27 @@ export default class App extends Vue {
   gap: 4px;
 }
 
+.side-link.sep {
+  margin-top: 10px;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 18px;
+    right: 18px;
+    border-top: 1px solid var(--border);
+  }
+}
+
 .side-link {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 64px;
+  min-height: 58px;
   padding: 8px 2px;
   border-radius: 12px;
   color: var(--text-2);
@@ -481,6 +532,53 @@ export default class App extends Vue {
       color: var(--accent-text);
       font-weight: 700;
     }
+  }
+}
+
+.tabbar button.tab {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.more-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: var(--overlay);
+}
+
+.more-sheet {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+
+  &.active {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
   }
 }
 

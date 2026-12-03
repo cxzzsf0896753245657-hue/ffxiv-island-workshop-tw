@@ -51,6 +51,21 @@
         <strong>單日求解</strong>
         <span>自訂工坊氣勢、需求，查看最佳組合</span>
       </RouterLink>
+      <RouterLink to="/animals" class="card feature">
+        <PawPrint :size="20" />
+        <strong>動物時鐘</strong>
+        <span>艾歐澤亞時間、天氣預報與稀有動物倒數</span>
+      </RouterLink>
+      <RouterLink to="/map" class="card feature">
+        <MapIcon :size="20" />
+        <strong>採集地圖</strong>
+        <span>素材的採集範圍、工具與動物位置</span>
+      </RouterLink>
+      <RouterLink to="/guide" class="card feature">
+        <Compass :size="20" />
+        <strong>開拓攻略</strong>
+        <span>開拓等級、建築材料與遠征探索</span>
+      </RouterLink>
       <button type="button" class="card feature" @click="$router.push('/plan')">
         <Cat :size="20" />
         <strong>貓耳小員的請求</strong>
@@ -62,7 +77,7 @@
 </template>
 
 <script lang="ts">
-import { CalendarDays, TrendingUp, Calculator, Cat } from "lucide-vue-next";
+import { CalendarDays, TrendingUp, Calculator, Cat, PawPrint, Map as MapIcon, Compass } from "lucide-vue-next";
 import Close from "@/components/Close.vue";
 import Step from "@/components/Step.vue";
 import Steps from "@/components/Steps.vue";
@@ -74,7 +89,7 @@ import { Component, Prop, Vue } from "vue-facing-decorator";
     StepsComp: Steps,
     Step: Step,
     Close: Close,
-    CalendarDays, TrendingUp, Calculator, Cat,
+    CalendarDays, TrendingUp, Calculator, Cat, PawPrint, MapIcon, Compass,
   }
 })
 export default class TemplateView extends Vue {

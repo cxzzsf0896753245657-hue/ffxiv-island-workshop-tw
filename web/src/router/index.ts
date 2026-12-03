@@ -4,6 +4,9 @@ import HelpView from '../views/HelpView.vue';
 import PredView from '../views/DemandPredition.vue';
 import Setting from '../views/SettingView.vue';
 import PlanView from '../views/PlanView.vue';
+import AnimalView from '../views/AnimalView.vue';
+import IslandMapView from '../views/IslandMapView.vue';
+import GuideView from '../views/GuideView.vue';
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
@@ -46,6 +49,21 @@ const router = createRouter({
       path: '/plan/:share',
       name: 'plan_share',
       component: PlanView
+    },
+    {
+      path: '/animals',
+      name: 'animals',
+      component: AnimalView
+    },
+    {
+      path: '/map',
+      name: 'map',
+      component: IslandMapView
+    },
+    {
+      path: '/guide',
+      name: 'guide',
+      component: GuideView
     },
     {
       path: '/setting',
