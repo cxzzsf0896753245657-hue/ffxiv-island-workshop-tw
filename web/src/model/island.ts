@@ -18,6 +18,10 @@ export interface GatherItem extends IconItem {
   sort: number;
   areas: { x: number; y: number }[];
   cave: boolean;
+  /** 可以採集的開拓等級（工具、山洞等條件都滿足的最低等級） */
+  rank: number;
+  /** 除了工具以外的額外條件 */
+  need?: string;
 }
 
 export interface Animal {

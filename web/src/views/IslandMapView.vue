@@ -18,8 +18,26 @@
             <Search :size="16" />
             <input v-model="keyword" type="search" placeholder="搜尋素材名稱" aria-label="搜尋素材名稱">
           </div>
-          <div v-for="g in groups" :key="g.tool" class="tool-group">
-            <div class="tool-name"><span>{{ g.tool }}</span><span class="tool-rank">開拓等級 {{ toolRank(g.tool) }} 開放</span></div>
+          <div class="list-tools">
+            <span class="lt-label">分組</span>
+            <div class="segmented seg-sm" role="group" aria-label="素材分組方式">
+              <button type="button" :class="{ active: groupBy === 'rank' }" @click="setGroupBy('rank')">開放等級</button>
+              <button type="button" :class="{ active: groupBy === 'tool' }" @click="setGroupBy('tool')">採集工具</button>
+            </div>
+          </div>
+          <div v-for="g in groups" :key="g.key" class="mat-group">
+            <div class="mg-head">
+              <span v-if="groupBy === 'rank'" class="mg-rank">
+                <small>開拓等級</small>
+                <b>{{ g.rank }}</b>
+              </span>
+              <span v-else class="mg-tool">
+                <img v-if="toolIconUrl(g.tool)" :src="toolIconUrl(g.tool)" alt="">
+                <b>{{ g.tool }}</b>
+                <small>Lv {{ toolRank(g.tool) }} 起</small>
+              </span>
+              <span class="mg-count">{{ g.items.length }} 種</span>
+            </div>
             <div class="mat-grid">
               <button
                 v-for="it in g.items"
@@ -27,15 +45,25 @@
                 type="button"
                 class="mat-btn"
                 :class="{ active: selected?.item === it.item }"
-                :title="it.name"
+                :title="it.name + '（' + it.tool + '・開拓等級 ' + it.rank + '）'"
                 @click="selected = it"
               >
                 <icon class="item" :class="'item-' + it.icon" />
-                <span>{{ it.name }}</span>
+                <span class="mb-text">
+                  <span class="mb-name">{{ it.name }}</span>
+                  <span class="mb-sub">
+                    <template v-if="groupBy === 'rank'">
+                      <img v-if="toolIconUrl(it.tool)" :src="toolIconUrl(it.tool)" alt="">{{ toolShort(it.tool) }}
+                    </template>
+                    <template v-else>Lv {{ it.rank }}</template>
+                    <span v-if="it.need" class="mb-flag" :title="it.need">＊</span>
+                  </span>
+                </span>
               </button>
             </div>
           </div>
           <p v-if="groups.length === 0" class="muted">找不到符合的素材。</p>
+          <p v-else class="muted list-note"><span class="mb-flag">＊</span> 除了工具還有其他條件（飛行、尖尖山洞），點選素材可以看到。</p>
         </template>
         <template v-else>
           <div class="segmented animal-filter" role="group" aria-label="動物種類">
@@ -66,10 +94,10 @@
             <icon class="item" :class="'item-' + selected.icon" />
             <div>
               <strong>{{ selected.name }}</strong>
-              <span class="muted">開拓工具：{{ selected.tool }}・開拓等級 {{ toolRank(selected.tool) }} 開放</span>
+              <span class="muted">開拓等級 {{ selected.rank }} 開放・需要{{ selected.tool === '空手' ? '空手即可' : selected.tool }}</span>
             </div>
-            <span v-if="selected.cave" class="badge warn">在{{ caveName }}擴建後的深處（開拓等級 15）</span>
-            <span v-else class="badge accent">{{ selected.areas.length }} 個主要範圍</span>
+            <span v-if="selected.need" class="badge warn">{{ selected.need }}</span>
+            <span v-if="!selected.cave" class="badge accent">{{ selected.areas.length }} 個主要範圍</span>
           </template>
           <span v-else class="muted">從左邊選一樣素材。</span>
         </div>
@@ -82,7 +110,7 @@
           </div>
           <p>{{ route.text }}</p>
         </div>
-        <div v-else class="map-info">
+        <div v-if="layer === 'animal'" class="map-info">
           <template v-if="selectedAnimal">
             <img class="info-icon" :src="islandIcon(selectedAnimal.icon)" alt="">
             <div>
@@ -96,7 +124,7 @@
         <p class="muted map-note">
           <template v-if="layer === 'gather'">圓圈是素材較集中的範圍，不是所有採集點；部分素材分布較零散。</template>
           <template v-else>位置為動物常出沒的地點，實際會在附近移動。</template>
-          資料參考 <a href="https://wrd.ffsusu.com/#/map" target="_blank" rel="noopener">wrd.ffsusu.com</a>，工具開放等級參考 FFXIV Console Games Wiki，地圖與名稱為遊戲資料。
+          資料參考 <a href="https://wrd.ffsusu.com/#/map" target="_blank" rel="noopener">wrd.ffsusu.com</a>，開放等級參考 FFXIV Console Games Wiki，地圖與名稱為遊戲資料。
         </p>
       </section>
     </div>
@@ -120,7 +148,13 @@ import { Component, Vue } from "vue-facing-decorator";
 import { Pickaxe, PawPrint, Search } from "lucide-vue-next";
 import "@/assets/items.css";
 import IslandMap, { type MapPin } from "@/components/IslandMap.vue";
+import { guideIcon, toolIcon } from "@/model/guideIcons";
 import { Island, islandIcon, isRare, SizeNames, ToolRanks, type GatherItem, type Animal } from "@/model/island";
+
+const GROUP_KEY = "MJIMapGroupBy";
+function loadGroupBy(): "rank" | "tool" {
+  try { return localStorage.getItem(GROUP_KEY) === "tool" ? "tool" : "rank"; } catch (e) { return "rank"; }
+}
 
 const TOOL_ORDER = ["空手", "開拓用石斧", "開拓用石錘", "開拓用銅鏟", "開拓用銅鐮", "開拓用青銅魚叉", "開拓用十字鎬", "開拓用鐵斧", "開拓用鋼錘", "開拓用秘銀十字鎬", "開拓用鑿子"];
 
@@ -158,12 +192,36 @@ export default class IslandMapView extends Vue {
     return n.replace(/^無人島/, "").replace(/^海島/, "");
   }
 
+  groupBy: "rank" | "tool" = loadGroupBy();
+
+  setGroupBy(v: "rank" | "tool") {
+    this.groupBy = v;
+    try { localStorage.setItem(GROUP_KEY, v); } catch (e) { /* ignore */ }
+  }
+
+  toolIconUrl(tool: string) {
+    return guideIcon(toolIcon(tool));
+  }
+
+  toolShort(tool: string) {
+    return tool.replace(/^開拓用/, "");
+  }
+
   get groups() {
     const kw = this.keyword.trim();
     const list = Island.gathering.filter(g => !kw || g.name.includes(kw));
+    const byTool = (a: GatherItem, b: GatherItem) =>
+      (TOOL_ORDER.indexOf(a.tool) - TOOL_ORDER.indexOf(b.tool)) || (a.sort - b.sort);
+    if (this.groupBy === "rank") {
+      const ranks = Array.from(new Set(list.map(g => g.rank))).sort((a, b) => a - b);
+      return ranks.map(r => ({ key: "r" + r, rank: r, tool: "", items: list.filter(g => g.rank === r).sort(byTool) }));
+    }
     const tools = Array.from(new Set(list.map(g => g.tool)))
       .sort((a, b) => (this.toolRank(a) - this.toolRank(b)) || (TOOL_ORDER.indexOf(a) - TOOL_ORDER.indexOf(b)));
-    return tools.map(t => ({ tool: t, items: list.filter(g => g.tool === t) }));
+    return tools.map(t => ({
+      key: "t" + t, rank: this.toolRank(t), tool: t,
+      items: list.filter(g => g.tool === t).sort((a, b) => (a.rank - b.rank) || (a.sort - b.sort)),
+    }));
   }
 
   get animalList() {
@@ -301,31 +359,146 @@ export default class IslandMapView extends Vue {
   }
 }
 
-.tool-group {
-  .tool-name {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
+/* 分組切換 */
+.list-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 4px;
+
+  .lt-label {
     font-size: var(--fs-sm);
-    font-weight: 700;
     color: var(--text-2);
-    margin-bottom: 6px;
+  }
+}
+
+.seg-sm button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+}
+
+/* 大：每個等級／工具一個區塊，左邊是等級 */
+.mat-group {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+
+  &:first-of-type {
+    border-top: 0;
+  }
+}
+
+.mg-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.mg-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+
+  small {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
-  .tool-rank {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--accent-text);
-    background: var(--accent-soft);
-    padding: 2px 8px;
-    border-radius: 99px;
+  b {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
   }
+}
+
+.mg-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 64px;
+  text-align: center;
+
+  img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  b {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  small {
+    font-size: 11px;
+    color: var(--accent-text);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+.mg-count {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* 小：素材按鈕，第二行是工具或等級 */
+.mb-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mb-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.mb-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+
+  img {
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 3px !important;
+  }
+}
+
+.list-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.mb-flag {
+  color: var(--warn-text);
+  font-weight: 700;
 }
 
 .mat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
   gap: 6px;
 }
 
@@ -441,6 +614,33 @@ export default class IslandMapView extends Vue {
   .map-side {
     position: static;
     max-height: none;
+  }
+  .mg-head {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .mat-group {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .mg-rank {
+    width: 50px;
+    height: 54px;
+
+    b {
+      font-size: 21px;
+    }
+  }
+  .mg-tool {
+    width: 52px;
+  }
+  .mat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mat-btn {
+    font-size: 13px;
   }
 }
 </style>

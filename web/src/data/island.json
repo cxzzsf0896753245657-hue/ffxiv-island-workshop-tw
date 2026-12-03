@@ -1426,7 +1426,8 @@
      "y": 26.9
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37562,
@@ -1456,7 +1457,8 @@
      "y": 26.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37558,
@@ -1502,7 +1504,8 @@
      "y": 29.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37584,
@@ -1516,7 +1519,8 @@
      "y": 20.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37586,
@@ -1530,7 +1534,8 @@
      "y": 26.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37559,
@@ -1568,7 +1573,8 @@
      "y": 26.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37553,
@@ -1594,7 +1600,8 @@
      "y": 26.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37563,
@@ -1616,7 +1623,8 @@
      "y": 24.4
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37554,
@@ -1666,7 +1674,8 @@
      "y": 28.5
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37555,
@@ -1684,7 +1693,8 @@
      "y": 10.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37556,
@@ -1710,7 +1720,8 @@
      "y": 27.2
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37557,
@@ -1728,7 +1739,8 @@
      "y": 26.9
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37552,
@@ -1758,7 +1770,8 @@
      "y": 26.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37560,
@@ -1800,7 +1813,8 @@
      "y": 29.2
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37561,
@@ -1830,7 +1844,8 @@
      "y": 26.9
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 1
   },
   {
    "item": 37565,
@@ -1856,7 +1871,8 @@
      "y": 22.9
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 3
   },
   {
    "item": 37564,
@@ -1878,7 +1894,8 @@
      "y": 28.5
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 3
   },
   {
    "item": 37566,
@@ -1896,7 +1913,8 @@
      "y": 21.8
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 3
   },
   {
    "item": 37570,
@@ -1922,7 +1940,8 @@
      "y": 26.1
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 5
   },
   {
    "item": 37571,
@@ -1952,7 +1971,8 @@
      "y": 26.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 5
   },
   {
    "item": 37583,
@@ -1970,7 +1990,8 @@
      "y": 26.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 5
   },
   {
    "item": 37591,
@@ -1996,7 +2017,8 @@
      "y": 28.5
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 5
   },
   {
    "item": 37567,
@@ -2018,7 +2040,8 @@
      "y": 26.4
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 6
   },
   {
    "item": 37568,
@@ -2036,7 +2059,8 @@
      "y": 29.2
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 6
   },
   {
    "item": 37569,
@@ -2062,7 +2086,8 @@
      "y": 29.4
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 6
   },
   {
    "item": 37575,
@@ -2080,7 +2105,8 @@
      "y": 9.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 7
   },
   {
    "item": 37576,
@@ -2106,7 +2132,8 @@
      "y": 27.0
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 7
   },
   {
    "item": 37577,
@@ -2124,7 +2151,8 @@
      "y": 26.9
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 7
   },
   {
    "item": 37572,
@@ -2142,7 +2170,8 @@
      "y": 19.8
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 8
   },
   {
    "item": 37574,
@@ -2168,7 +2197,8 @@
      "y": 19.8
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 8
   },
   {
    "item": 37573,
@@ -2194,7 +2224,8 @@
      "y": 19.2
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 8
   },
   {
    "item": 39228,
@@ -2212,7 +2243,9 @@
      "y": 22.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 10,
+   "need": "要能在島上飛行，才採得到山頂的花"
   },
   {
    "item": 39224,
@@ -2226,7 +2259,8 @@
      "y": 21.7
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 9
   },
   {
    "item": 39225,
@@ -2240,7 +2274,8 @@
      "y": 23.7
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 9
   },
   {
    "item": 39226,
@@ -2254,7 +2289,8 @@
      "y": 26.1
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 9
   },
   {
    "item": 39227,
@@ -2268,7 +2304,8 @@
      "y": 24.7
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 9
   },
   {
    "item": 39889,
@@ -2286,7 +2323,9 @@
      "y": 27.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 12,
+   "need": "要先開通尖尖山洞"
   },
   {
    "item": 39887,
@@ -2304,7 +2343,9 @@
      "y": 27.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 12,
+   "need": "要先開通尖尖山洞"
   },
   {
    "item": 39892,
@@ -2322,7 +2363,9 @@
      "y": 27.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 12,
+   "need": "要先開通尖尖山洞"
   },
   {
    "item": 39890,
@@ -2336,7 +2379,8 @@
      "y": 23.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 13
   },
   {
    "item": 39891,
@@ -2350,7 +2394,8 @@
      "y": 28.4
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 13
   },
   {
    "item": 39888,
@@ -2368,7 +2413,9 @@
      "y": 27.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 13,
+   "need": "要先開通尖尖山洞"
   },
   {
    "item": 39893,
@@ -2386,7 +2433,9 @@
      "y": 27.3
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 13,
+   "need": "要先開通尖尖山洞"
   },
   {
    "item": 41631,
@@ -2404,7 +2453,9 @@
      "y": 27.6
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 15,
+   "need": "要先擴建尖尖山洞的深處"
   },
   {
    "item": 41630,
@@ -2418,7 +2469,8 @@
      "y": 19.7
     }
    ],
-   "cave": false
+   "cave": false,
+   "rank": 17
   },
   {
    "item": 41632,
@@ -2427,7 +2479,9 @@
    "tool": "開拓用秘銀十字鎬",
    "sort": 162,
    "areas": [],
-   "cave": true
+   "cave": true,
+   "rank": 17,
+   "need": "要先擴建尖尖山洞的深處"
   },
   {
    "item": 41633,
@@ -2436,7 +2490,9 @@
    "tool": "空手",
    "sort": 163,
    "areas": [],
-   "cave": true
+   "cave": true,
+   "rank": 15,
+   "need": "要先擴建尖尖山洞的深處"
   },
   {
    "item": 41634,
@@ -2445,7 +2501,9 @@
    "tool": "開拓用鑿子",
    "sort": 164,
    "areas": [],
-   "cave": true
+   "cave": true,
+   "rank": 17,
+   "need": "要先擴建尖尖山洞的深處"
   }
  ],
  "animals": [
