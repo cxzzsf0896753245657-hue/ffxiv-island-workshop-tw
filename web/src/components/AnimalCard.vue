@@ -258,17 +258,20 @@ export default class AnimalCard extends Vue {
     }
   }
 
+  /* 座標可以點：用主色，看得出是按鈕 */
   .coord {
     cursor: pointer;
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent-soft-text);
 
     &:hover {
       border-color: var(--accent);
-      color: var(--accent-text);
     }
   }
 }
 
-.live .ac-cond .cond {
+.live .ac-cond .cond:not(.coord) {
   background: var(--surface);
 }
 

@@ -3,43 +3,46 @@
     <div class="page-header">
       <div>
         <h1>動物時鐘</h1>
-        <p class="subtitle">稀有動物只在特定的艾歐澤亞時間或天氣出現。這裡依現在的時間排序，倒數到下一次出現。</p>
+        <p class="subtitle">稀有動物只在特定的艾歐澤亞時間或天氣出現，這裡依下一次出現的時間排序。</p>
+      </div>
+      <div class="actions">
+        <RouterLink :to="{ path: '/map', query: { layer: 'animal', animals: 'all' } }" class="btn btn-primary map-cta" title="在採集地圖上一次看所有動物的位置">
+          <MapIcon :size="18" />全部動物位置地圖
+        </RouterLink>
+        <button type="button" class="btn notify-btn notify-xs" :class="{ on: pref.notify }" :aria-pressed="pref.notify" @click="toggleNotify">
+          <component :is="pref.notify ? BellRing : BellOff" :size="16" />{{ pref.notify ? '提醒開' : '提醒關' }}
+        </button>
       </div>
     </div>
 
-    <div class="clock-row">
-      <section class="card clock-card">
-        <div class="clock-main">
-          <span class="clock-label">艾歐澤亞時間</span>
-          <span class="clock-et">{{ etText }}</span>
-          <span class="clock-real muted">現實時間 {{ realText }}</span>
+    <!-- 時間與天氣：一張橫條卡 -->
+    <section class="card clock-bar">
+      <div class="cb-clock">
+        <span class="clock-label">艾歐澤亞時間</span>
+        <span class="clock-et">{{ etText }}</span>
+        <span class="clock-real muted">現實 {{ realText }}</span>
+      </div>
+      <div class="cb-weather">
+        <img v-if="current" :src="weatherIcon(current.weather)" alt="">
+        <div>
+          <span class="clock-label">現在天氣</span>
+          <strong>{{ weatherName(current?.weather) }}</strong>
+          <span class="muted">{{ current ? formatDuration(current.end - now) + '後改變' : '' }}</span>
         </div>
-        <div class="clock-weather">
-          <img v-if="current" :src="weatherIcon(current.weather)" alt="">
-          <div>
-            <span class="clock-label">無人島現在的天氣</span>
-            <strong>{{ weatherName(current?.weather) }}</strong>
-            <span class="muted">{{ current ? formatDuration(current.end - now) + '後改變' : '' }}</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="card forecast-card">
-        <div class="forecast-head">
-          <span class="clock-label">天氣預報</span>
-          <span class="muted mji-text-small">每 23 分 20 秒變化一次</span>
-        </div>
+      </div>
+      <div class="cb-forecast">
+        <span class="clock-label">天氣預報<span class="muted">（每 23 分 20 秒變一次）</span></span>
         <ol class="forecast">
-          <li v-for="(w, i) in forecast" :key="w.start" :class="{ now: i === 0 }">
-            <span class="fc-time">{{ i === 0 ? '現在' : formatClock(w.start) }}</span>
+          <li v-for="(w, i) in forecast.slice(1)" :key="w.start" :title="'ET ' + etOfStart(w.start)">
+            <span class="fc-time">{{ formatClock(w.start) }}</span>
             <img :src="weatherIcon(w.weather)" :alt="weatherName(w.weather)">
             <span class="fc-name">{{ weatherName(w.weather) }}</span>
-            <span class="fc-et muted">ET {{ etOfStart(w.start) }}</span>
           </li>
         </ol>
-      </section>
-    </div>
+      </div>
+    </section>
 
+    <!-- 工具列：檢視、篩選、提醒排成一行 -->
     <div class="animal-tabs-row">
       <div class="segmented view-tabs" role="tablist" aria-label="顯示">
         <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ active: view === 'all' }" @click="view = 'all'">
@@ -52,14 +55,18 @@
           <Home :size="16" />我的牧場<span class="count" :class="{ over: ownedTotal > PASTURE_MAX }">{{ ownedTotal }}/{{ PASTURE_MAX }}</span>
         </button>
       </div>
-      <div class="tabs-actions">
-        <RouterLink :to="{ path: '/map', query: { layer: 'animal', animals: 'all' } }" class="btn btn-sm" title="在採集地圖上一次看所有動物的位置">
-          <MapPin :size="16" />全部動物位置地圖
-        </RouterLink>
-        <button type="button" class="btn btn-sm notify-btn" :class="{ on: pref.notify }" :aria-pressed="pref.notify" @click="toggleNotify">
-          <component :is="pref.notify ? BellRing : BellOff" :size="16" />{{ pref.notify ? '出現提醒：開' : '出現提醒：關' }}
-        </button>
-      </div>
+      <template v-if="view !== 'pasture'">
+        <div class="segmented size-seg" role="group" aria-label="體型" title="小型用捕獸網、中型用捕獸繩、大型用睡眠球（開拓等級 2／6／8 解鎖）">
+          <button v-for="s in sizeOptions" :key="s.id" type="button" :class="{ active: sizeFilter === s.id }" @click="sizeFilter = s.id">{{ s.name }}</button>
+        </div>
+        <label class="check">
+          <input v-model="onlySoon" type="checkbox">
+          <span class="hide-xs">只看 1 小時內出現</span><span class="show-xs">1 小時內</span>
+        </label>
+      </template>
+      <button type="button" class="btn btn-sm notify-btn notify-main" :class="{ on: pref.notify }" :aria-pressed="pref.notify" @click="toggleNotify">
+        <component :is="pref.notify ? BellRing : BellOff" :size="16" />{{ pref.notify ? '出現提醒：開' : '出現提醒：關' }}
+      </button>
     </div>
     <p v-if="notifyMsg" class="notify-msg muted">{{ notifyMsg }}</p>
 
@@ -196,16 +203,6 @@
     </template>
 
     <template v-else>
-      <div class="animal-toolbar">
-        <div class="segmented" role="group" aria-label="體型">
-          <button v-for="s in sizeOptions" :key="s.id" type="button" :class="{ active: sizeFilter === s.id }" @click="sizeFilter = s.id">{{ s.name }}</button>
-        </div>
-        <label class="check">
-          <input v-model="onlySoon" type="checkbox">
-          <span>只看 1 小時內出現</span>
-        </label>
-        <span class="muted mji-text-small tool-hint">小型用捕獸網、中型用捕獸繩、大型用睡眠球（開拓等級 2／6／8 解鎖）</span>
-      </div>
 
       <div v-if="view === 'tracked' && trackedCount === 0" class="card empty-pasture">
         <Star :size="28" />
@@ -217,7 +214,7 @@
       </div>
 
       <template v-else>
-        <h2 class="section-title">會在特定時間或天氣出現 <span class="muted">{{ rareRows.length }} 種</span></h2>
+        <h2 class="section-title">會在特定時間或天氣出現 <span class="muted">{{ rareRows.length }} 種</span><span class="muted tool-hint">小型用捕獸網・中型用捕獸繩・大型用睡眠球</span></h2>
         <div class="animal-list">
           <animal-card v-for="row in rareRows" :key="row.a.id" :animal="row.a" :win="row.win" :now="now" @map="showOnMap" />
           <p v-if="rareRows.length === 0" class="muted empty-note">沒有符合條件的動物。</p>
@@ -249,7 +246,7 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
-import { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle } from "lucide-vue-next";
+import { Clock3, MapPin, Map as MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle } from "lucide-vue-next";
 import AnimalCard from "@/components/AnimalCard.vue";
 import { animalPref, setOwned, ownedTotal, isTracked, PASTURE_MAX, type FeedKey, type FeedLog } from "@/model/animalPref";
 import { Feeds, FeedOptions, feedIcon, feedOf, dailyNeed, daysLeft, setAutoDeduct, processFeed, notifyShortage, nextReset, CARETAKER_FEE } from "@/model/pasture";
@@ -270,7 +267,7 @@ interface Row {
 }
 
 @Component({
-  components: { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle, AnimalCard, Popup: Dialog, IslandMap },
+  components: { Clock3, MapPin, MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle, AnimalCard, Popup: Dialog, IslandMap },
 })
 export default class AnimalView extends Vue {
   now = Date.now();
@@ -556,17 +553,22 @@ export default class AnimalView extends Vue {
   }
 }
 
-.clock-row {
+.clock-bar {
   display: grid;
-  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
-  gap: 14px;
-}
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  padding: 14px 20px !important;
 
-.clock-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 18px 22px !important;
+  > div {
+    min-width: 0;
+  }
+
+  > div + div {
+    padding-left: 20px;
+    margin-left: 20px;
+    border-left: 1px solid var(--border);
+  }
 }
 
 .clock-label {
@@ -575,15 +577,19 @@ export default class AnimalView extends Vue {
   font-weight: 700;
   color: var(--text-3);
   letter-spacing: 0.02em;
+
+  .muted {
+    font-weight: 500;
+  }
 }
 
-.clock-main {
+.cb-clock {
   display: flex;
   flex-direction: column;
 }
 
 .clock-et {
-  font-size: 52px;
+  font-size: 40px;
   font-weight: 800;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -595,12 +601,10 @@ export default class AnimalView extends Vue {
   font-variant-numeric: tabular-nums;
 }
 
-.clock-weather {
+.cb-weather {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  gap: 10px;
 
   img {
     width: 44px;
@@ -614,31 +618,20 @@ export default class AnimalView extends Vue {
 
   strong {
     font-size: var(--fs-lg);
+    line-height: 1.3;
   }
 
   .muted {
     font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
   }
-}
-
-.forecast-card {
-  padding: 18px 22px !important;
-  min-width: 0;
-}
-
-.forecast-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
 }
 
 .forecast {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
+  grid-template-columns: repeat(7, minmax(56px, 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 
@@ -646,59 +639,42 @@ export default class AnimalView extends Vue {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 10px 4px;
-    border-radius: var(--radius);
+    gap: 1px;
+    padding: 5px 2px;
+    border-radius: 8px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
     text-align: center;
     min-width: 0;
-
-    &.now {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
   }
 
   img {
-    width: 38px;
-    height: 38px;
+    width: 28px;
+    height: 28px;
   }
 
   .fc-time {
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
   .fc-name {
+    font-size: 12px;
     font-weight: 600;
-    font-size: var(--fs-sm);
-  }
-
-  .fc-et {
-    font-size: var(--fs-xs);
-    font-variant-numeric: tabular-nums;
   }
 }
 
-.animal-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  margin-top: 22px;
+.animal-page .section-title .tool-hint {
+  margin-left: auto;
+  font-size: var(--fs-xs) !important;
+}
 
-  .check {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--fs-sm);
-    cursor: pointer;
-  }
+.map-cta {
+  white-space: nowrap;
+}
 
-  .tool-hint {
-    margin-left: auto;
-  }
+.notify-xs {
+  display: none !important;
 }
 
 .animal-list {
@@ -717,9 +693,24 @@ export default class AnimalView extends Vue {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 24px;
+  gap: 10px 14px;
+  margin-top: 16px;
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+
+  .notify-btn {
+    margin-left: auto;
+  }
+
+  .size-seg button {
+    min-height: 40px;
+  }
 
   .view-tabs button {
     display: inline-flex;
@@ -1185,8 +1176,16 @@ export default class AnimalView extends Vue {
 }
 
 @media (max-width: 1100px) {
-  .clock-row {
-    grid-template-columns: minmax(0, 1fr);
+  .clock-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 12px;
+
+    .cb-forecast {
+      grid-column: 1 / -1;
+      padding-left: 0 !important;
+      margin-left: 0 !important;
+      border-left: 0 !important;
+    }
   }
 }
 
@@ -1200,9 +1199,34 @@ export default class AnimalView extends Vue {
 }
 
 @media (max-width: 767px) {
-  .animal-tabs-row .view-tabs button {
-    padding: 0 10px;
-    font-size: var(--fs-sm);
+  .animal-tabs-row {
+    gap: 8px;
+
+    .view-tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      button {
+        justify-content: center;
+        padding: 0 4px;
+        font-size: var(--fs-sm);
+        gap: 4px;
+
+        svg {
+          display: none;
+        }
+      }
+    }
+
+    .size-seg button {
+      min-height: 36px;
+      padding: 0 9px;
+    }
+
+    .check {
+      font-size: 13px;
+    }
   }
   .empty-pasture {
     flex-direction: column;
@@ -1215,17 +1239,33 @@ export default class AnimalView extends Vue {
     flex-basis: calc(100% - 60px);
   }
   .forecast {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(7, 52px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .clock-bar {
+    padding: 12px 14px !important;
+
+    > div + div {
+      padding-left: 14px;
+      margin-left: 14px;
+    }
+  }
+  .animal-page .section-title .tool-hint {
+    display: none;
+  }
+  .animal-tabs-row .notify-main {
+    display: none !important;
+  }
+  .notify-xs {
+    display: inline-flex !important;
   }
   .animal-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-  .animal-toolbar .tool-hint {
-    margin-left: 0;
-  }
   .clock-et {
-    font-size: 44px;
+    font-size: 34px;
   }
 }
 </style>
