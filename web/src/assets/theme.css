@@ -731,3 +731,37 @@ kbd {
     height: 20px;
   }
 }
+
+/* 資料來源／參考標示：比內文小、淡，前面加「資料來源」標籤，和內容區分開 */
+.source-note {
+  margin: 24px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+  color: var(--text-3) !important;
+}
+
+.source-note::before {
+  content: "資料來源";
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.source-note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.source-note.compact {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: 0;
+}

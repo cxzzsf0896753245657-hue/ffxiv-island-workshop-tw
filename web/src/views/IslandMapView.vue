@@ -130,7 +130,9 @@
         <p class="muted map-note">
           <template v-if="layer === 'gather'">圓圈是素材較集中的範圍，不是所有採集點；部分素材分布較零散。</template>
           <template v-else>位置為動物常出沒的地點，實際會在附近移動。</template>
-          資料參考 <a href="https://wrd.ffsusu.com/#/map" target="_blank" rel="noopener">wrd.ffsusu.com</a>，開放等級參考 FFXIV Console Games Wiki，地圖與名稱為遊戲資料。
+        </p>
+        <p class="source-note compact">
+          位置：<a href="https://wrd.ffsusu.com/#/map" target="_blank" rel="noopener">wrd.ffsusu.com</a>；開放等級：FFXIV Console Games Wiki；地圖與名稱：遊戲資料。
         </p>
       </section>
     </div>
@@ -143,7 +145,7 @@
           <p>{{ tip.text }}</p>
         </div>
       </div>
-      <p class="muted map-note">整理自巴哈姆特 FF14 板 Leeslet〈<a :href="tipsSource" target="_blank" rel="noopener">無人島材料採集攻略</a>〉；選素材時顯示的路線也來自這篇。</p>
+      <p class="source-note compact">巴哈姆特 FF14 板 Leeslet〈<a :href="tipsSource" target="_blank" rel="noopener">無人島材料採集攻略</a>〉，選素材時顯示的採集路線也來自這篇。</p>
     </section>
   </div>
 </template>

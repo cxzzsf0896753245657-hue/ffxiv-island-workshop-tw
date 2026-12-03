@@ -353,7 +353,8 @@
           </div>
         </div>
       </section>
-      <p class="muted lm-note">每個地標建造約需 11–12 小時。開放等級參考 wrd.ffsusu.com 的整理。</p>
+      <p class="muted lm-note">每個地標建造約需 11–12 小時。</p>
+      <p class="source-note compact">地標開放等級：wrd.ffsusu.com 的整理。</p>
 
       <header class="sec-head sub-head">
         <h3>如何取得建造許可證書</h3>
@@ -460,7 +461,7 @@
       </div>
     </template>
 
-    <p class="source-note muted">
+    <p class="source-note">
       等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
     </p>
   </div>
@@ -1793,7 +1794,7 @@ export default class GuideView extends Vue {
   }
 }
 
-.guide-page .source-note {
+.guide-page .source-note:not(.compact) {
   margin-top: 28px;
 }
 

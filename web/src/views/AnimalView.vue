@@ -227,7 +227,7 @@
       </template>
     </template>
 
-    <p class="source-note muted">
+    <p class="source-note">
       稀有動物的出現時間、天氣與位置為玩家整理的資料，參考 <a href="https://wrd.ffsusu.com/#/bell" target="_blank" rel="noopener">wrd.ffsusu.com</a>；
       名稱、體型與掉落物依繁中服遊戲資料。天氣預報依遊戲的天氣公式計算。
     </p>
@@ -1155,11 +1155,7 @@ export default class AnimalView extends Vue {
   cursor: pointer;
 }
 
-.source-note {
-  margin-top: 26px;
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-}
+
 
 .empty-note {
   padding: 16px 0;
