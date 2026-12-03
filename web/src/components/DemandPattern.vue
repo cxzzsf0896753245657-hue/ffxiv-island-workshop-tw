@@ -39,25 +39,17 @@
         </div>
       </div>
     </popup>
-    <div class="weekly-status">
-      <span class="weekly-week">無人島第 {{ currentWeek + 1 }} 週</span>
-      <span v-if="solver.isCurrentWeekPattern" class="badge accent"><CircleCheck :size="14" />正在使用本週內建趨勢</span>
+    <!-- 一行工具列：週次狀態在左，受歡迎度模式與操作在右 -->
+    <div class="pattern-bar">
+      <span class="weekly-week">第 {{ currentWeek + 1 }} 週</span>
+      <span v-if="solver.isCurrentWeekPattern" class="badge accent" :title="solver.config.autoWeeklyPattern ? '每週二 16:00（台北時間）自動更新' : '自動更新已關閉（可在設定中開啟）'"><CircleCheck :size="14" />本週內建趨勢</span>
       <template v-else>
-        <span class="badge warn"><CircleAlert :size="14" />目前使用的不是本週內建趨勢</span>
-        <button class="btn btn-sm btn-soft weekly-btn" type="button" @click="applyThisWeek">
-          套用本週趨勢
-        </button>
+        <span class="badge warn"><CircleAlert :size="14" />不是本週趨勢</span>
+        <button class="btn btn-sm btn-soft" type="button" @click="applyThisWeek">套用本週趨勢</button>
       </template>
-      <span v-if="solver.config.autoWeeklyPattern" class="weekly-auto muted">每週二 16:00（台北時間）自動更新</span>
-      <span v-else class="weekly-auto muted">自動更新已關閉（可在設定中開啟）</span>
-      <router-link class="weekly-next btn btn-sm btn-ghost" :to="'/pat/' + nextShareCode">
-        預覽下週<ArrowRight :size="15" />
-      </router-link>
-    </div>
-
-    <div class="control-form card">
-      <label class="ctl-pop" for="pop-pattern">
-        <span>受歡迎度模式</span>
+      <span class="pb-spacer" />
+      <label class="pb-pop" for="pop-pattern" title="受歡迎度模式（1–100），每週二 16:00 更新">
+        <span class="hide-xs">受歡迎度模式</span><span class="show-xs">人氣模式</span>
         <input
           id="pop-pattern"
           v-model.number="popPattern"
@@ -67,14 +59,15 @@
           inputmode="numeric"
         >
       </label>
-      <div class="ctl-actions">
-        <button class="btn" type="button" title="用遊戲內資料推算需求趨勢" @click="$emit('view-predict')">
-          <FileSearch :size="16" />用資料推算
-        </button>
-        <button class="btn btn-ghost" type="button" title="清除所有趨勢設定" @click="reset">
-          <RotateCcw :size="16" />清除
-        </button>
-      </div>
+      <button class="btn btn-sm" type="button" title="用遊戲內資料推算需求趨勢" @click="$emit('view-predict')">
+        <FileSearch :size="15" /><span class="hide-xs">用資料推算</span><span class="show-xs">推算</span>
+      </button>
+      <button class="btn btn-sm btn-ghost" type="button" title="清除所有趨勢設定" @click="reset">
+        <RotateCcw :size="15" />清除
+      </button>
+      <router-link class="btn btn-sm btn-ghost" :to="'/pat/' + nextShareCode" title="預覽下週的需求趨勢">
+        下週<ArrowRight :size="15" />
+      </router-link>
     </div>
 
     <div class="recipes table-wrap">
@@ -412,13 +405,32 @@ export default class DemandPattern extends Vue {
 }
 </script>
 <style lang="scss">
-.weekly-status {
+.pattern-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 10px;
   font-size: var(--fs-sm);
+
+  .pb-spacer {
+    flex: 1;
+  }
+
+  .pb-pop {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+    font-weight: 500;
+
+    input {
+      width: 64px;
+      height: 32px !important;
+      min-height: 0;
+      padding: 0 8px;
+    }
+  }
 }
 .weekly-week {
   font-weight: 700;
@@ -667,11 +679,16 @@ export default class DemandPattern extends Vue {
     min-width: 0;
     width: max-content;
   }
-  .control-form .ctl-actions {
-    width: 100%;
+  .pattern-bar {
+    gap: 6px;
 
-    .btn {
-      flex: 1;
+    .pb-spacer {
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    .btn-sm {
+      padding: 0 8px;
     }
   }
 }
