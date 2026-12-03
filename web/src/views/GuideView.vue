@@ -134,6 +134,62 @@
       <p class="warn-note"><Lightbulb :size="16" />青船幣在開拓等級 9 之前很吃緊，除了擴建和改建，先別拿去買外觀。</p>
     </template>
 
+    <!-- 種植與畜牧 -->
+    <template v-else-if="tab === 'farm'">
+      <header class="sec-head">
+        <h2>各等級的種植與畜牧建議</h2>
+        <p>依這個開拓等級已經能做的海島產品，算出哪些作物和畜產素材最常用在高價產品，再依耕地、牧場的格數分配。</p>
+      </header>
+      <div class="rank-picker" role="tablist" aria-label="開拓等級">
+        <span class="mini-label">開拓等級</span>
+        <button
+          v-for="r in milestones"
+          :key="r"
+          type="button"
+          role="tab"
+          :aria-selected="farmRank === r"
+          :class="{ active: farmRank === r }"
+          @click="farmRank = r"
+        >{{ r }}</button>
+      </div>
+      <p class="farm-unlock muted">
+        <b>開拓等級 {{ farmRank }}</b>：耕地 {{ crops.plots }} 塊、牧場 {{ animals.slots }} 隻・可以抓{{ catchText }}
+        <template v-if="crops.newSeeds.length">・新種子：{{ crops.newSeeds.join('、') }}（{{ seedSource(farmRank) }}）</template>
+      </p>
+
+      <div class="farm-grid2">
+        <section class="card info-card">
+          <h3>耕地：建議種 {{ crops.plots }} 塊</h3>
+          <ul class="advice-list">
+            <li v-for="c in crops.items" :key="c.crop.id">
+              <icon class="item" :class="'item-' + c.crop.icon" />
+              <div class="al-name">
+                <strong>{{ c.crop.name }}</strong>
+                <span class="muted">用在 {{ c.crop.products.length }} 樣產品：{{ c.crop.products.slice(0, 4).join('、') }}{{ c.crop.products.length > 4 ? '…' : '' }}</span>
+              </div>
+              <span class="al-count"><b>{{ c.plots }}</b><small>塊</small></span>
+            </li>
+          </ul>
+          <p class="note"><Lightbulb :size="15" />每塊收成 5 個，約 48 小時一次。多出來的作物可以做蔬菜飼料、高級蔬菜飼料。</p>
+        </section>
+
+        <section class="card info-card">
+          <h3>牧場：建議養 {{ animals.slots }} 隻</h3>
+          <ul class="advice-list">
+            <li v-for="a in animals.items" :key="a.animal.id">
+              <img :src="islandIcon(a.animal.icon)" alt="">
+              <div class="al-name">
+                <strong>{{ a.animal.name }}<span class="badge">{{ SizeNames[a.animal.size] }}</span><span v-if="isRare(a.animal)" class="badge warn">要等時間或天氣</span></strong>
+                <span class="muted">一般：{{ a.leaving.name }}<template v-if="a.bonus">・稀有：{{ a.bonus.name }}</template><template v-if="a.alts.length">・也可以換成 {{ a.alts.map(x => x.name).join('、') }}</template></span>
+              </div>
+              <span class="al-count"><b>{{ a.count }}</b><small>隻</small></span>
+            </li>
+          </ul>
+          <p class="note"><Lightbulb :size="15" />動物時鐘可以看稀有動物的出現時間；在「我的牧場」登記後會自動算出每天的素材。</p>
+        </section>
+      </div>
+    </template>
+
     <!-- 升級指引 -->
     <template v-else-if="tab === 'levelup'">
       <header class="sec-head">
@@ -197,6 +253,7 @@
                   <button v-for="b in r.unlocks" :key="b" type="button" class="badge build-link" :title="'查看' + b + '的材料'" @click="goBuilding(b)">{{ b }}<ArrowRight :size="13" /></button>
                   <span v-for="n in r.tools" :key="n" class="badge tool">{{ n }}</span>
                   <span v-for="n in r.notes" :key="n" class="badge accent">{{ n }}</span>
+                  <button v-if="milestones.indexOf(r.rank) >= 0" type="button" class="badge build-link farm-link" @click="farmRank = r.rank; tab = 'farm'"><Sprout :size="13" />種植與畜牧建議<ArrowRight :size="13" /></button>
                   </div>
                 </td>
               </tr>
@@ -288,7 +345,7 @@
     </template>
 
     <p class="source-note muted">
-      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具、捕獸道具與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料。
+      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
     </p>
   </div>
 </template>
@@ -296,6 +353,8 @@
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
 import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb } from "lucide-vue-next";
+import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
+import { islandIcon, isRare, SizeNames } from "@/model/island";
 import { PanelFunctions, Modes, ExpSources, Currencies, PriceFactors, FarmTips, Tutorial, RankDetails, LevelGuide, FarmLayout } from "@/model/guideContent";
 import "@/assets/items.css";
 import { Island, ToolRanks, type Building } from "@/model/island";
@@ -315,6 +374,27 @@ export default class GuideView extends Vue {
   rankDetails = RankDetails;
   levelGuide = LevelGuide;
   farmLayout = FarmLayout;
+  milestones = Milestones;
+  farmRank = 7;
+  seedSource = seedSource;
+  islandIcon = islandIcon;
+  isRare = isRare;
+  SizeNames = SizeNames;
+
+  get crops() {
+    return cropAdvice(this.farmRank);
+  }
+
+  get animals() {
+    return animalAdvice(this.farmRank);
+  }
+
+  get catchText() {
+    const r = this.farmRank;
+    if (r >= 8) return "小、中、大型動物";
+    if (r >= 6) return "小、中型動物";
+    return "小型動物";
+  }
   flashKey = "";
 
   goBuilding(name: string) {
@@ -333,6 +413,7 @@ export default class GuideView extends Vue {
     { id: "tutorial", name: "新手指引", icon: ListChecks },
     { id: "rank", name: "等級與解鎖", icon: TrendingUp },
     { id: "levelup", name: "升級指引", icon: Rocket },
+    { id: "farm", name: "種植與畜牧", icon: Sprout },
     { id: "build", name: "建築材料", icon: Home },
     { id: "landmark", name: "地標", icon: Landmark },
     { id: "expedition", name: "遠征探索", icon: Ship },
@@ -674,6 +755,120 @@ export default class GuideView extends Vue {
   }
 }
 
+/* 種植與畜牧 */
+.rank-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+
+  .mini-label {
+    margin-right: 6px;
+  }
+
+  button {
+    min-width: 42px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: 800 var(--fs-md) / 1 var(--font);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--accent);
+    }
+
+    &.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+  }
+}
+
+.farm-unlock {
+  margin: 12px 0 14px;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+
+  b {
+    color: var(--text);
+  }
+}
+
+.farm-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.advice-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    flex: none;
+  }
+
+  icon.item {
+    flex: none;
+    border-radius: 8px;
+  }
+}
+
+.al-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .muted {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+}
+
+.al-count {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+
+  b {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--text-3);
+  }
+}
+
 /* 新手指引 */
 .tut-list {
   display: grid;
@@ -898,6 +1093,10 @@ export default class GuideView extends Vue {
   border-color: transparent;
 }
 
+.badge.farm-link {
+  color: var(--positive);
+}
+
 .badge.build-link {
   cursor: pointer;
   font-family: inherit;
@@ -1100,6 +1299,7 @@ export default class GuideView extends Vue {
 }
 
 @media (max-width: 767px) {
+  .farm-grid2,
   .factor-grid,
   .basics-grid,
   .tut-list,
