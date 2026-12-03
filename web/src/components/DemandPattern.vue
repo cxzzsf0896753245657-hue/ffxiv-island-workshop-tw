@@ -67,21 +67,6 @@
           inputmode="numeric"
         >
       </label>
-      <label class="ctl-share" for="share-link">
-        <span>分享連結</span>
-        <div class="share-row">
-          <input
-            id="share-link"
-            v-model="shareLink"
-            type="text"
-            placeholder="貼上別人的趨勢分享連結即可套用"
-            @focus="($event.target as HTMLInputElement).select()"
-          >
-          <button class="btn" type="button" @click="copyShareLink">
-            <component :is="copied ? 'Check' : 'Copy'" :size="16" />{{ copied ? '已複製' : '複製' }}
-          </button>
-        </div>
-      </label>
       <div class="ctl-actions">
         <button class="btn" type="button" title="用遊戲內資料推算需求趨勢" @click="$emit('view-predict')">
           <FileSearch :size="16" />用資料推算
@@ -486,6 +471,7 @@ export default class DemandPattern extends Vue {
   .ctl-actions {
     display: flex;
     gap: 6px;
+    margin-left: auto;
   }
 }
 
