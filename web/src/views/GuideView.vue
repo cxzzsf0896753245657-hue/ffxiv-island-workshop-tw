@@ -66,6 +66,10 @@
         <section v-for="blk in [panel, modes]" :key="blk.title" class="card info-card">
           <h3>{{ blk.title }}</h3>
           <p class="muted" v-html="hl(blk.desc)" />
+          <figure class="shot">
+            <img :src="blk === panel ? Shots.mianban : Shots.moshi" :alt="blk.title + '的遊戲畫面'" loading="lazy">
+            <figcaption>遊戲畫面（簡體中文版），編號對應下方列表</figcaption>
+          </figure>
           <ol class="num-list">
             <li v-for="it in blk.items" :key="it.name">
               <strong class="mode-name"><img v-if="blk === modes && modeIcons[it.name]" :src="guideIcon(modeIcons[it.name])" alt="" class="mode-ic">{{ it.name }}</strong><span v-html="hl(it.text)" />
@@ -80,12 +84,20 @@
       <div class="basics-grid">
         <section class="card info-card">
           <h3>怎麼拿到開拓經驗值</h3>
+          <figure class="shot">
+            <img :src="Shots.jingyan2" alt="開拓經驗值的遊戲畫面" loading="lazy">
+            <figcaption>遊戲畫面：開拓等級下方的經驗值條</figcaption>
+          </figure>
           <table class="kv-table">
             <tr v-for="(e, i) in expSources" :key="e.name"><td><span class="ic-cell"><img :src="guideIcon(expIcons[i])" alt="">{{ e.name }}</span></td><td class="num">{{ e.exp }}</td></tr>
           </table>
         </section>
         <section v-for="(c, ci) in currencies" :key="c.name" class="card info-card">
           <h3 class="ic-title"><img :src="guideIcon(ci === 0 ? 65096 : 65097)" alt="">{{ c.name }}</h3>
+          <figure class="shot">
+            <img :src="ci === 0 ? Shots.jingyan3 : Shots.jingyan4" :alt="c.name + '的遊戲畫面'" loading="lazy">
+            <figcaption>遊戲畫面：框起來的是目前持有的{{ c.name }}</figcaption>
+          </figure>
           <div class="cur-cols">
             <div><div class="mini-label">用途</div><ul><li v-for="u in c.use" :key="u">{{ u }}</li></ul></div>
             <div><div class="mini-label">取得方式</div><ul><li v-for="g in c.get" :key="g">{{ g }}</li></ul></div>
@@ -98,6 +110,10 @@
         <h2>工坊售價怎麼算</h2>
         <p>產品售價 = 基礎價值 × 受歡迎度 × 市場需求 × 工坊等級 ×（1 + 工坊氣勢 %）。倍率取自遊戲資料。</p>
       </header>
+      <figure class="shot shot-wide">
+        <img :src="Shots.gongfang" alt="受歡迎度與市場需求圖示的遊戲畫面" loading="lazy">
+        <figcaption>遊戲畫面：左邊是受歡迎度的表情，右邊箱子數是市場需求（供需）</figcaption>
+      </figure>
       <div class="factor-grid">
         <section v-for="(f, fi) in priceFactors" :key="f.name" class="card info-card">
           <h3 class="ic-title"><img :src="factorImg[fi]" alt="">{{ f.name }}</h3>
@@ -123,6 +139,10 @@
       <div class="basics-grid">
         <section v-for="f in farmTips" :key="f.name" class="card info-card">
           <h3 class="ic-title big"><img :src="guideIcon(buildingIcon(f.name))" alt="">{{ f.name }}</h3>
+          <figure class="shot">
+            <img :src="f.name === '耕地' ? Shots.zuowu : Shots.dongwu" :alt="f.name + '狀態圖示的遊戲畫面'" loading="lazy">
+            <figcaption>{{ f.name === '耕地' ? '遊戲畫面：作物的生長階段與土壤濕潤度' : '遊戲畫面：動物的心情與飽足度' }}</figcaption>
+          </figure>
           <ul class="dot-list feed-list">
             <li v-for="pt in f.points" :key="pt" :class="{ 'with-ic': feedIcon(pt) }"><img v-if="feedIcon(pt)" :src="guideIcon(feedIcon(pt))" alt=""><span v-html="hl(pt)" /></li>
           </ul>
@@ -462,7 +482,7 @@
     </template>
 
     <p class="source-note">
-      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理參考 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
+      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理與「基礎內容」的遊戲畫面截圖來自 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>（簡體中文版畫面）；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
     </p>
   </div>
 </template>
@@ -479,6 +499,14 @@ import PermitData from "@/data/landmarkPermit.json";
 import RankRewards from "@/data/rankRewards.json";
 import { guideIcon, buildingIcon, toolIcon, ModeIcons } from "@/model/guideIcons";
 import { hl } from "@/model/highlight";
+import ShotMianban from "@/assets/wrd/mianban.png";
+import ShotMoshi from "@/assets/wrd/moshi.png";
+import ShotJingyan2 from "@/assets/wrd/jingyan2.png";
+import ShotJingyan3 from "@/assets/wrd/jingyan3.png";
+import ShotJingyan4 from "@/assets/wrd/jingyan4.png";
+import ShotGongfang from "@/assets/wrd/gongfang.png";
+import ShotDongwu from "@/assets/wrd/dongwu.png";
+import ShotZuowu from "@/assets/wrd/zuowu.png";
 import DemandImg from "@/assets/mjicraftdemandresearch_hr1.png";
 import ScheduleImg from "@/assets/mjicraftschedule_hr1.png";
 const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
@@ -569,6 +597,11 @@ export default class GuideView extends Vue {
   Permit = PermitData as any;
   guideIcon = guideIcon;
   hl = hl;
+  // 遊戲畫面截圖（簡體中文版，來源 wrd.ffsusu.com）
+  Shots = {
+    mianban: ShotMianban, moshi: ShotMoshi, jingyan2: ShotJingyan2, jingyan3: ShotJingyan3,
+    jingyan4: ShotJingyan4, gongfang: ShotGongfang, dongwu: ShotDongwu, zuowu: ShotZuowu,
+  };
   buildingIcon = buildingIcon;
   toolIcon = toolIcon;
   modeIcons = ModeIcons;
@@ -2051,6 +2084,34 @@ export default class GuideView extends Vue {
 strong.kw {
   font-weight: 700;
   color: var(--text);
+}
+
+/* 遊戲畫面截圖 */
+.shot {
+  margin: 10px 0 12px;
+
+  img {
+    display: block;
+    max-width: min(100%, 380px);
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  }
+
+  figcaption {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+}
+
+.shot-wide {
+  margin: 0 0 14px;
+
+  img {
+    max-width: min(100%, 420px);
+  }
 }
 
 .note strong.kw,
