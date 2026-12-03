@@ -21,6 +21,8 @@ export interface FavorCandidate {
 export interface FavorScanResult {
   /** 依畫面位置分組：第一組通常是本週，第二組是下週 */
   groups: FavorCandidate[][];
+  /** 有辨識到「本週期／下週期」標題，分組一定正確 */
+  periods?: boolean;
   candidates: FavorCandidate[];
   text: string;
 }
@@ -213,6 +215,59 @@ function textMask(src: HTMLCanvasElement): HTMLCanvasElement {
 }
 
 /**
+ * 前處理變體 C：淺色視窗（羊皮紙底、深褐色字）用。
+ * 以整體亮度中位數當背景，比背景暗很多、且不太鮮豔的像素當作文字。
+ */
+function darkTextMask(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = src.width;
+  c.height = src.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) hist[(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0]++;
+  let acc = 0, median = 128;
+  const half = d.length / 8;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= half) { median = v; break; } }
+  const th = median - 55;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    const on = lum < th && sat < 110;
+    const o = on ? 0 : 255;
+    d[i] = d[i + 1] = d[i + 2] = o;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+/** 平均亮度（0–255），用來判斷是淺色還是深色視窗 */
+function meanLum(src: HTMLCanvasElement) {
+  const s = document.createElement("canvas");
+  s.width = 64;
+  s.height = Math.max(1, Math.round(64 * src.height / src.width));
+  const ctx = s.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(src, 0, 0, s.width, s.height);
+  const d = ctx.getImageData(0, 0, s.width, s.height).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return sum / (d.length / 4);
+}
+
+/** 「本週期／下週期：2026/12/8 16:00～…」這類標題列的位置（0–1） */
+function headerYs(lines: Line[], height: number): number[] {
+  return lines
+    .filter(l => /20\d\d\s*\/\s*\d{1,2}\s*\/\s*\d{1,2}/.test(l.text) || /[本下]\s*週\s*期/.test(l.text))
+    .map(l => l.y / height)
+    .sort((a, b) => a - b)
+    .filter((y, i, arr) => i === 0 || y - arr[i - 1] > 0.05);
+}
+
+/**
  * 前處理變體 B：灰階、拉高對比，深色背景則反白。適合淺色背景或文字有顏色的情況。
  */
 function contrast(src: HTMLCanvasElement): HTMLCanvasElement {
@@ -286,7 +341,7 @@ function bestWindow(name: string, text: string): [number, number, number] {
   return [best, at, len];
 }
 
-interface Line { text: string; x0: number; x1: number; y: number }
+interface Line { text: string; x0: number; x1: number; y: number; y0?: number; y1?: number }
 
 /** 畫面上一個「看起來是產品名稱」的位置，以及它可能是哪些產品 */
 interface Detection {
@@ -362,7 +417,15 @@ function mergeDetections(dets: Detection[]): Detection[] {
 }
 
 /** 依位置分成兩組（左右兩欄或上下兩段）；第一組通常是本週 */
-function splitGroups(dets: Detection[]): Detection[][] {
+function splitGroups(dets: Detection[], headers: number[] = []): Detection[][] {
+  // 有「本週期／下週期」標題時，直接用第二個標題的位置切開
+  if (headers.length >= 2) {
+    const cut = headers[1];
+    const a = dets.filter(d => d.y < cut && d.y > headers[0]);
+    const b = dets.filter(d => d.y > cut);
+    if (a.length && b.length) return [a, b];
+    if (a.length) return [a];
+  }
   if (dets.length <= 3) return [dets];
   const byX = [...dets].sort((a, b) => a.x - b.x);
   let gap = 0, cut = -1;
@@ -409,8 +472,8 @@ function solveGroup(dets: Detection[], used: Set<number>): FavorCandidate[] {
   return best.sort((a, b) => a.time - b.time);
 }
 
-export function resolveFavors(dets: Detection[]): FavorCandidate[][] {
-  const groups = splitGroups(mergeDetections(dets));
+export function resolveFavors(dets: Detection[], headers: number[] = []): FavorCandidate[][] {
+  const groups = splitGroups(mergeDetections(dets), headers);
   const used = new Set<number>();
   const out: FavorCandidate[][] = [];
   for (const g of groups) {
@@ -443,12 +506,15 @@ export async function scanFavors(
   const tries = [...regions, raw];
   const texts: string[] = [];
   const allLines: Line[] = [];
-  let best: { groups: FavorCandidate[][]; dets: Detection[]; quality: number; text: string } | null = null;
+  let best: { groups: FavorCandidate[][]; dets: Detection[]; quality: number; text: string; periods: boolean } | null = null;
 
   for (let k = 0; k < tries.length; k++) {
     const big = upscale(tries[k]);
-    const variants = [textMask(big), contrast(big)];
+    // 淺色視窗（台服預設的羊皮紙風格）用深色字遮罩，深色視窗用淺色字遮罩
+    const light = meanLum(big) > 140;
+    const variants = light ? [darkTextMask(big), contrast(big), textMask(big)] : [textMask(big), contrast(big), darkTextMask(big)];
     const dets: Detection[] = [];
+    let heads: number[] = [];
     let text = "";
     for (let v = 0; v < variants.length; v++) {
       const canvas = variants[v];
@@ -460,18 +526,20 @@ export async function scanFavors(
       for (const b of data.blocks ?? []) {
         for (const p of b.paragraphs ?? []) {
           for (const l of p.lines ?? []) {
-            lines.push({ text: l.text, x0: l.bbox.x0, x1: l.bbox.x1, y: (l.bbox.y0 + l.bbox.y1) / 2 });
+            lines.push({ text: l.text, x0: l.bbox.x0, x1: l.bbox.x1, y: (l.bbox.y0 + l.bbox.y1) / 2, y0: l.bbox.y0, y1: l.bbox.y1 });
           }
         }
       }
       allLines.push(...lines);
+      const h = headerYs(lines, canvas.height);
+      if (h.length > heads.length) heads = h;
       if (v === 0) text = data.text ?? "";
       dets.push(...detectProducts(lines, recipes, canvas.width, canvas.height));
     }
     texts.push(text);
-    const groups = resolveFavors(dets);
+    const groups = resolveFavors(dets, heads);
     const quality = groups.reduce((s, g) => s + g.reduce((a, c) => a + c.score, 0), 0);
-    if (!best || quality > best.quality) best = { groups, dets, quality, text };
+    if (!best || quality > best.quality) best = { groups, dets, quality, text, periods: heads.length >= 2 };
     // 這個區塊已經找到足夠的產品，就不用再試其他區塊或整張圖
     const count = groups.reduce((s, g) => s + g.length, 0);
     if (count >= 5 || (groups.length === 1 && count === 3 && quality >= 2.4)) break;
@@ -482,7 +550,7 @@ export async function scanFavors(
   const candidates = groups.reduce((a: FavorCandidate[], g) => a.concat(g), []);
   if ((window as any).__favorDebug)
     (window as any).__favorOcr = { lines: allLines, dets: best?.dets, candidates, regions: regions.length };
-  return { groups, candidates, text: best?.text ?? texts[0] ?? "" };
+  return { groups, candidates, text: best?.text ?? texts[0] ?? "", periods: best?.periods ?? false };
 }
 
 /** 請求的數量：4、8 小時需要 8 個，6 小時需要 6 個 */

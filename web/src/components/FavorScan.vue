@@ -57,7 +57,7 @@
           :class="{ active: groupIndex === i }"
           @click="selectGroup(i)"
         >
-          {{ i === 0 ? '第一組（通常是本週）' : '第二組（通常是下週）' }}
+          {{ result?.periods ? (i === 0 ? '本週期' : '下週期') : (i === 0 ? '第一組（通常是本週）' : '第二組（通常是下週）') }}
         </button>
       </div>
 
