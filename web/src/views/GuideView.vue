@@ -22,19 +22,19 @@
       <ol class="step-cards">
         <li class="card step-card">
           <span class="step-no">1</span>
-          <img :src="guideIcon(26189)" alt="" class="step-img">
+          <img :src="guideIcon(61411)" alt="無人島開拓記任務" class="step-img">
           <h3>接任務</h3>
           <p>完成 6.0 主線劇情後，在<strong>舊薩雷安</strong>接受任務<strong>「出發！前往無人島！」</strong>。</p>
         </li>
         <li class="card step-card">
           <span class="step-no">2</span>
-          <img :src="guideIcon(53915)" alt="" class="step-img">
+          <img :src="guideIcon(60456)" alt="渡船" class="step-img">
           <h3>找擺渡員</h3>
           <p>到<strong>拉諾西亞低地・莫拉比造船廠</strong>找<strong>無人島擺渡員 巴爾丁</strong>，之後隨時可以找他上島。</p>
         </li>
         <li class="card step-card">
           <span class="step-no">3</span>
-          <img :src="guideIcon(53919)" alt="" class="step-img">
+          <img :src="guideIcon(60446)" alt="等級提升" class="step-img">
           <h3>升開拓等級</h3>
           <p>所有進度都看<strong>開拓等級</strong>，和能工巧匠、大地使者的職業等級無關。</p>
         </li>
