@@ -2450,7 +2450,9 @@
    "y": 23,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 1
   },
   {
    "id": 2,
@@ -2473,7 +2475,9 @@
    "y": 23,
    "spawn": null,
    "duration": null,
-   "weather": 2
+   "weather": 2,
+   "rarity": 2,
+   "sort": 1
   },
   {
    "id": 3,
@@ -2496,7 +2500,9 @@
    "y": 26,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 2
   },
   {
    "id": 4,
@@ -2519,7 +2525,9 @@
    "y": 26,
    "spawn": 6,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 2
   },
   {
    "id": 5,
@@ -2542,7 +2550,9 @@
    "y": 11,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 3
   },
   {
    "id": 6,
@@ -2565,7 +2575,9 @@
    "y": 11,
    "spawn": 12,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 3
   },
   {
    "id": 7,
@@ -2588,7 +2600,9 @@
    "y": 19,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 4
   },
   {
    "id": 8,
@@ -2611,7 +2625,9 @@
    "y": 19,
    "spawn": 9,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 4
   },
   {
    "id": 9,
@@ -2634,7 +2650,9 @@
    "y": 13,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 5
   },
   {
    "id": 10,
@@ -2657,7 +2675,9 @@
    "y": 19,
    "spawn": null,
    "duration": null,
-   "weather": 4
+   "weather": 4,
+   "rarity": 2,
+   "sort": 5
   },
   {
    "id": 11,
@@ -2680,7 +2700,9 @@
    "y": 12,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 6
   },
   {
    "id": 12,
@@ -2703,7 +2725,9 @@
    "y": 12,
    "spawn": 15,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 6
   },
   {
    "id": 13,
@@ -2726,7 +2750,9 @@
    "y": 19,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 7
   },
   {
    "id": 14,
@@ -2749,7 +2775,9 @@
    "y": 19,
    "spawn": 18,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 7
   },
   {
    "id": 15,
@@ -2772,7 +2800,9 @@
    "y": 21,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 8
   },
   {
    "id": 16,
@@ -2795,7 +2825,9 @@
    "y": 11,
    "spawn": null,
    "duration": null,
-   "weather": 1
+   "weather": 1,
+   "rarity": 2,
+   "sort": 8
   },
   {
    "id": 17,
@@ -2818,7 +2850,9 @@
    "y": 11,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 9
   },
   {
    "id": 18,
@@ -2841,7 +2875,9 @@
    "y": 11,
    "spawn": 0,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 9
   },
   {
    "id": 19,
@@ -2864,7 +2900,9 @@
    "y": 17,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 10
   },
   {
    "id": 20,
@@ -2887,7 +2925,9 @@
    "y": 17,
    "spawn": null,
    "duration": null,
-   "weather": 3
+   "weather": 3,
+   "rarity": 2,
+   "sort": 10
   },
   {
    "id": 21,
@@ -2910,7 +2950,9 @@
    "y": 24,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 13
   },
   {
    "id": 22,
@@ -2933,7 +2975,9 @@
    "y": 22,
    "spawn": 3,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 13
   },
   {
    "id": 23,
@@ -2956,7 +3000,9 @@
    "y": 28,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 11
   },
   {
    "id": 24,
@@ -2979,7 +3025,9 @@
    "y": 28,
    "spawn": null,
    "duration": null,
-   "weather": 7
+   "weather": 7,
+   "rarity": 2,
+   "sort": 11
   },
   {
    "id": 25,
@@ -3002,7 +3050,9 @@
    "y": 20,
    "spawn": 18,
    "duration": 3,
-   "weather": 4
+   "weather": 4,
+   "rarity": 3,
+   "sort": 12
   },
   {
    "id": 26,
@@ -3025,7 +3075,9 @@
    "y": 12,
    "spawn": 0,
    "duration": 3,
-   "weather": 7
+   "weather": 7,
+   "rarity": 3,
+   "sort": 14
   },
   {
    "id": 27,
@@ -3048,7 +3100,9 @@
    "y": 28,
    "spawn": 12,
    "duration": 3,
-   "weather": 2
+   "weather": 2,
+   "rarity": 3,
+   "sort": 15
   },
   {
    "id": 28,
@@ -3071,7 +3125,9 @@
    "y": 24,
    "spawn": 6,
    "duration": 3,
-   "weather": 8
+   "weather": 8,
+   "rarity": 3,
+   "sort": 16
   },
   {
    "id": 29,
@@ -3094,7 +3150,9 @@
    "y": 16,
    "spawn": 9,
    "duration": 3,
-   "weather": 3
+   "weather": 3,
+   "rarity": 3,
+   "sort": 17
   },
   {
    "id": 30,
@@ -3117,7 +3175,9 @@
    "y": 22,
    "spawn": 15,
    "duration": 3,
-   "weather": 1
+   "weather": 1,
+   "rarity": 3,
+   "sort": 18
   },
   {
    "id": 31,
@@ -3140,7 +3200,9 @@
    "y": 14,
    "spawn": 18,
    "duration": 3,
-   "weather": 2
+   "weather": 2,
+   "rarity": 3,
+   "sort": 21
   },
   {
    "id": 32,
@@ -3163,7 +3225,9 @@
    "y": 19,
    "spawn": 3,
    "duration": 3,
-   "weather": 3
+   "weather": 3,
+   "rarity": 3,
+   "sort": 22
   },
   {
    "id": 33,
@@ -3186,7 +3250,9 @@
    "y": 20,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 19
   },
   {
    "id": 34,
@@ -3209,7 +3275,9 @@
    "y": 16,
    "spawn": 21,
    "duration": 3,
-   "weather": null
+   "weather": null,
+   "rarity": 2,
+   "sort": 19
   },
   {
    "id": 35,
@@ -3232,7 +3300,9 @@
    "y": 16,
    "spawn": null,
    "duration": null,
-   "weather": null
+   "weather": null,
+   "rarity": 1,
+   "sort": 20
   },
   {
    "id": 36,
@@ -3255,7 +3325,9 @@
    "y": 16,
    "spawn": null,
    "duration": null,
-   "weather": 8
+   "weather": 8,
+   "rarity": 2,
+   "sort": 20
   },
   {
    "id": 37,
@@ -3278,7 +3350,9 @@
    "y": 18,
    "spawn": 0,
    "duration": 3,
-   "weather": 4
+   "weather": 4,
+   "rarity": 3,
+   "sort": 19
   },
   {
    "id": 38,
@@ -3301,7 +3375,9 @@
    "y": 27,
    "spawn": 15,
    "duration": 3,
-   "weather": 7
+   "weather": 7,
+   "rarity": 3,
+   "sort": 23
   },
   {
    "id": 39,
@@ -3324,7 +3400,9 @@
    "y": 30,
    "spawn": 21,
    "duration": 3,
-   "weather": 1
+   "weather": 1,
+   "rarity": 3,
+   "sort": 24
   },
   {
    "id": 40,
@@ -3347,7 +3425,9 @@
    "y": 24,
    "spawn": 21,
    "duration": 3,
-   "weather": 8
+   "weather": 8,
+   "rarity": 3,
+   "sort": 22
   },
   {
    "id": 41,
@@ -3370,7 +3450,9 @@
    "y": 12.5,
    "spawn": 12,
    "duration": 3,
-   "weather": 4
+   "weather": 4,
+   "rarity": 3,
+   "sort": 25
   },
   {
    "id": 42,
@@ -3393,7 +3475,9 @@
    "y": 16,
    "spawn": 9,
    "duration": 3,
-   "weather": 1
+   "weather": 1,
+   "rarity": 3,
+   "sort": 26
   },
   {
    "id": 43,
@@ -3416,7 +3500,9 @@
    "y": 21,
    "spawn": 3,
    "duration": 3,
-   "weather": 2
+   "weather": 2,
+   "rarity": 3,
+   "sort": 5
   }
  ],
  "weather": {

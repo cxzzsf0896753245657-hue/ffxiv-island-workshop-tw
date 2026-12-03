@@ -40,70 +40,119 @@
       </section>
     </div>
 
-    <div class="animal-toolbar">
-      <div class="segmented" role="group" aria-label="體型">
-        <button v-for="s in sizeOptions" :key="s.id" type="button" :class="{ active: sizeFilter === s.id }" @click="sizeFilter = s.id">{{ s.name }}</button>
+    <div class="animal-tabs-row">
+      <div class="segmented view-tabs" role="tablist" aria-label="顯示">
+        <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ active: view === 'all' }" @click="view = 'all'">
+          <PawPrint :size="16" />全部動物
+        </button>
+        <button type="button" role="tab" :aria-selected="view === 'tracked'" :class="{ active: view === 'tracked' }" @click="view = 'tracked'">
+          <Star :size="16" />追蹤清單<span class="count">{{ trackedCount }}</span>
+        </button>
+        <button type="button" role="tab" :aria-selected="view === 'pasture'" :class="{ active: view === 'pasture' }" @click="view = 'pasture'">
+          <Home :size="16" />我的牧場<span class="count" :class="{ over: ownedTotal > PASTURE_MAX }">{{ ownedTotal }}/{{ PASTURE_MAX }}</span>
+        </button>
       </div>
-      <label class="check">
-        <input v-model="onlySoon" type="checkbox">
-        <span>只看 1 小時內出現</span>
-      </label>
-      <span class="muted mji-text-small tool-hint">小型用捕獸網、中型用捕獸繩、大型用睡眠球（開拓等級 2／6／8 解鎖）</span>
+      <button type="button" class="btn btn-sm notify-btn" :class="{ on: pref.notify }" :aria-pressed="pref.notify" @click="toggleNotify">
+        <component :is="pref.notify ? BellRing : BellOff" :size="16" />{{ pref.notify ? '出現提醒：開' : '出現提醒：關' }}
+      </button>
     </div>
+    <p v-if="notifyMsg" class="notify-msg muted">{{ notifyMsg }}</p>
 
-    <h2 class="section-title">稀有動物 <span class="muted">{{ rareRows.length }} 種</span></h2>
-    <div class="animal-list">
-      <article
-        v-for="row in rareRows"
-        :key="row.a.id"
-        class="animal-card"
-        :class="{ live: row.live, soon: !row.live && row.wait < 15 * 60000 }"
-      >
-        <img class="animal-icon" :src="islandIcon(row.a.icon)" alt="">
-        <div class="animal-body">
-          <div class="animal-name">
-            <strong>{{ row.a.name }}</strong>
-            <span class="badge">{{ SizeNames[row.a.size] }}</span>
-          </div>
-          <div class="animal-cond">
-            <span v-if="row.a.spawn != null" class="cond"><Clock3 :size="15" />ET {{ etRange(row.a) }}</span>
-            <span v-if="row.a.weather != null" class="cond"><img :src="weatherIcon(row.a.weather)" alt="">{{ weatherName(row.a.weather) }}</span>
-            <button type="button" class="cond coord" title="在地圖上顯示" @click="showOnMap(row.a)"><MapPin :size="15" />X {{ row.a.x }} Y {{ row.a.y }}</button>
-          </div>
-          <div class="animal-rewards">
-            <span v-for="(r, i) in row.a.rewards" :key="i" class="reward">
-              <icon class="item" :class="'item-' + r.icon" />
-              <span><small>{{ i === 0 ? '一般' : '稀有' }}</small>{{ r.name }}</span>
-            </span>
-          </div>
-        </div>
-        <div class="animal-status">
-          <template v-if="row.win">
-            <span v-if="row.live" class="status live">出現中</span>
-            <span v-else class="status">{{ formatDuration(row.wait) }}</span>
-            <span class="muted status-sub">
-              {{ row.live ? '剩 ' + formatDuration(row.win.end - now) : formatClock(row.win.start) + ' 出現' }}
-            </span>
-          </template>
-          <span v-else class="muted">30 天內不會出現</span>
-        </div>
-      </article>
-      <p v-if="rareRows.length === 0" class="muted empty-note">沒有符合條件的動物。</p>
-    </div>
-
-    <h2 class="section-title">常駐動物 <span class="muted">{{ commonRows.length }} 種・隨時都會出現</span></h2>
-    <div class="common-grid">
-      <div v-for="a in commonRows" :key="a.id" class="common-item">
-        <img :src="islandIcon(a.icon)" alt="">
+    <!-- 我的牧場 -->
+    <template v-if="view === 'pasture'">
+      <div v-if="ownedTotal === 0" class="card empty-pasture">
+        <Home :size="28" />
         <div>
-          <strong>{{ a.name }}</strong>
-          <span class="muted">{{ SizeNames[a.size] }}・<button type="button" class="link-btn" @click="showOnMap(a)">X {{ a.x }} Y {{ a.y }}</button></span>
-          <span class="common-rewards">
-            <icon v-for="(r, i) in a.rewards" :key="i" class="item" :class="'item-' + r.icon" :title="(i === 0 ? '一般：' : '稀有：') + r.name" />
-          </span>
+          <strong>還沒有登記牧場裡的動物</strong>
+          <p class="muted">到「全部動物」或「追蹤清單」，在動物卡片的「牧場」按 ＋ 登記隻數；同一種動物可以養很多隻。</p>
         </div>
+        <button type="button" class="btn btn-primary" @click="view = 'all'">去登記</button>
       </div>
-    </div>
+      <div v-else class="pasture-layout">
+        <section class="card pasture-card">
+          <div class="pc-head">
+            <h2>牧場現有動物</h2>
+            <span class="pc-total" :class="{ over: ownedTotal > PASTURE_MAX }">{{ ownedTotal }} / {{ PASTURE_MAX }} 隻</span>
+          </div>
+          <div class="pasture-bar"><span :style="{ width: Math.min(100, ownedTotal / PASTURE_MAX * 100) + '%' }" /></div>
+          <ul class="owned-list">
+            <li v-for="o in ownedRows" :key="o.a.id">
+              <img :src="islandIcon(o.a.icon)" alt="">
+              <div class="ol-name">
+                <strong>{{ o.a.name }}</strong>
+                <span class="muted">{{ SizeNames[o.a.size] }}・一般：{{ o.a.rewards[0].name }}・稀有：{{ o.a.rewards[1].name }}</span>
+              </div>
+              <div class="owned-stepper has" role="group" :aria-label="o.a.name + ' 隻數'">
+                <button type="button" aria-label="減少一隻" @click="setOwned(o.a.id, o.n - 1)"><Minus :size="15" /></button>
+                <span class="os-num">{{ o.n }}</span>
+                <button type="button" :disabled="ownedTotal >= PASTURE_MAX" aria-label="增加一隻" @click="setOwned(o.a.id, o.n + 1)"><Plus :size="15" /></button>
+                <span class="os-label">隻</span>
+              </div>
+            </li>
+          </ul>
+          <button type="button" class="link-btn clear-owned" @click="clearOwned">全部清除</button>
+        </section>
+
+        <section class="card pasture-card">
+          <div class="pc-head">
+            <h2>每天可以收集的素材</h2>
+          </div>
+          <p class="muted pc-desc">每隻動物每天可以收集一次畜產素材：一般素材一定會有，稀有素材是額外機率掉落。動物心情越好，收集到的數量越多。</p>
+          <ul class="produce-list">
+            <li v-for="m in produceRows" :key="m.item">
+              <icon class="item" :class="'item-' + m.icon" />
+              <div class="pl-name">
+                <strong>{{ m.name }}</strong>
+                <span class="muted">
+                  <template v-if="m.normal.length">一般：{{ m.normal.map(x => x.name + (x.n > 1 ? ' ×' + x.n : '')).join('、') }}</template>
+                  <template v-if="m.normal.length && m.rare.length">；</template>
+                  <template v-if="m.rare.length">稀有：{{ m.rare.map(x => x.name + (x.n > 1 ? ' ×' + x.n : '')).join('、') }}</template>
+                </span>
+              </div>
+              <div class="pl-count">
+                <b>{{ m.normalCount }}</b><small>隻一般</small>
+                <template v-if="m.rareCount"><b class="rare">{{ m.rareCount }}</b><small>隻稀有</small></template>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </template>
+
+    <template v-else>
+      <div class="animal-toolbar">
+        <div class="segmented" role="group" aria-label="體型">
+          <button v-for="s in sizeOptions" :key="s.id" type="button" :class="{ active: sizeFilter === s.id }" @click="sizeFilter = s.id">{{ s.name }}</button>
+        </div>
+        <label class="check">
+          <input v-model="onlySoon" type="checkbox">
+          <span>只看 1 小時內出現</span>
+        </label>
+        <span class="muted mji-text-small tool-hint">小型用捕獸網、中型用捕獸繩、大型用睡眠球（開拓等級 2／6／8 解鎖）</span>
+      </div>
+
+      <div v-if="view === 'tracked' && trackedCount === 0" class="card empty-pasture">
+        <Star :size="28" />
+        <div>
+          <strong>追蹤清單是空的</strong>
+          <p class="muted">在「全部動物」按動物卡片上的「追蹤」，想抓的動物就會集中在這裡，也能收到出現提醒。</p>
+        </div>
+        <button type="button" class="btn btn-primary" @click="view = 'all'">去挑選</button>
+      </div>
+
+      <template v-else>
+        <h2 class="section-title">會在特定時間或天氣出現 <span class="muted">{{ rareRows.length }} 種</span></h2>
+        <div class="animal-list">
+          <animal-card v-for="row in rareRows" :key="row.a.id" :animal="row.a" :win="row.win" :now="now" @map="showOnMap" />
+          <p v-if="rareRows.length === 0" class="muted empty-note">沒有符合條件的動物。</p>
+        </div>
+
+        <h2 v-if="commonRows.length" class="section-title">隨時都會出現 <span class="muted">{{ commonRows.length }} 種</span></h2>
+        <div v-if="commonRows.length" class="animal-list">
+          <animal-card v-for="a in commonRows" :key="a.id" :animal="a" :now="now" @map="showOnMap" />
+        </div>
+      </template>
+    </template>
 
     <p class="source-note muted">
       稀有動物的出現時間、天氣與位置為玩家整理的資料，參考 <a href="https://wrd.ffsusu.com/#/bell" target="_blank" rel="noopener">wrd.ffsusu.com</a>；
@@ -124,7 +173,9 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
-import { Clock3, MapPin } from "lucide-vue-next";
+import { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff } from "lucide-vue-next";
+import AnimalCard from "@/components/AnimalCard.vue";
+import { animalPref, setOwned, ownedTotal, isTracked, PASTURE_MAX } from "@/model/animalPref";
 import "@/assets/items.css";
 import Dialog from "@/components/Dialog.vue";
 import IslandMap, { type MapPin as Pin } from "@/components/IslandMap.vue";
@@ -142,7 +193,7 @@ interface Row {
 }
 
 @Component({
-  components: { Clock3, MapPin, Popup: Dialog, IslandMap },
+  components: { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AnimalCard, Popup: Dialog, IslandMap },
 })
 export default class AnimalView extends Vue {
   now = Date.now();
@@ -151,6 +202,14 @@ export default class AnimalView extends Vue {
   sizeFilter = 0;
   onlySoon = false;
   mapAnimal: Animal | null = null;
+  view: "all" | "tracked" | "pasture" = "all";
+  pref = animalPref;
+  PASTURE_MAX = PASTURE_MAX;
+  BellRing = BellRing;
+  BellOff = BellOff;
+  setOwned = setOwned;
+  notifyMsg = "";
+  notified = new Set<string>();
 
   SizeNames = SizeNames;
   sizeOptions = [
@@ -170,6 +229,7 @@ export default class AnimalView extends Vue {
     this.refreshWindows();
     this.timer = window.setInterval(() => {
       this.now = Date.now();
+      this.checkNotify();
       // 已結束的時段重新計算下一次
       for (const a of Island.animals) {
         const w = this.windows[a.id];
@@ -225,9 +285,90 @@ export default class AnimalView extends Vue {
     return name.replace("牧場動物的", "");
   }
 
+  get ownedTotal() {
+    return ownedTotal();
+  }
+
+  get trackedCount() {
+    return this.pref.tracked.length;
+  }
+
+  passFilter(a: Animal) {
+    if (this.sizeFilter !== 0 && a.size !== this.sizeFilter) return false;
+    if (this.view === "tracked" && !isTracked(a.id)) return false;
+    return true;
+  }
+
+  get ownedRows() {
+    return Island.animals
+      .map(a => ({ a, n: this.pref.owned[String(a.id)] ?? 0 }))
+      .filter(o => o.n > 0);
+  }
+
+  get produceRows() {
+    const map = new Map<number, { item: number; name: string; icon: number; normal: { name: string; n: number }[]; rare: { name: string; n: number }[]; normalCount: number; rareCount: number }>();
+    for (const o of this.ownedRows) {
+      o.a.rewards.forEach((r, i) => {
+        let m = map.get(r.item);
+        if (!m) map.set(r.item, m = { item: r.item, name: r.name, icon: r.icon, normal: [], rare: [], normalCount: 0, rareCount: 0 });
+        if (i === 0) { m.normal.push({ name: o.a.name, n: o.n }); m.normalCount += o.n; }
+        else { m.rare.push({ name: o.a.name, n: o.n }); m.rareCount += o.n; }
+      });
+    }
+    return Array.from(map.values()).sort((x, y) => y.normalCount - x.normalCount || y.rareCount - x.rareCount || x.item - y.item);
+  }
+
+  clearOwned() {
+    if (!window.confirm("要清除牧場裡登記的所有動物嗎？")) return;
+    for (const k of Object.keys(this.pref.owned)) delete this.pref.owned[k];
+  }
+
+  async toggleNotify() {
+    if (this.pref.notify) {
+      this.pref.notify = false;
+      this.notifyMsg = "";
+      return;
+    }
+    if (!("Notification" in window)) {
+      this.notifyMsg = "這個瀏覽器不支援通知。";
+      return;
+    }
+    let perm = Notification.permission;
+    if (perm === "default") perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      this.notifyMsg = "瀏覽器沒有允許通知，請到網址列左邊的網站設定開啟。";
+      return;
+    }
+    this.pref.notify = true;
+    this.notifyMsg = "追蹤清單裡的動物出現前 1 分鐘會通知你（這個分頁要保持開著）。";
+  }
+
+  checkNotify() {
+    if (!this.pref.notify || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    for (const id of this.pref.tracked) {
+      const w = this.windows[id];
+      if (!w) continue;
+      const key = id + ":" + w.start;
+      if (this.notified.has(key)) continue;
+      if (w.start - this.now <= 60000 && w.end > this.now) {
+        this.notified.add(key);
+        const a = Island.animals.find(x => x.id === id);
+        if (!a) continue;
+        const live = w.start <= this.now;
+        try {
+          new Notification(live ? a.name + " 出現了" : a.name + " 快出現了", {
+            body: (live ? "現在到 " : formatClock(w.start) + " 出現，到 ") + formatClock(w.end) + " 為止・X " + a.x + " Y " + a.y,
+            icon: islandIcon(a.icon),
+            tag: key,
+          });
+        } catch (e) { /* ignore */ }
+      }
+    }
+  }
+
   get rareRows(): Row[] {
     const rows = Island.animals
-      .filter(a => isRare(a) && (this.sizeFilter === 0 || a.size === this.sizeFilter))
+      .filter(a => isRare(a) && this.passFilter(a))
       .map(a => {
         const win = this.windows[a.id] ?? null;
         const live = !!win && win.start <= this.now && win.end > this.now;
@@ -240,7 +381,8 @@ export default class AnimalView extends Vue {
   }
 
   get commonRows(): Animal[] {
-    return Island.animals.filter(a => !isRare(a) && (this.sizeFilter === 0 || a.size === this.sizeFilter));
+    if (this.onlySoon) return [];
+    return Island.animals.filter(a => !isRare(a) && this.passFilter(a));
   }
 
   showOnMap(a: Animal) {
@@ -418,179 +560,222 @@ export default class AnimalView extends Vue {
 
 .animal-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
   gap: 10px;
 }
 
-.animal-card {
+.animal-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 24px;
+
+  .view-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: var(--fs-md);
+  }
+
+  .count {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+
+    &.over {
+      background: var(--danger, #d0453a);
+      color: #fff;
+    }
+  }
+}
+
+.notify-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &.on {
+    border-color: var(--warn-text);
+    background: var(--warn-bg);
+    color: var(--warn-text);
+  }
+}
+
+.notify-msg {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.empty-pasture {
   display: flex;
   align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 22px !important;
+  color: var(--text-2);
+
+  > div {
+    flex: 1;
+  }
+
+  strong {
+    color: var(--text);
+    font-size: var(--fs-lg);
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.pasture-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  min-width: 0;
+  margin-top: 18px;
+  align-items: start;
+}
 
-  &.live {
-    border-color: var(--positive);
-    box-shadow: 0 0 0 1px var(--positive) inset;
-  }
+.pasture-card {
+  padding: 18px 20px !important;
 
-  &.soon {
-    border-color: var(--accent);
+  h2 {
+    margin: 0;
+    font-size: 19px;
   }
 }
 
-.animal-icon {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border-radius: 10px;
+.pc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.animal-body {
+.pc-total {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+
+  &.over {
+    color: var(--danger, #d0453a);
+  }
+}
+
+.pasture-bar {
+  height: 8px;
+  margin: 10px 0 6px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+  }
+}
+
+.pc-desc {
+  margin: 6px 0 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.owned-list,
+.produce-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    flex: none;
+  }
+
+  icon.item {
+    flex: none;
+    border-radius: 8px;
+  }
+}
+
+.ol-name,
+.pl-name {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-}
-
-.animal-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  strong {
-    font-size: 17px;
-  }
-}
-
-.animal-cond {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-
-  .cond {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 7px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font: 600 var(--fs-sm) / 1 var(--font);
-    color: var(--text-2);
-    font-variant-numeric: tabular-nums;
-
-    img {
-      width: 20px;
-      height: 20px;
-    }
-  }
-
-  .coord {
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-  }
-}
-
-.animal-rewards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  .reward {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--fs-sm);
-
-    icon.item {
-      --scale: 0.6;
-      border-radius: 5px;
-    }
-
-    small {
-      margin-right: 3px;
-      color: var(--text-3);
-      font-size: var(--fs-xs);
-    }
-  }
-}
-
-.animal-status {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  min-width: 108px;
-
-  .status {
-    font-size: 18px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-
-    &.live {
-      color: var(--positive);
-    }
-  }
-
-  .status-sub {
-    font-size: var(--fs-sm);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.common-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 8px;
-}
-
-.common-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-
-  > img {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-  }
-
-  > div {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    gap: 1px;
-  }
+  gap: 2px;
 
   .muted {
     font-size: var(--fs-sm);
-  }
-
-  .common-rewards {
-    display: flex;
-    gap: 4px;
-
-    icon.item {
-      --scale: 0.5;
-      border-radius: 4px;
-    }
+    line-height: 1.5;
   }
 }
+
+.pl-count {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 4px;
+  text-align: right;
+  flex: none;
+
+  b {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+
+    &.rare {
+      font-size: 16px;
+      color: var(--warn-text);
+    }
+  }
+
+  small {
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+    text-align: left;
+  }
+}
+
+.clear-owned {
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+}
+
+
+
+
+
+
+
+
+
 
 .link-btn {
   border: 0;
@@ -628,23 +813,26 @@ export default class AnimalView extends Vue {
   }
 }
 
+@media (max-width: 1100px) {
+  .pasture-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 767px) {
+  .animal-tabs-row .view-tabs button {
+    padding: 0 10px;
+    font-size: var(--fs-sm);
+  }
+  .empty-pasture {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .forecast {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .animal-list {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .animal-card {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .animal-status {
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: baseline;
-    min-width: 0;
   }
   .animal-toolbar .tool-hint {
     margin-left: 0;

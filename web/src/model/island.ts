@@ -27,6 +27,9 @@ export interface Animal {
   size: number;
   rewards: (IconItem & { item: number })[];
   icon: number;
+  /** 遊戲資料的稀有度：1 一般、2 條件出現、3 稀有 */
+  rarity: number;
+  sort: number;
   x: number | null;
   y: number | null;
   spawn: number | null;
