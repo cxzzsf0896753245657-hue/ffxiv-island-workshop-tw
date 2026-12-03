@@ -131,8 +131,9 @@ fn compare_bf_simplify() {
     let demand_range = rand::distributions::Uniform::new(2, 24u8);
     let pop_range = rand::distributions::Uniform::new(1, 100);
 
-    // Simplify 是剪枝的啟發式演算法，極少數隨機需求下會比完整列舉少一點點；
-    // 用固定種子讓 CI 結果可重現，不會因為抽到罕見組合而隨機失敗。
+    // Simplify 是啟發式剪枝，極少數需求下會比完整列舉少一點點（例如 1626 對 1633）。
+    // 整週排班已改用 BFSolver::solve_best_seq_bonus（精確剪枝），這裡只保留原演算法的回歸測試，
+    // 用固定種子讓結果可重現。
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(20221);
 
     for i in 0..1000 {

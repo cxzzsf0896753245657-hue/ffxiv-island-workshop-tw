@@ -2,7 +2,7 @@ use crate::{
     data::IDataRepo,
     predition::get_demands,
     simulator::{simulate_batch_seq, Batch},
-    solver::{SimplifySolver, SolverCtx, SolverSingle},
+    solver::{BFSolver, SolverCtx},
 };
 
 use super::GSolver;
@@ -93,7 +93,8 @@ impl MildSolver {
             // 计算需求值
             let mut info = ctx.info;
             info.tension = tension;
-            let mut solver = SimplifySolver::new();
+            // 以剪枝的完整列舉求當天最佳（原本用 Simplify 啟發式，少數情況會漏掉更好的排法）
+            let mut solver = BFSolver::new();
 
             let mut demand = get_demands(pat, i as u8 + 1);
             for i in 0..demand.len().min(demand_sub.len()) {
@@ -103,9 +104,7 @@ impl MildSolver {
             // 计算最佳
             // 以當天實際干勁求解（原本誤用 ctx 中的初始干勁 0）
             let day_ctx = SolverCtx::new(ctx.repo, info, ctx.limit);
-            let batch = solver.solve_best_fn(&day_ctx, &demand, 0, |v, b| {
-                return v + tension_delta[b.seq as usize - 1];
-            });
+            let batch = solver.solve_best_seq_bonus(&day_ctx, &demand, 0, &tension_delta);
             current[i] = Some(batch);
 
             // if depth == 1 {

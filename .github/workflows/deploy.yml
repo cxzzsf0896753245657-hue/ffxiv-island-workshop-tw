@@ -26,7 +26,7 @@ jobs:
           workspaces: mji-craftwork
       - name: 剪枝結果與完整列舉一致
         working-directory: mji-craftwork
-        run: cargo test --release --test prune_equivalence --test solver --test simulate --test predition
+        run: cargo test --release --test prune_equivalence --test seq_bonus --test solver --test simulate --test predition
 
   build:
     name: 建置網站

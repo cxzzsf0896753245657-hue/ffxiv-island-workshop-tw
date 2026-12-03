@@ -394,4 +394,43 @@ impl BFSolver {
             cb,
         );
     }
+    /// 剪枝版「依連擊數加分」的最佳解：排序值 = 價值（計成本時扣成本）+ bonus[seq-1]。
+    /// 回傳與 solve_best_fn(|v, b| v + bonus[b.seq-1]) 完全相同的結果（相同列舉順序、同分取先出現者）。
+    pub fn solve_best_seq_bonus<'a, T: IDataRepo>(
+        &mut self,
+        ctx: &SolverCtx<'a, T>,
+        demands: &[i8],
+        workers: u8,
+        bonus: &[u16; 6],
+    ) -> Batch {
+        let score = |item: &Batch| -> u16 {
+            let v = match ctx.limit.with_cost {
+                true => item.value.saturating_sub(item.cost),
+                false => item.value,
+            };
+            let s = item.seq as usize;
+            v + if s >= 1 && s <= 6 { bonus[s - 1] } else { 0 }
+        };
+        let info = Self::info_with(ctx, workers);
+        let ub = upper_bound_table(ctx, demands, info.workers);
+        let max_bonus = *bonus.iter().max().unwrap_or(&0) as u32;
+        let best = std::cell::Cell::new((0u16, Batch::new()));
+        // 上界：目前價值 + 剩餘時間最多能再賺的價值 + 最大連擊加分（成本只會讓分數更低，仍是上界）
+        self.solve_sub_pruned(
+            ctx,
+            demands,
+            Batch::new(),
+            info,
+            &ub,
+            &mut |bound| bound + max_bonus <= best.get().0 as u32,
+            &mut |item: &Batch| {
+                let v = score(item);
+                if best.get().0 < v {
+                    best.set((v, *item));
+                }
+            },
+        );
+        best.get().1
+    }
+
 }
