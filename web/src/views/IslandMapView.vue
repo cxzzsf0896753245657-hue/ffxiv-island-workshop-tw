@@ -179,6 +179,9 @@ export default class IslandMapView extends Vue {
   islandIcon = islandIcon;
 
   mounted() {
+    if (this.$route.query.layer === "animal") this.layer = "animal";
+    const af = this.$route.query.animals;
+    if (af === "all" || af === "common" || af === "rare") this.animalFilter = af;
     const q = this.$route.query.item;
     if (q) this.selected = Island.gathering.find(g => String(g.item) === String(q)) ?? null;
     if (!this.selected) this.selected = Island.gathering[0];

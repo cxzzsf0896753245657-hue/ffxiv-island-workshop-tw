@@ -4,65 +4,62 @@
     :class="{ live: live, soon: soon, tracked: tracked, owned: count > 0 }"
   >
     <img class="animal-icon" :src="islandIcon(animal.icon)" alt="">
-    <div class="animal-body">
-      <div class="animal-name">
-        <strong>{{ animal.name }}</strong>
+    <div class="ac-main">
+      <div class="ac-head">
+        <strong class="ac-name">{{ animal.name }}</strong>
         <span class="badge">{{ SizeNames[animal.size] }}</span>
         <span v-if="animal.rarity === 3" class="badge warn" title="遊戲資料的稀有度最高">稀有</span>
-      </div>
-      <div class="animal-cond">
-        <span v-if="animal.spawn != null" class="cond"><Clock3 :size="15" />ET {{ etRange }}</span>
-        <span v-if="animal.weather != null" class="cond"><img :src="weatherIcon(animal.weather)" alt="">{{ weatherName(animal.weather) }}</span>
-        <span v-if="animal.spawn == null && animal.weather == null" class="cond">隨時出現</span>
-        <button type="button" class="cond coord" title="在地圖上顯示" @click="$emit('map', animal)"><MapPin :size="15" />X {{ animal.x }} Y {{ animal.y }}</button>
-      </div>
-      <div class="animal-rewards">
-        <span v-for="(r, i) in animal.rewards" :key="i" class="reward">
-          <icon class="item" :class="'item-' + r.icon" />
-          <span><small>{{ i === 0 ? '一般' : '稀有' }}</small>{{ r.name }}</span>
+        <span v-if="hasCondition" class="ac-status" :class="{ live }">
+          <template v-if="win">
+            <b>{{ live ? '出現中' : formatDuration(win.start - now) }}</b>
+            <small>{{ live ? '剩 ' + formatDuration(win.end - now) : formatClock(win.start) + ' 出現' }}</small>
+          </template>
+          <small v-else>30 天內不會出現</small>
         </span>
       </div>
-      <div class="animal-actions">
+      <div class="ac-cond">
+        <span v-if="animal.spawn != null" class="cond"><Clock3 :size="13" />ET {{ etRange }}</span>
+        <span v-if="animal.weather != null" class="cond"><img :src="weatherIcon(animal.weather)" alt="">{{ weatherName(animal.weather) }}</span>
+        <span v-if="animal.spawn == null && animal.weather == null" class="cond">隨時出現</span>
+        <button type="button" class="cond coord" title="在地圖上顯示位置" @click="$emit('map', animal)"><MapPin :size="13" />X {{ animal.x }} Y {{ animal.y }}</button>
+      </div>
+      <div class="ac-actions">
+        <span class="ac-rewards">
+          <span v-for="(r, i) in animal.rewards" :key="i" class="reward" :title="(i === 0 ? '一般掉落：' : '稀有掉落：') + r.name">
+            <icon class="item" :class="'item-' + r.icon" />{{ r.name.replace('牧場動物的', '') }}<small v-if="i > 0">稀有</small>
+          </span>
+        </span>
+        <span class="ac-spacer" />
         <button
           type="button"
           class="track-btn"
           :class="{ on: tracked }"
           :aria-pressed="tracked"
+          :title="tracked ? '取消追蹤' : '加入追蹤清單'"
           @click="toggleTracked(animal.id)"
         >
-          <Star :size="16" :fill="tracked ? 'currentColor' : 'none'" />{{ tracked ? '追蹤中' : '追蹤' }}
+          <Star :size="14" :fill="tracked ? 'currentColor' : 'none'" /><span class="tb-text">{{ tracked ? '追蹤中' : '追蹤' }}</span>
         </button>
         <div class="owned-stepper" :class="{ has: count > 0 }" role="group" :aria-label="animal.name + ' 牧場隻數'">
-          <span class="os-label">牧場</span>
-          <button type="button" :disabled="count === 0" aria-label="減少一隻" @click="setOwned(animal.id, count - 1)"><Minus :size="15" /></button>
+          <span class="os-label"><Home :size="13" class="os-ic" /><span class="os-text">牧場</span></span>
+          <button type="button" :disabled="count === 0" aria-label="減少一隻" @click="setOwned(animal.id, count - 1)"><Minus :size="13" /></button>
           <span class="os-num">{{ count }}</span>
-          <button type="button" :disabled="full" aria-label="增加一隻" :title="full ? '牧場最多 20 隻' : ''" @click="setOwned(animal.id, count + 1)"><Plus :size="15" /></button>
-          <span class="os-label">隻</span>
+          <button type="button" :disabled="full" aria-label="增加一隻" :title="full ? '牧場最多 20 隻' : ''" @click="setOwned(animal.id, count + 1)"><Plus :size="13" /></button>
         </div>
       </div>
-    </div>
-    <div v-if="hasCondition" class="animal-status">
-      <template v-if="win">
-        <span v-if="live" class="status live">出現中</span>
-        <span v-else class="status">{{ formatDuration(win.start - now) }}</span>
-        <span class="muted status-sub">
-          {{ live ? '剩 ' + formatDuration(win.end - now) : formatClock(win.start) + ' 出現' }}
-        </span>
-      </template>
-      <span v-else class="muted">30 天內不會出現</span>
     </div>
   </article>
 </template>
 
 <script lang="ts">
 import { Component, Prop, Vue } from "vue-facing-decorator";
-import { Clock3, MapPin, Star, Minus, Plus } from "lucide-vue-next";
+import { Clock3, MapPin, Star, Minus, Plus, Home } from "lucide-vue-next";
 import { islandIcon, weatherIcon, weatherName, SizeNames, type Animal } from "@/model/island";
 import { formatDuration, formatClock, formatEt, type SpawnWindow } from "@/model/eorzea";
 import { isTracked, toggleTracked, ownedCount, setOwned, ownedTotal, PASTURE_MAX } from "@/model/animalPref";
 
 @Component({
-  components: { Clock3, MapPin, Star, Minus, Plus },
+  components: { Clock3, MapPin, Star, Minus, Plus, Home },
   emits: ["map"],
 })
 export default class AnimalCard extends Vue {
@@ -120,8 +117,8 @@ export default class AnimalCard extends Vue {
 .animal-card {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -141,14 +138,14 @@ export default class AnimalCard extends Vue {
   }
 
   .animal-icon {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     flex: none;
-    border-radius: 10px;
+    border-radius: 9px;
   }
 }
 
-.animal-body {
+.ac-main {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -156,38 +153,70 @@ export default class AnimalCard extends Vue {
   gap: 6px;
 }
 
-.animal-name {
+/* 第一行：名稱、體型、右側倒數 */
+.ac-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 4px 6px;
+  min-height: 24px;
 
-  strong {
-    font-size: 17px;
+  .badge {
+    font-size: 11px;
+    padding: 1px 6px;
   }
 }
 
-.animal-cond {
+.ac-name {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.ac-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  &.live b {
+    color: var(--positive);
+  }
+}
+
+/* 第二行：條件、座標、掉落物 */
+.ac-cond {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 
   .cond {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 7px;
+    gap: 3px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 6px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    font: 600 var(--fs-sm) / 1 var(--font);
+    font: 600 12px / 1 var(--font);
     color: var(--text-2);
     font-variant-numeric: tabular-nums;
 
     img {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
     }
   }
 
@@ -201,49 +230,60 @@ export default class AnimalCard extends Vue {
   }
 }
 
-.animal-rewards {
-  display: flex;
+.ac-spacer {
+  flex: 1;
+}
+
+.ac-rewards {
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 10px;
 
   .reward {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: var(--fs-sm);
+    gap: 4px;
+    font-size: 13px;
 
     icon.item {
-      --scale: 0.6;
+      width: 24px;
+      height: 24px;
+      background-size: 24px 24px;
       border-radius: 5px;
+      flex: none;
     }
 
     small {
-      margin-right: 4px;
-      color: var(--text-3);
-      font-size: var(--fs-xs);
+      margin-left: 2px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11px;
+      font-weight: 600;
     }
   }
 }
 
-.animal-actions {
+/* 第三行：追蹤、牧場數量 */
+.ac-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 6px;
 }
 
 .track-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: 99px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-2);
-  font: 600 var(--fs-sm) / 1 var(--font);
+  font: 600 13px / 1 var(--font);
   cursor: pointer;
 
   &:hover {
@@ -260,12 +300,12 @@ export default class AnimalCard extends Vue {
 .owned-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 30px;
-  padding: 0 4px 0 10px;
+  gap: 3px;
+  height: 28px;
+  padding: 0 3px 0 10px;
   border-radius: 99px;
   border: 1px solid var(--border);
-  font-size: var(--fs-sm);
+  font-size: 13px;
   color: var(--text-2);
 
   &.has {
@@ -274,16 +314,22 @@ export default class AnimalCard extends Vue {
     color: var(--accent-soft-text);
   }
 
-  .os-label:last-child {
-    margin-right: 6px;
+  .os-label {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 2px;
+  }
+
+  .os-ic {
+    display: none;
   }
 
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     border: 0;
     background: var(--surface-2);
@@ -297,47 +343,51 @@ export default class AnimalCard extends Vue {
   }
 
   .os-num {
-    min-width: 18px;
+    min-width: 16px;
     text-align: center;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
 }
 
-.animal-status {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  min-width: 108px;
+@media (max-width: 600px) {
+  .animal-card {
+    padding: 10px;
+    gap: 8px;
 
-  .status {
-    font-size: 18px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-
-    &.live {
-      color: var(--positive);
+    .animal-icon {
+      width: 34px;
+      height: 34px;
     }
   }
-
-  .status-sub {
-    font-size: var(--fs-sm);
-    font-variant-numeric: tabular-nums;
+  .ac-rewards {
+    gap: 2px 6px;
   }
-}
-
-@media (max-width: 767px) {
-  .animal-card {
-    flex-wrap: wrap;
-  }
-  .animal-status {
+  .ac-head .ac-status {
     width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: baseline;
-    min-width: 0;
+    margin-left: 0;
+  }
+  .track-btn {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+
+    .tb-text {
+      display: none;
+    }
+  }
+  .owned-stepper {
+    padding-left: 8px;
+
+    .os-ic {
+      display: inline;
+    }
+    .os-text {
+      display: none;
+    }
+  }
+  .ac-actions {
+    gap: 4px;
   }
 }
 </style>

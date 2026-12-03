@@ -52,9 +52,14 @@
           <Home :size="16" />我的牧場<span class="count" :class="{ over: ownedTotal > PASTURE_MAX }">{{ ownedTotal }}/{{ PASTURE_MAX }}</span>
         </button>
       </div>
-      <button type="button" class="btn btn-sm notify-btn" :class="{ on: pref.notify }" :aria-pressed="pref.notify" @click="toggleNotify">
-        <component :is="pref.notify ? BellRing : BellOff" :size="16" />{{ pref.notify ? '出現提醒：開' : '出現提醒：關' }}
-      </button>
+      <div class="tabs-actions">
+        <RouterLink :to="{ path: '/map', query: { layer: 'animal', animals: 'all' } }" class="btn btn-sm" title="在採集地圖上一次看所有動物的位置">
+          <MapPin :size="16" />全部動物位置地圖
+        </RouterLink>
+        <button type="button" class="btn btn-sm notify-btn" :class="{ on: pref.notify }" :aria-pressed="pref.notify" @click="toggleNotify">
+          <component :is="pref.notify ? BellRing : BellOff" :size="16" />{{ pref.notify ? '出現提醒：開' : '出現提醒：關' }}
+        </button>
+      </div>
     </div>
     <p v-if="notifyMsg" class="notify-msg muted">{{ notifyMsg }}</p>
 
@@ -698,8 +703,14 @@ export default class AnimalView extends Vue {
 
 .animal-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 8px;
+}
+
+.tabs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .animal-tabs-row {
