@@ -75,6 +75,50 @@
       </div>
     </section>
 
+
+    <section class="card set-card">
+      <h2 class="set-title"><LayoutGrid :size="18" />顯示</h2>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="show-net-value">顯示淨收益</label>
+          <p>在排班表顯示扣除材料成本後的收益。</p>
+        </div>
+        <label class="switch"><input id="show-net-value" v-model="config.showNetValue" type="checkbox"><span class="track" /></label>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="hide-ingredients">隱藏材料用量</label>
+          <p>排班表旁不顯示這份排班需要的材料。</p>
+        </div>
+        <label class="switch"><input id="hide-ingredients" v-model="config.hideIngredients" type="checkbox"><span class="track" /></label>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="step-monospace">產品格子等寬</label>
+          <p>每格寬度固定，不依製作時間長短變化。</p>
+        </div>
+        <label class="switch"><input id="step-monospace" v-model="stepMonospace" type="checkbox"><span class="track" /></label>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="show-item-popup">滑過時顯示產品詳情</label>
+          <p>滑鼠移到產品上時，顯示分類、材料等資訊。</p>
+        </div>
+        <label class="switch"><input id="show-item-popup" v-model="config.showItemPopup" type="checkbox"><span class="track" /></label>
+      </div>
+    </section>
+
+    <section class="card set-card">
+      <h2 class="set-title"><Globe :size="18" />資料</h2>
+      <div class="set-row">
+        <div class="set-text">
+          <label class="set-label" for="region">使用國際服資料</label>
+          <p>改用國際服的配方與英文產品名稱。</p>
+        </div>
+        <label class="switch"><input id="region" v-model="region" type="checkbox"><span class="track" /></label>
+      </div>
+    </section>
+
     <section class="card set-card">
       <h2 class="set-title"><CalendarDays :size="18" />排班計算</h2>
       <div class="set-row">
@@ -125,48 +169,38 @@
           </button>
         </div>
       </div>
-    </section>
-
-    <section class="card set-card">
-      <h2 class="set-title"><LayoutGrid :size="18" />顯示</h2>
-      <div class="set-row">
+      <div class="set-row column">
         <div class="set-text">
-          <label class="set-label" for="show-net-value">顯示淨收益</label>
-          <p>在排班表顯示扣除材料成本後的收益。</p>
+          <span class="set-label">材料限制</span>
+          <p>手上缺某些材料，或只想用某些材料時使用。一鍵排班、兩週一起排、依請求排班和每天的推薦都會套用。</p>
         </div>
-        <label class="switch"><input id="show-net-value" v-model="config.showNetValue" type="checkbox"><span class="track" /></label>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="hide-ingredients">隱藏材料用量</label>
-          <p>排班表旁不顯示這份排班需要的材料。</p>
+        <div class="segmented mat-mode" role="group" aria-label="材料限制方式">
+          <button v-for="m in materialModes" :key="m.id" type="button" :class="{ active: materialMode === m.id }" @click="materialMode = m.id">{{ m.name }}</button>
         </div>
-        <label class="switch"><input id="hide-ingredients" v-model="config.hideIngredients" type="checkbox"><span class="track" /></label>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="step-monospace">產品格子等寬</label>
-          <p>每格寬度固定，不依製作時間長短變化。</p>
-        </div>
-        <label class="switch"><input id="step-monospace" v-model="stepMonospace" type="checkbox"><span class="track" /></label>
-      </div>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="show-item-popup">滑過時顯示產品詳情</label>
-          <p>滑鼠移到產品上時，顯示分類、材料等資訊。</p>
-        </div>
-        <label class="switch"><input id="show-item-popup" v-model="config.showItemPopup" type="checkbox"><span class="track" /></label>
-      </div>
-    </section>
-
-    <section class="card set-card">
-      <h2 class="set-title"><Globe :size="18" />資料</h2>
-      <div class="set-row">
-        <div class="set-text">
-          <label class="set-label" for="region">使用國際服資料</label>
-          <p>改用國際服的配方與英文產品名稱。</p>
-        </div>
-        <label class="switch"><input id="region" v-model="region" type="checkbox"><span class="track" /></label>
+        <template v-if="materialMode !== 0">
+          <p class="mat-summary" :class="{ warn: materialBannedCount >= recipeCount }">
+            <template v-if="selectedMaterials.length === 0">點下面的材料來選取。</template>
+            <template v-else>已選 {{ selectedMaterials.length }} 種材料，有 <strong>{{ materialBannedCount }}</strong> 樣產品不會被排入（共 {{ recipeCount }} 樣）。</template>
+            <button v-if="selectedMaterials.length" type="button" class="link-btn" @click="clearMaterials">全部取消</button>
+          </p>
+          <div v-for="g in materialGroups" :key="g.name" class="mat-group">
+            <div class="mat-group-title">{{ g.name }}</div>
+            <div class="mat-list">
+              <button
+                v-for="m in g.items"
+                :key="m.id"
+                type="button"
+                class="mat-chip"
+                :class="{ on: isMaterialSelected(m.id), exclude: materialMode === 1 }"
+                :aria-pressed="isMaterialSelected(m.id)"
+                @click="toggleMaterial(m.id)"
+              >
+                <icon class="item" :class="'item-' + m.icon" />
+                <span>{{ m.name }}</span>
+              </button>
+            </div>
+          </div>
+        </template>
       </div>
     </section>
 
@@ -197,6 +231,68 @@ export default class SettingView extends Vue {
   solver!: SolverProxy;
 
   theme = themeState;
+
+  materialModes = [
+    { id: 0, name: "不限制" },
+    { id: 1, name: "排除選取的材料" },
+    { id: 2, name: "只用選取的材料" },
+  ];
+
+  get materialMode() {
+    return this.config.materialMode;
+  }
+  set materialMode(v: number) {
+    this.config.materialMode = v;
+  }
+
+  get selectedMaterials(): number[] {
+    return this.config.materials ?? [];
+  }
+
+  isMaterialSelected(id: number) {
+    return this.selectedMaterials.indexOf(id) >= 0;
+  }
+
+  toggleMaterial(id: number) {
+    const list = this.selectedMaterials.slice();
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.push(id);
+    this.config.materials = list;
+  }
+
+  clearMaterials() {
+    this.config.materials = [];
+  }
+
+  get recipeCount() {
+    return this.solver.data.Recipes.filter(r => r && r.Id > 0).length;
+  }
+
+  get materialBannedCount() {
+    return this.solver.materialBannedRecipes(this.materialMode, this.selectedMaterials).length;
+  }
+
+  /** 配方會用到的材料，依分類分組 */
+  get materialGroups() {
+    const data = this.solver.data;
+    const used = new Set<number>();
+    data.Recipes.forEach(r => r?.Ingredients?.forEach(x => { if (x.Count > 0) used.add(x.Id); }));
+    const groups: { cat: number[]; name: string }[] = [
+      { cat: [1], name: "採集" },
+      { cat: [2], name: "稀有素材" },
+      { cat: [4], name: "農田" },
+      { cat: [5], name: "牧場" },
+      { cat: [0, 3, 6, 7], name: "其他" },
+    ];
+    return groups.map(g => ({
+      name: g.name,
+      items: Array.from(used)
+        .map(id => data.GetItem(id))
+        .filter(it => it && g.cat.indexOf(it.Category) >= 0)
+        .sort((a, b) => a.Id - b.Id)
+        .map(it => ({ id: it.Id, icon: it.Icon, name: CraftworkData.DisplayName(it.Name) })),
+    })).filter(g => g.items.length > 0);
+  }
   accentOptions = AccentOptions;
   modeOptions = ModeOptions;
 
@@ -310,13 +406,33 @@ export default class SettingView extends Vue {
 </script>
 <style lang="scss">
 .setting-page {
-  max-width: 880px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 
   .page-header {
     margin-bottom: 4px;
+  }
+}
+
+/* 寬螢幕：設定卡片分兩欄排，不留大片空白 */
+@media (min-width: 1200px) {
+  .setting-page {
+    display: block;
+    columns: 2;
+    column-gap: 16px;
+
+    .page-header {
+      column-span: all;
+      margin-bottom: 20px;
+    }
+
+    .set-card {
+      break-inside: avoid;
+      margin: 0 0 16px;
+      display: inline-block;
+      width: 100%;
+    }
   }
 }
 
@@ -376,6 +492,87 @@ label.set-label {
 .set-num {
   width: 84px;
   text-align: center;
+}
+
+.mat-mode {
+  align-self: flex-start;
+  flex-wrap: wrap;
+
+  button {
+    padding: 0 14px;
+  }
+}
+
+.mat-summary {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+
+  &.warn strong {
+    color: var(--danger, #d0453a);
+  }
+
+  .link-btn {
+    margin-left: 8px;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--accent-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+.mat-group-title {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+
+.mat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 2px 10px 2px 3px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: 500 var(--fs-sm) / 1.2 var(--font);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+
+  icon.item {
+    --scale: 0.55;
+    border-radius: 99px;
+  }
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    font-weight: 700;
+  }
+
+  &.on.exclude {
+    border-color: var(--danger, #d0453a);
+    background: color-mix(in srgb, var(--danger, #d0453a) 12%, transparent);
+    color: var(--text);
+    text-decoration: line-through;
+  }
 }
 
 .num-grid {

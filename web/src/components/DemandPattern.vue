@@ -98,6 +98,12 @@
           <span class="recipe-name sticky-col">
             <sort-label :active="sortMethod === 1" :active-up="sortDir" @click="sort(1, $event)">產品</sort-label>
           </span>
+          <span class="recipe-theme">
+            <span>分類</span>
+            <button v-if="themeFilter > 0" type="button" class="theme-clear" :title="'取消篩選「' + themeName(themeFilter) + '」'" @click="themeFilter = 0">
+              {{ themeName(themeFilter) }}<X :size="13" />
+            </button>
+          </span>
           <span class="recipe-pop">
             <sort-label :active="sortMethod === 2" :active-up="sortDir" @click="sort(2, $event)">受歡迎度</sort-label>
           </span>
@@ -123,6 +129,17 @@
           >
             <icon class="item" :class="'item-'+item.Icon" />
             <span class="name-text">{{ trimName(item.Name) }}</span>
+          </span>
+          <span class="recipe-theme">
+            <button
+              v-for="th in themesOf(item)"
+              :key="th"
+              type="button"
+              class="theme-tag"
+              :class="{ on: themeFilter === th }"
+              :title="'只看「' + themeName(th) + '」'"
+              @click="themeFilter = themeFilter === th ? 0 : th"
+            >{{ themeName(th) }}</button>
           </span>
           <span class="recipe-pop">
             <icon class="mji" :class="popularity(item.Id)" />
@@ -152,7 +169,7 @@ import { Component, Prop, Vue, Watch } from "vue-facing-decorator";
 import { DemandUtils, PatternNames } from "@/model/data";
 import { CraftworkData, CraftworkObject } from "@/data/data";
 import HistoryPattern from "@/data/pattern.json";
-import { CircleCheck, CircleAlert, ArrowRight, Copy, Check, FileSearch, RotateCcw } from "lucide-vue-next";
+import { CircleCheck, CircleAlert, ArrowRight, Copy, Check, FileSearch, RotateCcw, X } from "lucide-vue-next";
 import SortLabel from "./SortLabel.vue";
 import Dialog from "./Dialog.vue";
 import DemandShare from "./DemandShare.vue";
@@ -164,7 +181,7 @@ import { FromShareCode } from "@/model/share";
     "view-predict"
   ],
   components: {
-    CircleCheck, CircleAlert, ArrowRight, Copy, Check, FileSearch, RotateCcw,
+    CircleCheck, CircleAlert, ArrowRight, Copy, Check, FileSearch, RotateCcw, X,
     SortLabel: SortLabel,
     Popup: Dialog,
     DemandShare: DemandShare,
@@ -271,9 +288,20 @@ export default class DemandPattern extends Vue {
     this.sortDir = dir;
   }
 
+  themeFilter = 0;
+
+  themesOf(item: CraftworkObject): number[] {
+    return [item.Theme0, item.Theme1].filter(x => x > 0);
+  }
+
+  themeName(id: number) {
+    return this.solver.data.GetTheme(id);
+  }
+
   get objects(): CraftworkObject[] {
     // 對列表排序
-    return this.solver.Recipes.filter((v) => v.Name).sort((a, b) => {
+    const tf = this.themeFilter;
+    return this.solver.Recipes.filter((v) => v.Name && (!tf || v.Theme0 === tf || v.Theme1 === tf)).sort((a, b) => {
       let delta = 0;
       switch (this.sortMethod) {
         case 1:
@@ -468,14 +496,53 @@ export default class DemandPattern extends Vue {
 }
 
 .recipe-grid {
-  min-width: 1000px;
+  min-width: 1170px;
 }
 
 .recipe-item,
 .recipe-header {
   display: grid;
-  grid-template-columns: 190px 64px 76px 108px repeat(7, minmax(72px, 1fr));
+  grid-template-columns: 190px 170px 64px 76px 108px repeat(7, minmax(72px, 1fr));
   align-items: center;
+}
+
+.recipe-theme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+.theme-tag,
+.theme-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: 500 var(--fs-xs) / 1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &.on {
+    border-color: var(--accent);
+    color: var(--accent-soft-text);
+    background: var(--accent-soft);
+  }
+}
+
+.theme-clear {
+  border-color: var(--accent);
+  color: var(--accent-soft-text);
+  background: var(--accent-soft);
+  font-weight: 700;
 }
 
 .recipe-header {
@@ -589,7 +656,7 @@ export default class DemandPattern extends Vue {
   }
   .recipe-item,
   .recipe-header {
-    grid-template-columns: 132px 54px 64px 100px repeat(7, 70px);
+    grid-template-columns: 132px 130px 54px 64px 100px repeat(7, 70px);
   }
   .recipe-grid {
     min-width: 0;

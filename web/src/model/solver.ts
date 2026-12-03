@@ -471,6 +471,31 @@ export class SolverProxy {
     }
 
     /**
+     * 依材料限制算出不能做的產品（不含手動停用的產品）
+     */
+    materialBannedRecipes(mode = this.config.materialMode, materials = this.config.materials): number[] {
+        const mats = new Set(materials ?? []);
+        if (!mode || mats.size === 0) return [];
+        const out: number[] = [];
+        for (const r of this.data.Recipes) {
+            if (!r || !r.Id || !r.Ingredients) continue;
+            const used = r.Ingredients.filter(x => x.Count > 0).map(x => x.Id);
+            const hit = mode === 1 ? used.some(id => mats.has(id)) : used.some(id => !mats.has(id));
+            if (hit) out.push(r.Id);
+        }
+        return out;
+    }
+
+    /**
+     * 排班時實際停用的產品：設定裡停用的產品 + 材料限制排除的產品
+     */
+    get effectiveBanList(): number[] {
+        const set = new Set<number>(this.config.defaultBanList ?? []);
+        this.materialBannedRecipes().forEach(id => set.add(id));
+        return Array.from(set);
+    }
+
+    /**
      * 使用指定的需求值求解當天的最優值
      * @param demands 
      * @param banList 

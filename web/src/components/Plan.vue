@@ -1,5 +1,5 @@
 <template>
-  <div class="plan mji-wooden-plate">
+  <div class="plan mji-wooden-plate" :class="{ 'layout-week': isWeek }">
     <slot name="header" />
     <div class="plan-header">
       <div class="plan-total">
@@ -16,6 +16,14 @@
         </span>
       </div>
       <div class="plan-actions">
+        <div class="layout-switch segmented" role="group" aria-label="顯示方式">
+          <button type="button" :class="{ active: isWeek }" title="7 天並排" @click="setLayout('week')">
+            <Columns3 :size="16" /><span class="hide-xs">7 天並排</span>
+          </button>
+          <button type="button" :class="{ active: !isWeek }" title="一天一列" @click="setLayout('list')">
+            <Rows3 :size="16" /><span class="hide-xs">一天一列</span>
+          </button>
+        </div>
         <a
           v-if="!hideShare"
           :href="shareLink"
@@ -42,7 +50,7 @@
     </div>
 
     <!-- 一週總覽：每天收益 -->
-    <div class="week-strip" role="list" aria-label="每天收益">
+    <div v-if="!isWeek" class="week-strip" role="list" aria-label="每天收益">
       <button
         v-for="(val, d) in batchValues"
         :key="'s' + d"
@@ -184,13 +192,14 @@ import ingredients from "./Ingredients.vue";
 import Steps from "./Steps.vue";
 import { Utils } from "@/model/data";
 import { CraftworkData } from "@/data/data";
-import { Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp } from "lucide-vue-next";
+import { Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp, Columns3, Rows3 } from "lucide-vue-next";
+import { viewPref, type PlanLayout } from "@/model/viewPref";
 @Component({
   components: {
     StepsComp: Steps,
     IngridComp: ingredients,
     Close: Close,
-    Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp,
+    Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp, Columns3, Rows3,
   },
   emits: ["addSteps", "delSteps", "remove", "scan-favor"]
 })
@@ -220,6 +229,14 @@ export default class PlanView extends Vue {
   weekLabel?: string;
 
   copied = false;
+
+  get isWeek() {
+    return viewPref.planLayout === "week";
+  }
+
+  setLayout(v: PlanLayout) {
+    viewPref.planLayout = v;
+  }
 
   fmt(n: number) {
     return (n ?? 0).toLocaleString("en-US");
@@ -843,6 +860,165 @@ export default class PlanView extends Vue {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     column-gap: 24px;
     padding: 4px 16px 14px;
+  }
+}
+
+/* ---------- 顯示方式切換 ---------- */
+.layout-switch {
+  margin-right: 6px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: var(--fs-sm);
+  }
+}
+
+/* ---------- 7 天並排 ---------- */
+.plan.layout-week {
+  .plan-batches {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .plan-batch {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    min-width: 0;
+    align-items: stretch;
+
+    &.is-rest {
+      padding: 8px;
+    }
+  }
+
+  .plan-batch-info {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+    position: relative;
+    min-height: 26px;
+    padding: 0 26px 6px 2px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+
+    .day-label {
+      font-size: var(--fs-sm);
+      color: var(--text-2);
+    }
+
+    .value {
+      font-size: var(--fs-sm);
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    .day-remove {
+      position: absolute;
+      right: -4px;
+      top: -3px;
+      margin: 0;
+    }
+  }
+
+  .plan-content {
+    flex-direction: column;
+  }
+
+  .plan-workers {
+    gap: 8px;
+  }
+
+  .plan-worker {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .worker-badge {
+    width: auto;
+    height: 26px;
+    line-height: 26px;
+    font-size: 15px;
+    justify-content: flex-start;
+    padding: 0 8px;
+  }
+
+  .plan-steps.steps {
+    flex-direction: column;
+    flex-flow: column nowrap !important;
+    gap: 3px;
+
+    .step-item {
+      width: 100% !important;
+      flex: none !important;
+      min-width: 0;
+    }
+
+    .step-item {
+      min-height: 50px;
+    }
+  }
+
+  .plan-add,
+  .plan-rest {
+    min-height: 100%;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .plan-rest {
+    align-items: center;
+  }
+
+  .plan-favors {
+    grid-column: 1 / -1;
+    flex-direction: row;
+
+    .plan-batch-info {
+      width: 64px;
+      border-bottom: 0;
+      padding: 0 0 0 6px;
+    }
+
+    .plan-content {
+      flex-direction: row;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .plan.layout-week .plan-batches {
+    grid-template-columns: repeat(7, minmax(150px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+
+    .plan-batch {
+      scroll-snap-align: start;
+    }
+
+    .plan-favors {
+      position: sticky;
+      left: 0;
+      justify-self: start;
+      width: min(100%, calc(100vw - 150px));
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .plan.layout-week .plan-batches .plan-favors {
+    width: min(100%, calc(100vw - 48px));
   }
 }
 

@@ -203,6 +203,13 @@ export default class SimpleSolver extends Vue {
    */
   banList: number[] = [];
 
+  /** 實際送去計算的停用清單：這裡列出的產品 + 設定裡的材料限制 */
+  get solveBanList(): number[] {
+    const set = new Set<number>(this.banList);
+    this.solver.materialBannedRecipes().forEach(id => set.add(id));
+    return Array.from(set);
+  }
+
   /**
    * 計算結果
    */
@@ -399,14 +406,14 @@ export default class SimpleSolver extends Vue {
     switch(method) {
       case 0:
         if (worker > this.maxWorkerPerQueue) worker = this.maxWorkerPerQueue;
-        batches = await this.solver.solveMultiDay(this.cachedDemands, this.setSteps, this.banList, this.cachedtension, worker);
+        batches = await this.solver.solveMultiDay(this.cachedDemands, this.setSteps, this.solveBanList, this.cachedtension, worker);
       break;
       case 1:
-        batches = await this.solver.solveDayDual(this.cachedDemands, this.banList, this.cachedtension, worker);
+        batches = await this.solver.solveDayDual(this.cachedDemands, this.solveBanList, this.cachedtension, worker);
       break;
       case 2:
         if (worker > this.favorWorker) worker = this.favorWorker;
-        batches = await this.solver.solveDayFavor(this.cachedDemands, this.setSteps, this.banList, this.cachedtension, this.favorItems, worker);
+        batches = await this.solver.solveDayFavor(this.cachedDemands, this.setSteps, this.solveBanList, this.cachedtension, this.favorItems, worker);
       break;
     }
 

@@ -19,6 +19,9 @@ export class Config {
   _differentWorkers: number = 2;
   _defaultBanList: number[] = [];
   _autoWeeklyPattern: boolean = true;
+  /** 材料限制：0 不限制、1 排除選取的材料、2 只用選取的材料 */
+  _materialMode: number = 0;
+  _materials: number[] = [];
   /** 最近一次自動套用（或手動確認）需求趨勢的週次 */
   _appliedWeek: number = -1;
 
@@ -185,6 +188,22 @@ export class Config {
     this.save();
   }
 
+  public get materialMode() {
+    return this._materialMode;
+  }
+  public set materialMode(val: number) {
+    this._materialMode = val;
+    this.save();
+  }
+
+  public get materials() {
+    return this._materials;
+  }
+  public set materials(val: number[]) {
+    this._materials = val;
+    this.save();
+  }
+
   /**
    * 每週自動套用內建需求趨勢
    */
@@ -246,6 +265,8 @@ export class Config {
     cfg._differentWorkers = obj._differentWorkers ?? 1;
     cfg._defaultBanList = obj._defaultBanList ?? [];
     cfg._autoWeeklyPattern = obj._autoWeeklyPattern ?? true;
+    cfg._materialMode = obj._materialMode ?? 0;
+    cfg._materials = obj._materials ?? [];
     cfg._appliedWeek = obj._appliedWeek ?? -1;
     return cfg;
   }

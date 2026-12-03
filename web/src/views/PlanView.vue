@@ -702,13 +702,13 @@ export default class PlanView extends Vue {
 
         let maxSteps: WorkerSteps[][] = [];
         if (multi) {
-          const [, steps] = await s.solveWeekParallel(s.config.defaultBanList, (done) => {
+          const [, steps] = await s.solveWeekParallel(s.effectiveBanList, (done) => {
             this.progress = k * per + done;
             this.lastProgressTime = new Date().getTime();
           });
           maxSteps = steps;
         } else {
-          maxSteps = await s.solveWeek(s.config.defaultBanList);
+          maxSteps = await s.solveWeek(s.effectiveBanList);
           this.progress = (k + 1) * per;
           this.lastProgressTime = new Date().getTime();
         }
@@ -738,7 +738,7 @@ export default class PlanView extends Vue {
     let handler = setInterval(this.updateNow, 1000);
 
     this.totalProgress = 1;
-    let maxSteps = await this.solver.solveWeekFavor(this.solver.config.defaultBanList, this.solveFavors);
+    let maxSteps = await this.solver.solveWeekFavor(this.solver.effectiveBanList, this.solveFavors);
 
     let empty: WorkerSteps[][] = [[]];
     let plan = new WorkerPlan(empty.concat(maxSteps));
