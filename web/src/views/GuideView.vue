@@ -51,7 +51,7 @@
             <span v-else class="tip-icon"><component :is="t.icon" :size="20" /></span>
             <h3>{{ t.title }}</h3>
           </div>
-          <p>{{ t.text }}</p>
+          <p v-html="hl(t.text)" />
         </div>
       </div>
     </template>
@@ -65,10 +65,10 @@
       <div class="basics-grid">
         <section v-for="blk in [panel, modes]" :key="blk.title" class="card info-card">
           <h3>{{ blk.title }}</h3>
-          <p class="muted">{{ blk.desc }}</p>
+          <p class="muted" v-html="hl(blk.desc)" />
           <ol class="num-list">
             <li v-for="it in blk.items" :key="it.name">
-              <strong class="mode-name"><img v-if="blk === modes && modeIcons[it.name]" :src="guideIcon(modeIcons[it.name])" alt="" class="mode-ic">{{ it.name }}</strong><span>{{ it.text }}</span>
+              <strong class="mode-name"><img v-if="blk === modes && modeIcons[it.name]" :src="guideIcon(modeIcons[it.name])" alt="" class="mode-ic">{{ it.name }}</strong><span v-html="hl(it.text)" />
             </li>
           </ol>
         </section>
@@ -90,7 +90,7 @@
             <div><div class="mini-label">用途</div><ul><li v-for="u in c.use" :key="u">{{ u }}</li></ul></div>
             <div><div class="mini-label">取得方式</div><ul><li v-for="g in c.get" :key="g">{{ g }}</li></ul></div>
           </div>
-          <p v-if="c.note" class="note"><Lightbulb :size="15" />{{ c.note }}</p>
+          <p v-if="c.note" class="note"><Lightbulb :size="15" /><span v-html="hl(c.note)" /></p>
         </section>
       </div>
 
@@ -101,7 +101,7 @@
       <div class="factor-grid">
         <section v-for="(f, fi) in priceFactors" :key="f.name" class="card info-card">
           <h3 class="ic-title"><img :src="factorImg[fi]" alt="">{{ f.name }}</h3>
-          <p class="muted">{{ f.desc }}</p>
+          <p class="muted" v-html="hl(f.desc)" />
           <table class="kv-table">
             <tr v-for="(r, ri) in f.rows" :key="r[0]">
               <td>
@@ -124,7 +124,7 @@
         <section v-for="f in farmTips" :key="f.name" class="card info-card">
           <h3 class="ic-title big"><img :src="guideIcon(buildingIcon(f.name))" alt="">{{ f.name }}</h3>
           <ul class="dot-list feed-list">
-            <li v-for="pt in f.points" :key="pt" :class="{ 'with-ic': feedIcon(pt) }"><img v-if="feedIcon(pt)" :src="guideIcon(feedIcon(pt))" alt="">{{ pt }}</li>
+            <li v-for="pt in f.points" :key="pt" :class="{ 'with-ic': feedIcon(pt) }"><img v-if="feedIcon(pt)" :src="guideIcon(feedIcon(pt))" alt=""><span v-html="hl(pt)" /></li>
           </ul>
         </section>
       </div>
@@ -144,9 +144,9 @@
             <span class="tut-imgs"><img v-for="im in tutImgs[i]" :key="im" :src="guideIcon(im)" alt=""></span>
           </div>
           <ol class="tut-steps">
-            <li v-for="st in s.steps" :key="st">{{ st }}</li>
+            <li v-for="st in s.steps" :key="st" v-html="hl(st)" />
           </ol>
-          <p v-if="s.tip" class="note"><Lightbulb :size="15" />{{ s.tip }}</p>
+          <p v-if="s.tip" class="note"><Lightbulb :size="15" /><span v-html="hl(s.tip)" /></p>
         </li>
       </ol>
       <p class="warn-note"><Lightbulb :size="16" />青船幣在開拓等級 9 之前很吃緊，除了擴建和改建，先別拿去買外觀。</p>
@@ -219,7 +219,7 @@
           <div class="lv-range"><small>開拓等級</small><b>{{ g.range }}</b></div>
           <div class="lv-body">
             <h3>{{ g.title }}</h3>
-            <ul class="dot-list"><li v-for="pt in g.points" :key="pt">{{ pt }}</li></ul>
+            <ul class="dot-list"><li v-for="pt in g.points" :key="pt" v-html="hl(pt)" /></ul>
             <div v-if="g.list" class="lv-extra">
               <div class="mini-label">遠征探索建議先帶回</div>
               <div class="lv-chips"><span v-for="x in g.list" :key="x" class="badge">{{ x }}</span></div>
@@ -265,7 +265,7 @@
                 <td class="num muted">{{ fmt(r.total) }}</td>
                 <td class="unlock-cell">
                   <ul v-if="rankDetails[r.rank]" class="unlock-list">
-                    <li v-for="(d, i) in rankDetails[r.rank]" :key="i">{{ d }}</li>
+                    <li v-for="(d, i) in rankDetails[r.rank]" :key="i" v-html="hl(d)" />
                   </ul>
                   <div v-for="q in rewardsAt(r.rank)" :key="q.name" class="rank-reward" :class="q.type">
                     <div class="rr-head">
@@ -477,6 +477,7 @@ const ShopCatOrder = ["坐騎", "寵物", "服裝", "時尚配飾與其他", "�
 import PermitData from "@/data/landmarkPermit.json";
 import RankRewards from "@/data/rankRewards.json";
 import { guideIcon, buildingIcon, toolIcon, ModeIcons } from "@/model/guideIcons";
+import { hl } from "@/model/highlight";
 import DemandImg from "@/assets/mjicraftdemandresearch_hr1.png";
 import ScheduleImg from "@/assets/mjicraftschedule_hr1.png";
 const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
@@ -566,6 +567,7 @@ export default class GuideView extends Vue {
 
   Permit = PermitData as any;
   guideIcon = guideIcon;
+  hl = hl;
   buildingIcon = buildingIcon;
   toolIcon = toolIcon;
   modeIcons = ModeIcons;
@@ -2041,5 +2043,17 @@ export default class GuideView extends Vue {
     flex: none;
     border-radius: 6px;
   }
+}
+
+/* 關鍵字粗體：道具、建築、NPC、任務名稱等 */
+.guide-page strong.kw,
+strong.kw {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.note strong.kw,
+.warn-note strong.kw {
+  color: inherit;
 }
 </style>
