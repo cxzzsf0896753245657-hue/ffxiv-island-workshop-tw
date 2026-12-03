@@ -139,6 +139,7 @@ import "@/assets/theme.css";
 import LoadingSpinner from "./components/LoadingSpinner.vue";
 import ItemDetailComponent from "./components/ItemDetail.vue";
 import Onboarding from "./components/Onboarding.vue";
+import { processFeed, notifyShortage } from "./model/pasture";
 import {
   CalendarDays, TrendingUp, Calculator, Settings, BookOpen, Hammer,
   Sun, Moon, Monitor, CircleCheck, CircleAlert, PawPrint, Map as MapIcon, Compass, Ellipsis,
@@ -189,7 +190,16 @@ export default class App extends Vue {
     return this.moreItems.some(i => this.isActive(i));
   }
 
+  feedTimer = 0;
+
+  /** 牧場飼料：換日時自動扣除，不夠時通知（任何頁面開著都會檢查） */
+  checkFeed() {
+    notifyShortage(processFeed());
+  }
+
   mounted() {
+    this.checkFeed();
+    this.feedTimer = window.setInterval(() => this.checkFeed(), 60000);
     this.solver.init().then(() => {
       this.inited = true;
       try {

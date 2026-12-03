@@ -68,7 +68,71 @@
         </div>
         <button type="button" class="btn btn-primary" @click="view = 'all'">去登記</button>
       </div>
-      <div v-else class="pasture-layout">
+      <template v-else>
+      <section class="card feed-card">
+        <div class="pc-head">
+          <h2>飼料庫存</h2>
+          <div class="feed-switches">
+            <label class="switch-row">
+              <input type="checkbox" :checked="pref.autoDeduct" @change="onAutoDeduct(($event.target as HTMLInputElement).checked)">
+              <span>每天 16:00 換日時自動扣除</span>
+            </label>
+            <label class="switch-row">
+              <input v-model="pref.caretaker" type="checkbox">
+              <span>委託飼養中</span>
+            </label>
+          </div>
+        </div>
+        <p class="muted pc-desc">
+          每隻動物每天吃一份飼料，飼料種類在下方「牧場現有動物」逐種設定。
+          <template v-if="pref.autoDeduct">下次扣除：<b>{{ nextResetText }}</b>（還有 {{ formatDuration(nextResetMs - now) }}）。網站沒開著時不會扣，下次打開會把錯過的天數一起補扣。</template>
+          <template v-else>開啟自動扣除後，會從下一次換日開始扣。</template>
+        </p>
+
+        <div v-if="feedAlerts.length" class="feed-alerts">
+          <p v-for="(a, i) in feedAlerts" :key="i" class="feed-alert" :class="a.level"><AlertTriangle :size="16" /><span>{{ a.text }}</span></p>
+        </div>
+
+        <div class="feed-grid">
+          <div v-for="f in feeds" :key="f.key" class="feed-item" :class="{ low: need[f.key] > 0 && daysLeft(f.key) < 1, warn: need[f.key] > 0 && daysLeft(f.key) >= 1 && daysLeft(f.key) < 3 }">
+            <div class="fi-head">
+              <img :src="feedIcon(f.key)" alt="">
+              <div>
+                <strong>{{ f.name }}</strong>
+                <span class="muted">{{ f.effect }}</span>
+              </div>
+            </div>
+            <div class="fi-stock">
+              <span class="mini-label">庫存</span>
+              <div class="stock-input">
+                <button type="button" aria-label="減少 10" @click="addStock(f.key, -10)">−10</button>
+                <input type="number" min="0" max="9999" :value="pref.stock[f.key]" :aria-label="f.name + ' 庫存'" @change="setStock(f.key, ($event.target as HTMLInputElement).value)">
+                <button type="button" aria-label="增加 10" @click="addStock(f.key, 10)">+10</button>
+              </div>
+            </div>
+            <div class="fi-meta">
+              <span>每天用 <b>{{ need[f.key] }}</b> 個</span>
+              <span v-if="need[f.key] > 0">夠用 <b>{{ daysLeft(f.key) }}</b> 天</span>
+              <span v-else class="muted">目前沒有動物吃這種</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feed-foot">
+          <span v-if="pref.caretaker" class="muted">委託飼養費用：每天 {{ ownedTotal * CARETAKER_FEE }} 青船幣（每隻 {{ CARETAKER_FEE }}）</span>
+          <details v-if="pref.log.length" class="feed-log">
+            <summary>扣除紀錄（{{ pref.log.length }}）</summary>
+            <ul>
+              <li v-for="l in pref.log" :key="l.time">
+                <span class="fl-time">{{ formatDate(l.time) }}</span>
+                <span>{{ logText(l) }}</span>
+              </li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <div class="pasture-layout">
         <section class="card pasture-card">
           <div class="pc-head">
             <h2>牧場現有動物</h2>
@@ -82,6 +146,12 @@
                 <strong>{{ o.a.name }}</strong>
                 <span class="muted">{{ SizeNames[o.a.size] }}・一般：{{ o.a.rewards[0].name }}・稀有：{{ o.a.rewards[1].name }}</span>
               </div>
+              <label class="feed-select" :title="'選擇' + o.a.name + '吃的飼料'">
+                <img v-if="feedOf(o.a.id) !== 'none'" :src="feedIcon(feedOf(o.a.id))" alt="">
+                <select :value="feedOf(o.a.id)" :aria-label="o.a.name + ' 的飼料'" @change="setFeed(o.a.id, ($event.target as HTMLSelectElement).value)">
+                  <option v-for="op in feedOptions" :key="op.key" :value="op.key">{{ op.name }}</option>
+                </select>
+              </label>
               <div class="owned-stepper has" role="group" :aria-label="o.a.name + ' 隻數'">
                 <button type="button" aria-label="減少一隻" @click="setOwned(o.a.id, o.n - 1)"><Minus :size="15" /></button>
                 <span class="os-num">{{ o.n }}</span>
@@ -117,6 +187,7 @@
           </ul>
         </section>
       </div>
+      </template>
     </template>
 
     <template v-else>
@@ -173,9 +244,10 @@
 
 <script lang="ts">
 import { Component, Vue } from "vue-facing-decorator";
-import { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff } from "lucide-vue-next";
+import { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle } from "lucide-vue-next";
 import AnimalCard from "@/components/AnimalCard.vue";
-import { animalPref, setOwned, ownedTotal, isTracked, PASTURE_MAX } from "@/model/animalPref";
+import { animalPref, setOwned, ownedTotal, isTracked, PASTURE_MAX, type FeedKey, type FeedLog } from "@/model/animalPref";
+import { Feeds, FeedOptions, feedIcon, feedOf, dailyNeed, daysLeft, setAutoDeduct, processFeed, notifyShortage, nextReset, CARETAKER_FEE } from "@/model/pasture";
 import "@/assets/items.css";
 import Dialog from "@/components/Dialog.vue";
 import IslandMap, { type MapPin as Pin } from "@/components/IslandMap.vue";
@@ -193,7 +265,7 @@ interface Row {
 }
 
 @Component({
-  components: { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AnimalCard, Popup: Dialog, IslandMap },
+  components: { Clock3, MapPin, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle, AnimalCard, Popup: Dialog, IslandMap },
 })
 export default class AnimalView extends Vue {
   now = Date.now();
@@ -210,6 +282,71 @@ export default class AnimalView extends Vue {
   setOwned = setOwned;
   notifyMsg = "";
   notified = new Set<string>();
+  feeds = Feeds;
+  feedOptions = FeedOptions;
+  feedIcon = feedIcon;
+  feedOf = feedOf;
+  daysLeft = daysLeft;
+  CARETAKER_FEE = CARETAKER_FEE;
+
+  get need() {
+    return dailyNeed();
+  }
+
+  get nextResetMs() {
+    return nextReset(this.now);
+  }
+
+  get nextResetText() {
+    return this.formatDate(this.nextResetMs);
+  }
+
+  formatDate(ms: number) {
+    const d = new Date(ms);
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + formatClock(ms);
+  }
+
+  setFeed(id: number, v: string) {
+    this.pref.feed[String(id)] = v as FeedKey;
+  }
+
+  setStock(key: FeedKey, v: string | number) {
+    const n = Math.max(0, Math.min(9999, Math.floor(Number(v) || 0)));
+    this.pref.stock[key] = n;
+  }
+
+  addStock(key: FeedKey, d: number) {
+    this.setStock(key, (this.pref.stock[key] ?? 0) + d);
+  }
+
+  onAutoDeduct(on: boolean) {
+    setAutoDeduct(on);
+  }
+
+  logText(l: FeedLog) {
+    const parts = Feeds.filter(f => l.used[f.key] != null).map(f => {
+      const s = l.short[f.key];
+      return f.name.replace("無人島", "") + " " + l.used[f.key] + " 個" + (s ? `（少 ${s} 個）` : "");
+    });
+    return "扣除 " + parts.join("、");
+  }
+
+  get feedAlerts(): { level: string; text: string }[] {
+    const out: { level: string; text: string }[] = [];
+    const last = this.pref.log[0];
+    if (last && Object.keys(last.short).length && this.now - last.time < 24 * 3600 * 1000) {
+      const parts = Feeds.filter(f => last.short[f.key]).map(f => `${f.name} 少了 ${last.short[f.key]} 個`);
+      out.push({ level: "bad", text: `${this.formatDate(last.time)} 扣除時不夠：${parts.join("、")}，有些動物沒吃到。` });
+    }
+    for (const f of Feeds) {
+      const n = this.need[f.key];
+      if (!n) continue;
+      const d = daysLeft(f.key);
+      if (d < 1) out.push({ level: "bad", text: `${f.name}只剩 ${this.pref.stock[f.key]} 個，不夠下次扣除（需要 ${n} 個），請補貨。` });
+      else if (d < 3) out.push({ level: "warn", text: `${f.name}只夠 ${d} 天，記得補貨。` });
+    }
+    return out;
+  }
 
   SizeNames = SizeNames;
   sizeOptions = [
@@ -230,6 +367,7 @@ export default class AnimalView extends Vue {
     this.timer = window.setInterval(() => {
       this.now = Date.now();
       this.checkNotify();
+      if (this.now % 60000 < 1000) notifyShortage(processFeed(this.now));
       // 已結束的時段重新計算下一次
       for (const a of Island.animals) {
         const w = this.windows[a.id];
@@ -636,6 +774,234 @@ export default class AnimalView extends Vue {
   }
 }
 
+.feed-card {
+  margin-top: 18px;
+  padding: 18px 20px !important;
+
+  h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+}
+
+.feed-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feed-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.feed-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.55;
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  &.bad {
+    background: color-mix(in srgb, var(--danger, #d0453a) 14%, transparent);
+    color: var(--danger, #d0453a);
+  }
+
+  &.warn {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+  }
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.feed-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+
+  &.low {
+    border-color: var(--danger, #d0453a);
+    box-shadow: 0 0 0 1px var(--danger, #d0453a) inset;
+  }
+
+  &.warn {
+    border-color: var(--warn-text);
+  }
+}
+
+.fi-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  img {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .muted {
+    font-size: var(--fs-xs);
+  }
+}
+
+.fi-stock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.stock-input {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface);
+
+  button {
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 700 var(--fs-sm) / 1 var(--font);
+    cursor: pointer;
+  }
+
+  input {
+    width: 70px;
+    height: 34px;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-align: center;
+    font: 800 17px / 1 var(--font);
+    font-variant-numeric: tabular-nums;
+    background: transparent;
+    color: var(--text);
+    padding: 0 !important;
+  }
+}
+
+.fi-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+
+  b {
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+}
+
+.feed-item.low .fi-meta b:last-child {
+  color: var(--danger, #d0453a);
+}
+
+.feed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+}
+
+.feed-log {
+  margin-left: auto;
+
+  summary {
+    cursor: pointer;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 10px;
+    padding: 4px 0;
+    color: var(--text-2);
+  }
+
+  .fl-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+    min-width: 92px;
+  }
+}
+
+.feed-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+
+  img {
+    width: 26px;
+    height: 26px;
+  }
+
+  select {
+    height: 32px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: var(--fs-sm);
+  }
+}
+
 .pasture-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -814,6 +1180,9 @@ export default class AnimalView extends Vue {
 }
 
 @media (max-width: 1100px) {
+  .feed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .pasture-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -827,6 +1196,12 @@ export default class AnimalView extends Vue {
   .empty-pasture {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .owned-list li {
+    flex-wrap: wrap;
+  }
+  .owned-list .ol-name {
+    flex-basis: calc(100% - 60px);
   }
   .forecast {
     grid-template-columns: repeat(4, minmax(0, 1fr));

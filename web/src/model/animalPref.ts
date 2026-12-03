@@ -10,6 +10,31 @@ interface AnimalPref {
   owned: Record<string, number>;
   /** 追蹤的動物出現時發出通知 */
   notify: boolean;
+  /** 每種動物吃的飼料：ID → 飼料種類 */
+  feed: Record<string, FeedKey>;
+  /** 飼料庫存 */
+  stock: Record<FeedKey, number>;
+  /** 每天換日時自動扣除飼料 */
+  autoDeduct: boolean;
+  /** 最後一次扣除對應的換日時間（毫秒） */
+  lastDeduct: number;
+  /** 委託飼養中（每隻每天 10 青船幣） */
+  caretaker: boolean;
+  /** 最近的扣除紀錄（新的在前） */
+  log: FeedLog[];
+}
+
+export type FeedKey = "sweet" | "green" | "premium" | "none";
+
+export interface FeedLog {
+  time: number;
+  used: Partial<Record<FeedKey, number>>;
+  short: Partial<Record<FeedKey, number>>;
+}
+
+function num(v: unknown) {
+  const n = Number(v);
+  return isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
 function load(): AnimalPref {
@@ -21,10 +46,16 @@ function load(): AnimalPref {
         tracked: Array.isArray(o.tracked) ? o.tracked.filter((x: unknown) => typeof x === "number") : [],
         owned: o.owned && typeof o.owned === "object" ? o.owned : {},
         notify: !!o.notify,
+        feed: o.feed && typeof o.feed === "object" ? o.feed : {},
+        stock: { sweet: num(o.stock?.sweet), green: num(o.stock?.green), premium: num(o.stock?.premium), none: 0 },
+        autoDeduct: !!o.autoDeduct,
+        lastDeduct: num(o.lastDeduct),
+        caretaker: !!o.caretaker,
+        log: Array.isArray(o.log) ? o.log.slice(0, 14) : [],
       };
     }
   } catch (e) { /* ignore */ }
-  return { tracked: [], owned: {}, notify: false };
+  return { tracked: [], owned: {}, notify: false, feed: {}, stock: { sweet: 0, green: 0, premium: 0, none: 0 }, autoDeduct: false, lastDeduct: 0, caretaker: false, log: [] };
 }
 
 export const animalPref = reactive(load());
