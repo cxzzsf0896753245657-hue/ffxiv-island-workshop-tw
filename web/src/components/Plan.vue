@@ -24,14 +24,6 @@
             <Rows3 :size="16" /><span class="hide-xs">一天一列</span>
           </button>
         </div>
-        <a
-          v-if="!hideShare"
-          :href="shareLink"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-sm btn-ghost"
-          title="用分享連結開啟"
-        ><Link2 :size="17" /><span class="hide-xs">分享連結</span></a>
         <button class="btn btn-sm btn-ghost" type="button" title="複製成文字" @click="copyToClipboard">
           <component :is="copied ? 'Check' : 'Copy'" :size="17" />
           <span class="hide-xs">{{ copied ? '已複製' : '複製文字' }}</span>
@@ -175,14 +167,14 @@ import ingredients from "./Ingredients.vue";
 import Steps from "./Steps.vue";
 import { Utils } from "@/model/data";
 import { CraftworkData } from "@/data/data";
-import { Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp, Columns3, Rows3 } from "lucide-vue-next";
+import { Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp, Columns3, Rows3 } from "lucide-vue-next";
 import { viewPref, type PlanLayout } from "@/model/viewPref";
 @Component({
   components: {
     StepsComp: Steps,
     IngridComp: ingredients,
     Close: Close,
-    Link2, Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp, Columns3, Rows3,
+    Copy, Check, Trash2, Eraser, Plus, Moon, Package, ChevronDown, ImageUp, Columns3, Rows3,
   },
   emits: ["addSteps", "delSteps", "remove", "scan-favor"]
 })
@@ -366,10 +358,6 @@ export default class PlanView extends Vue {
 
   getShareCode() {
     return planToShare(this.workerSteps);
-  }
-
-  get shareLink() {
-    return document.location.protocol + "//" + document.location.host + "/#/plan/" + this.getShareCode();
   }
 
   copyToClipboard(evt: MouseEvent) {

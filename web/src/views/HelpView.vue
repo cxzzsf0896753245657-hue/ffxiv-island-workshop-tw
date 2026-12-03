@@ -21,7 +21,7 @@
           <span class="q-num">2</span>
           <div>
             <h3>需求趨勢會自動套用</h3>
-            <p>每週二 16:00（台北時間）重置後，<RouterLink to="/pred">需求與趨勢</RouterLink>會自動換成本週的內建趨勢。也可以貼上別人分享的趨勢連結。</p>
+            <p>每週二 16:00（台北時間）重置後，<RouterLink to="/pred">需求與趨勢</RouterLink>會自動換成本週的內建趨勢。</p>
           </div>
         </li>
         <li>
@@ -32,7 +32,7 @@
           </div>
         </li>
       </ol>
-      <p class="quick-note muted">排班表與設定只存在這個瀏覽器；換電腦或清除瀏覽資料會不見，可用「分享連結」備份。</p>
+      <p class="quick-note muted">排班表與設定只存在這個瀏覽器；換電腦或清除瀏覽資料就會不見。</p>
     </section>
 
     <div class="feature-grid">
@@ -44,7 +44,7 @@
       <RouterLink to="/pred" class="card feature">
         <TrendingUp :size="20" />
         <strong>需求與趨勢</strong>
-        <span>每週自動更新，也能貼上分享連結</span>
+        <span>每週自動更新，查看每樣產品 7 天的需求變化</span>
       </RouterLink>
       <RouterLink to="/solver" class="card feature">
         <Calculator :size="20" />
