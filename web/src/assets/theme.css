@@ -216,10 +216,30 @@ a {
   }
 }
 
-/* 捲軸 */
+/* 捲軸：頁面用 PageScrollbar 自繪；內部捲動區（表格、清單）用同色細捲軸 */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-3);
 }
 
 /* ---------- 按鈕 ---------- */

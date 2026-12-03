@@ -126,6 +126,8 @@
       :solver="solver"
       :style="{ 'top': top + 'px', 'left': left + 'px' }"
     />
+
+    <PageScrollbar />
   </div>
 </template>
 
@@ -140,6 +142,7 @@ import "@/assets/theme.css";
 import LoadingSpinner from "./components/LoadingSpinner.vue";
 import ItemDetailComponent from "./components/ItemDetail.vue";
 import Onboarding from "./components/Onboarding.vue";
+import PageScrollbar from "./components/PageScrollbar.vue";
 import { processFeed, notifyShortage } from "./model/pasture";
 import {
   CalendarDays, TrendingUp, Calculator, Settings, BookOpen, Hammer,
@@ -155,6 +158,7 @@ interface NavItem { to: string; label: string; side: string; short: string; icon
     Loading: LoadingSpinner,
     ItemDetail: ItemDetailComponent,
     Onboarding,
+    PageScrollbar,
     Hammer, CircleCheck, CircleAlert, Ellipsis,
   }
 })
