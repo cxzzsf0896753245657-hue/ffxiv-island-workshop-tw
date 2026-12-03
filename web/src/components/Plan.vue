@@ -863,10 +863,23 @@ export default class PlanView extends Vue {
 /* ---------- 一天一列：精簡高度，讓 7 天放進一個畫面 ---------- */
 .plan:not(.layout-week) {
   .plan-header {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+
+    .plan-total {
+      gap: 4px 10px;
+    }
 
     .total-value {
-      font-size: 30px;
+      font-size: 20px;
+      font-weight: 700;
+
+      icon.blue-coin {
+        --scale: 0.45;
+      }
+    }
+
+    .plan-cost {
+      font-size: var(--fs-xs);
     }
   }
 
