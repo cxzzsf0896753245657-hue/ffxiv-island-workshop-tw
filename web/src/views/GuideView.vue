@@ -372,7 +372,7 @@ export default class GuideView extends Vue {
     const notes: Record<number, string[]> = {
       2: ["捕獸網（小型動物）"],
       6: ["捕獸繩（中型動物）"],
-      8: ["睡眠球（大型動物）"],
+      8: ["捕獸用睡眠球（大型動物）"],
       12: ["尖尖山洞"],
       15: ["山洞擴建"],
     };
@@ -380,7 +380,7 @@ export default class GuideView extends Vue {
     for (const name of Object.keys(ToolRanks)) {
       const rank = ToolRanks[name];
       if (name === "空手") continue;
-      (tools[rank] = tools[rank] ?? []).push(name.replace("開拓用", ""));
+      (tools[rank] = tools[rank] ?? []).push(name);
     }
     let total = 0;
     return Island.ranks.map(r => {
