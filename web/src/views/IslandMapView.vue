@@ -54,7 +54,7 @@
                 @click="selected = it"
               >
                 <icon class="item" :class="'item-' + it.icon" />
-                <span class="mb-name">{{ it.name.replace(/^(無人島|海島)/, '') }}<span v-if="it.need" class="mb-flag" :title="it.need">＊</span></span>
+                <span class="mb-name">{{ it.name }}<span v-if="it.need" class="mb-flag" :title="it.need">＊</span></span>
                 <span v-if="it.rank > myRank" class="lock-tag"><Lock :size="11" />{{ it.rank }}</span>
                 <span v-else class="mb-sub">
                   <img v-if="groupBy === 'rank' && toolIconUrl(it.tool)" :src="toolIconUrl(it.tool)" :alt="it.tool">
@@ -575,7 +575,7 @@ export default class IslandMapView extends Vue {
 
 .mat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
   align-content: start;
   gap: 4px;
 }
