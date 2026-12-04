@@ -160,6 +160,19 @@
           </ul>
         </section>
       </div>
+
+      <header class="sec-head sub">
+        <h2>島上裝修（庭具）</h2>
+      </header>
+      <section class="card tip-card">
+        <ul class="dot-list">
+          <li>開拓據點可以擺放一般的<b>庭具</b>（長椅、小屋、水池等），最多 <b>90 個</b>。</li>
+          <li>先把背包裡的庭具<b>登記到無人島庭具列表</b>，之後就能直接擺放，<b>登記和擺放都不會消耗</b>原本的庭具。</li>
+          <li>庭具列表最多登記 <b>120 件</b>。比較貴的庭具（例如櫻花樹）可以跟朋友借來登記，登記完再還回去。</li>
+          <li>假人、菜園這類特殊庭具不能擺在島上。</li>
+          <li>想把建築外觀換成以前的樣式，仍然要用舊道具；一般庭具擺放不需要任何消耗品。</li>
+        </ul>
+      </section>
     </template>
 
     <!-- 新手指引 -->
@@ -182,6 +195,19 @@
         </li>
       </ol>
       <p class="warn-note"><Lightbulb :size="16" />青船幣在開拓等級 9 之前很吃緊，除了擴建和改建，先別拿去買外觀。</p>
+
+      <header class="sec-head sub">
+        <h2>遊戲內的便利設定</h2>
+      </header>
+      <section class="card tip-card">
+        <ul class="dot-list">
+          <li><b>小地圖篩選採集點</b>：在無人島設定裡，可以只顯示需要的採集點種類（植物、樹木、岩石與礦物、土壤、水生），找特定素材時清爽很多。</li>
+          <li><b>需求表排序與篩選</b>：開拓工坊的供給需求表可以依任一欄位升冪或降冪排序，也能依多個屬性和製作時間篩選。</li>
+          <li><b>查看已結束的排班</b>：本週已經過去的生產日，仍然可以回頭看當天的排班。</li>
+          <li><b>材料不足提醒</b>：排班時材料不夠，排班畫面和主畫面都會出現驚嘆號；出售清單裡會用紅字標出排班還需要的材料，提醒你別賣掉。</li>
+          <li><b>收入報告</b>：會顯示每樣產品因供需造成的價格變動，可以對照這個網站的需求預測。</li>
+        </ul>
+      </section>
     </template>
 
     <!-- 種植與畜牧 -->
@@ -261,6 +287,15 @@
           <p class="note"><Lightbulb :size="15" />動物時鐘可以看稀有動物的出現時間；在「我的牧場」登記後會自動算出每天的素材。</p>
         </section>
       </div>
+      <section class="card tip-card">
+        <h3 class="ic-title"><img :src="guideIcon(buildingIcon('耕地'))" alt="">託管小技巧</h3>
+        <ul class="dot-list">
+          <li>開拓等級 7 改建後可以花青船幣讓魔法人偶<b>託管種植</b>、<b>託管飼養</b>，每天自動照顧、收成。</li>
+          <li>想停止託管時要提早安排：<b>託管種植要提前 2 天</b>、<b>託管飼養要提前 1 天</b>通知取消。</li>
+          <li>託管中的動物可以直接放生，放生時會<b>自動收取託管期間留下的素材</b>，不會浪費；抓到稀有動物但牧場滿了時，就放生一隻一般動物騰出位置。</li>
+          <li>託管累積的素材可以一次全部收取，不用一格一格點。</li>
+        </ul>
+      </section>
     </template>
 
     <!-- 升級指引 -->
@@ -568,6 +603,25 @@
           </div>
         </section>
       </div>
+
+      <header class="sec-head sub">
+        <h2>不採集方案：靠遠征、耕地、牧場供應工坊材料</h2>
+        <p>玩家把每週遠征可能帶回的素材、耕地和牧場產量，跟工坊排班需要的材料一起計算，找出<b>完全不用自己採集</b>也夠用的組合。每週派遣的兩個探索地：</p>
+      </header>
+      <div class="nogather-grid">
+        <section v-for="ng in noGather" :key="ng.rank" class="card nogather-card">
+          <div class="ng-head">
+            <span class="ng-rank"><small>開拓等級</small><b>{{ ng.rank }}</b></span>
+            <div class="ng-areas">
+              <span v-for="a in ng.areas" :key="a" class="ng-area" :style="{ backgroundImage: 'url(' + expImg[a] + ')' }">{{ a }}</span>
+            </div>
+          </div>
+          <ul class="dot-list">
+            <li v-for="pt in ng.points" :key="pt" v-html="hl(pt)" />
+          </ul>
+        </section>
+      </div>
+      <p class="source-note compact">不採集方案參考國服玩家「6.4 無人島全自動 一點不挖」方案（以國際服 6.4 的遠征資料計算，作者也說明不確定是否為最佳解）。實際收益會因每週需求而不同，建議搭配排班表使用。</p>
     </template>
 
     <p class="source-note">
@@ -660,6 +714,27 @@ export default class GuideView extends Vue {
   farmLayout = FarmLayout;
   milestones = Milestones;
   farmRank = 7;
+
+  /** 玩家整理的「不採集」方案：每週遠征組合與搭配 */
+  noGather = [
+    {
+      rank: 10, areas: ["山", "草原"],
+      points: [
+        "3 間工坊，以「開拓工坊火藥」「海島骨拳」「海島獸牙耳墜」「海島手杖」等不需作物的產品為主，耕地種什麼都可以。",
+        "牧場餵二級飼料，主要產出甲殼、尖牙、獸毛。",
+        "石英、原木的用量接近遠征產量，建議平常多存一些。",
+      ],
+    },
+    {
+      rank: 16, areas: ["森林", "草原"],
+      points: [
+        "4 間工坊，搭配辣椒粉、新薯沙拉、紅菜湯等作物產品，和獸牙耳墜、繩索等畜產品。",
+        "耕地以新薯、紅菜、紅彩椒為主（新薯 3 塊、紅菜和紅彩椒各 2 塊），其餘南瓜、洋蔥、番茄、高山蘿蔔、茄子各 1 塊。",
+        "牧場餵二級飼料，獸毛、絨毛、羽毛、甲殼、尖牙、乳汁都要有產出。",
+        "草葉、小樹枝、樹液的用量接近遠征產量，建議平常多存一些。",
+      ],
+    },
+  ];
 
   /** 囤貨倉庫各階的改建等級 */
   granaryUps = Island.buildings.filter(b => b.name.startsWith("囤貨倉庫")).map(b => ({ name: b.name, rank: b.rank ?? 0 }));
@@ -2271,6 +2346,71 @@ export default class GuideView extends Vue {
 }
 
 /* 遠征探索 */
+.tip-card {
+  margin-top: 12px;
+
+  .dot-list li {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+}
+
+.nogather-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.ng-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ng-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  flex: none;
+
+  small {
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  b {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+}
+
+.ng-areas {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+
+.ng-area {
+  flex: 1;
+  height: 56px;
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: center / cover no-repeat;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
 .granary-facts {
   display: flex;
   flex-wrap: wrap;
