@@ -113,6 +113,7 @@
       <header class="sec-head sub">
         <h2>工坊售價怎麼算</h2>
         <p>產品售價 = 基礎價值 × 受歡迎度 × 市場需求 × 工坊等級 ×（1 + 工坊氣勢 %）。倍率取自遊戲資料。</p>
+        <p class="price-example">下面表格右邊的 <b>×1.4、×0.6</b> 是<b>售價倍率</b>：×1.0 是原價，×1.4 是多賣 40%，×0.6 是只剩 60%。<br>例：基礎價值 100 的產品，人氣火爆（×1.4）、嚴重供少於求（×1.6）、開拓工坊 III（×1.2）、工坊氣勢 20，售價約 100 × 1.4 × 1.6 × 1.2 × 1.2 ≈ <b>322</b>。</p>
       </header>
       <figure class="shot shot-wide">
         <img :src="Shots.gongfang" alt="受歡迎度與市場需求圖示的遊戲畫面" loading="lazy">
@@ -127,6 +128,7 @@
           </h3>
           <p class="muted" v-html="hl(f.desc)" />
           <table class="kv-table">
+            <tr class="kv-head"><th>{{ f.head[0] }}</th><th class="num">{{ f.head[1] }}</th></tr>
             <tr v-for="(r, ri) in f.rows" :key="r[0]">
               <td>
                 <span class="ic-cell">
@@ -1004,6 +1006,18 @@ export default class GuideView extends Vue {
   border-collapse: collapse;
   margin-top: 8px;
 
+  th {
+    padding: 0 0 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-3);
+    text-align: left;
+  }
+
+  th.num {
+    text-align: right;
+  }
+
   td {
     padding: 7px 0;
     border-top: 1px solid var(--border);
@@ -1015,6 +1029,15 @@ export default class GuideView extends Vue {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+}
+
+.price-example {
+  margin-top: 8px !important;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14px !important;
+  line-height: 1.7;
 }
 
 .cur-cols {
