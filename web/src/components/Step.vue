@@ -251,8 +251,12 @@ export default class Step extends Vue {
     padding: 0 2px;
     text-align: center;
 
+    /* 窄格子只留製作時間 */
     .item-desc {
-      display: none;
+      display: block;
+      font-size: 11px;
+      line-height: 1.2;
+      > :not(.step-time) { display: none !important; }
     }
 
     .item-remove {

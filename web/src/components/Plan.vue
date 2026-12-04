@@ -758,9 +758,14 @@ export default class PlanView extends Vue {
   content: none !important;
 }
 
-/* 7 天並排：格子高度已代表製作時間，只顯示名稱，避免文字被截斷 */
-.plan.layout-week .plan-steps .item-desc {
+/* 7 天並排：名稱下面只顯示製作時間，避免文字被截斷 */
+.plan.layout-week .plan-steps .item-desc > :not(.step-time) {
   display: none !important;
+}
+
+.plan-steps .step-time {
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .plan.layout-week .plan-steps .item-name {
