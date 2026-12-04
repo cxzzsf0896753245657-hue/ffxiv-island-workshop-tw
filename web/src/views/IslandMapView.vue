@@ -20,12 +20,11 @@
           <button type="button" role="tab" :aria-selected="layer === 'animal'" :class="{ active: layer === 'animal' }" @click="layer = 'animal'"><PawPrint :size="16" />動物位置</button>
         </div>
         <template v-if="layer === 'gather'">
-          <div class="map-search">
-            <Search :size="16" />
-            <input v-model="keyword" type="search" placeholder="搜尋素材名稱" aria-label="搜尋素材名稱">
-          </div>
           <div class="list-tools">
-            <span class="lt-label">分組</span>
+            <div class="map-search">
+              <Search :size="15" />
+              <input v-model="keyword" type="search" placeholder="搜尋素材" aria-label="搜尋素材名稱">
+            </div>
             <div class="segmented seg-sm" role="group" aria-label="素材分組方式">
               <button type="button" :class="{ active: groupBy === 'rank' }" @click="setGroupBy('rank')">開放等級</button>
               <button type="button" :class="{ active: groupBy === 'tool' }" @click="setGroupBy('tool')">採集工具</button>
@@ -33,8 +32,8 @@
           </div>
           <div v-for="g in groups" :key="g.key" class="mat-group">
             <div class="mg-head">
-              <span v-if="groupBy === 'rank'" class="mg-rank">
-                <small>開拓等級</small>
+              <span v-if="groupBy === 'rank'" class="mg-rank" :title="'開拓等級 ' + g.rank + ' 開放・' + g.items.length + ' 種'">
+                <small>Lv</small>
                 <b>{{ g.rank }}</b>
               </span>
               <span v-else class="mg-tool">
@@ -42,7 +41,7 @@
                 <b>{{ g.tool }}</b>
                 <small>Lv {{ toolRank(g.tool) }} 起</small>
               </span>
-              <span class="mg-count">{{ g.items.length }} 種</span>
+              <span v-if="groupBy !== 'rank'" class="mg-count">{{ g.items.length }} 種</span>
             </div>
             <div class="mat-grid">
               <button
@@ -55,15 +54,10 @@
                 @click="selected = it"
               >
                 <icon class="item" :class="'item-' + it.icon" />
-                <span class="mb-text">
-                  <span class="mb-name">{{ it.name }}</span>
-                  <span class="mb-sub">
-                    <template v-if="groupBy === 'rank'">
-                      <img v-if="toolIconUrl(it.tool)" :src="toolIconUrl(it.tool)" alt="">{{ toolShort(it.tool) }}
-                    </template>
-                    <template v-else>Lv {{ it.rank }}</template>
-                    <span v-if="it.need" class="mb-flag" :title="it.need">＊</span>
-                  </span>
+                <span class="mb-name">{{ it.name.replace(/^(無人島|海島)/, '') }}<span v-if="it.need" class="mb-flag" :title="it.need">＊</span></span>
+                <span class="mb-sub">
+                  <img v-if="groupBy === 'rank' && toolIconUrl(it.tool)" :src="toolIconUrl(it.tool)" :alt="it.tool">
+                  <template v-else-if="groupBy !== 'rank'">{{ it.rank }}</template>
                 </span>
               </button>
             </div>
@@ -331,16 +325,16 @@ export default class IslandMapView extends Vue {
 .map-layout {
   display: grid;
   /* 地圖欄寬跟著視窗高度：整張地圖不用捲動就看得到 */
-  grid-template-columns: minmax(320px, 1fr) min(920px, max(420px, calc(100vh - 190px)));
+  grid-template-columns: minmax(280px, 1fr) min(920px, max(420px, calc(100vh - 190px)));
   gap: 16px;
   align-items: start;
 }
 
 .map-side {
-  padding: 16px !important;
+  padding: 12px !important;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   max-height: calc(100vh - 160px);
   overflow: auto;
   position: sticky;
@@ -360,7 +354,7 @@ export default class IslandMapView extends Vue {
   input {
     flex: 1;
     min-width: 0;
-    height: 38px;
+    height: 32px;
     border: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -376,17 +370,17 @@ export default class IslandMapView extends Vue {
   display: grid;
   grid-template-columns: 1fr 1fr;
   position: sticky;
-  top: -16px;
+  top: -12px;
   z-index: 2;
   /* 捲動時蓋住上方留白，素材不會從切換鈕上面露出來 */
-  box-shadow: 0 -16px 0 0 var(--surface), 0 0 0 6px var(--surface);
+  box-shadow: 0 -12px 0 0 var(--surface), 0 0 0 5px var(--surface);
 
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 42px;
+    min-height: 36px;
     font-size: var(--fs-md);
     font-weight: 700;
   }
@@ -400,27 +394,26 @@ export default class IslandMapView extends Vue {
 .list-tools {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 2px 0 4px;
+  gap: 8px;
 
-  .lt-label {
-    font-size: var(--fs-sm);
-    color: var(--text-2);
+  .map-search {
+    flex: 1;
+    min-width: 0;
   }
 }
 
 .seg-sm button {
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 28px;
+  padding: 0 10px;
   font-size: var(--fs-sm);
 }
 
 /* 大：每個等級／工具一個區塊，左邊是等級 */
 .mat-group {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 10px 12px;
-  padding: 12px 0;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 6px 8px;
+  padding: 8px 0;
   border-top: 1px solid var(--border);
 
   &:first-of-type {
@@ -432,9 +425,9 @@ export default class IslandMapView extends Vue {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   position: sticky;
-  top: 0;
+  top: 40px;
   align-self: start;
 }
 
@@ -443,22 +436,22 @@ export default class IslandMapView extends Vue {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 14px;
+  width: 38px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--accent-soft);
   color: var(--accent-soft-text);
 
   small {
-    font-size: 11px;
+    font-size: 9px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1;
   }
 
   b {
-    font-size: 24px;
+    font-size: 16px;
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.05;
   }
 }
 
@@ -467,22 +460,22 @@ export default class IslandMapView extends Vue {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  width: 64px;
+  width: 38px;
   text-align: center;
 
   img {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
   }
 
   b {
-    font-size: 12px;
+    font-size: 10px;
     line-height: 1.25;
   }
 
   small {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--accent-text);
     font-weight: 600;
     line-height: 1.2;
@@ -494,32 +487,27 @@ export default class IslandMapView extends Vue {
   color: var(--text-3);
 }
 
-/* 小：素材按鈕，第二行是工具或等級 */
-.mb-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
+/* 小：素材按鈕，一行：圖示、名稱、右側工具圖示（或等級） */
 .mb-name {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .mb-sub {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-3);
 
   img {
-    width: 16px !important;
-    height: 16px !important;
-    border-radius: 3px !important;
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 4px !important;
+    opacity: 0.9;
   }
 }
 
@@ -535,17 +523,18 @@ export default class IslandMapView extends Vue {
 
 .mat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  align-content: start;
+  gap: 4px;
 }
 
 .mat-btn,
 .animal-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 3px 8px 3px 3px;
+  gap: 5px;
+  min-height: 32px;
+  padding: 2px 6px 2px 2px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -557,14 +546,16 @@ export default class IslandMapView extends Vue {
   transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
 
   icon.item {
-    --scale: 0.8;
+    width: 28px;
+    height: 28px;
+    background-size: cover;
     flex: none;
     border-radius: 6px;
   }
 
   img {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 6px;
     flex: none;
   }
@@ -592,8 +583,8 @@ export default class IslandMapView extends Vue {
 
 .animal-pick {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 4px;
 }
 
 .map-main {
@@ -670,21 +661,6 @@ export default class IslandMapView extends Vue {
 }
 
 @media (max-width: 600px) {
-  .mat-group {
-    grid-template-columns: 52px minmax(0, 1fr);
-    gap: 8px;
-  }
-  .mg-rank {
-    width: 50px;
-    height: 54px;
-
-    b {
-      font-size: 21px;
-    }
-  }
-  .mg-tool {
-    width: 52px;
-  }
   .mat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
