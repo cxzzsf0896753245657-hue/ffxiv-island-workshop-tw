@@ -749,6 +749,25 @@ export default class PlanView extends Vue {
   cursor: pointer;
 }
 
+/* 排班表格子只顯示名稱與製作時間，不顯示個別產品的青船幣 */
+.plan-steps .step-value {
+  display: none !important;
+}
+
+.plan-steps .item-desc span.text::before {
+  content: none !important;
+}
+
+/* 7 天並排：格子高度已代表製作時間，只顯示名稱，避免文字被截斷 */
+.plan.layout-week .plan-steps .item-desc {
+  display: none !important;
+}
+
+.plan.layout-week .plan-steps .item-name {
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+
 .plan-steps:hover .step-item,
 .plan-favor-item.mji-step-box:hover {
   border-color: var(--accent);
