@@ -7,6 +7,7 @@
       </div>
     </div>
 
+    <div ref="tabsAnchor" class="tabs-anchor" />
     <nav class="guide-tabs segmented" aria-label="攻略章節">
       <button v-for="t in tabs" :key="t.id" type="button" :class="{ active: tab === t.id }" @click="selectTab(t.id, $event)">
         <component :is="t.icon" :size="16" />{{ t.name }}
@@ -661,7 +662,17 @@ export default class GuideView extends Vue {
 
   selectTab(id: string, evt?: Event) {
     this.tab = id;
-    (evt?.currentTarget as HTMLElement | undefined)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const btn = evt?.currentTarget as HTMLElement | undefined;
+    const bar = btn?.parentElement;
+    // 只橫向捲動分頁列，避免整頁跟著跳
+    if (btn && bar) bar.scrollTo({ left: btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
+    // 分頁列已經黏在上方時，切換章節後回到章節開頭
+    const anchor = this.$refs.tabsAnchor as HTMLElement | undefined;
+    if (anchor && anchor.getBoundingClientRect().top < 0) {
+      const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 0;
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - (mobile ? offset : 0) });
+    }
   }
 
   goPermit(name: string) {
@@ -770,8 +781,24 @@ export default class GuideView extends Vue {
   }
 }
 
+.tabs-anchor {
+  height: 0;
+}
+
+.permit-card,
+.mt-row {
+  scroll-margin-top: 80px;
+}
+
+/* 分頁列往下捲時固定在最上方 */
 .guide-tabs {
+  position: sticky;
+  top: 8px;
+  z-index: 30;
   margin-bottom: 8px;
+  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 8px var(--bg), 0 6px 14px -8px rgba(0, 0, 0, 0.25);
 
   button {
     display: inline-flex;
@@ -2007,8 +2034,10 @@ export default class GuideView extends Vue {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* 手機：章節分頁改成一排左右滑動 */
+  /* 手機：章節分頁改成一排左右滑動，固定在頂部列下方 */
   .guide-tabs {
+    top: var(--topbar-h);
+    box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.25);
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
