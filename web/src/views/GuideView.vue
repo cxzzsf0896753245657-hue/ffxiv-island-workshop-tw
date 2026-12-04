@@ -227,7 +227,28 @@
 
         <section class="card info-card">
           <h3>牧場：建議養 {{ animals.slots }} 隻</h3>
-          <ul class="advice-list">
+          <div class="preset-pick" role="radiogroup" aria-label="牧場方案">
+            <button type="button" role="radio" :aria-checked="pastPreset === 'calc'" :class="{ active: pastPreset === 'calc' }" @click="pastPreset = 'calc'">本站計算</button>
+            <button v-for="ps in presetsFor" :key="ps.key" type="button" role="radio" :aria-checked="pastPreset === ps.key" :class="{ active: pastPreset === ps.key }" @click="pastPreset = ps.key">{{ ps.name }}</button>
+          </div>
+          <template v-if="curPreset">
+            <p class="preset-desc">{{ curPreset.desc }}<span class="preset-src">出處：<a :href="curPreset.source.url" target="_blank" rel="noopener">{{ curPreset.source.name }}</a></span></p>
+            <ul class="advice-list">
+              <li v-for="row in presetRows" :key="row.a.id" :class="{ locked: !canCatchAt(row.a) }">
+                <img :src="islandIcon(row.a.icon)" alt="">
+                <div class="al-name">
+                  <strong>{{ row.a.name }}<span class="badge">{{ SizeNames[row.a.size] }}</span><span v-if="isRare(row.a)" class="badge warn">要等時間或天氣</span><span v-if="!canCatchAt(row.a)" class="badge"><Lock :size="11" />還抓不到</span></strong>
+                  <span class="muted">一般：{{ row.a.rewards[0].name }}・稀有：{{ row.a.rewards[1].name }}</span>
+                </div>
+                <span class="al-count"><b>{{ row.n }}</b><small>隻</small></span>
+              </li>
+              <li v-if="curPreset.free" class="preset-free">
+                <div class="al-name"><strong>自由選擇</strong><span class="muted">攻略留給你自己決定，可以養喜歡的動物</span></div>
+                <span class="al-count"><b>{{ curPreset.free }}</b><small>隻</small></span>
+              </li>
+            </ul>
+          </template>
+          <ul v-else class="advice-list">
             <li v-for="a in animals.items" :key="a.animal.id">
               <img :src="islandIcon(a.animal.icon)" alt="">
               <div class="al-name">
@@ -477,16 +498,16 @@
       </header>
       <div class="exp-grid">
         <section v-for="e in expeditions" :key="e.area" class="card exp-card" :class="{ locked: expRank(e.area) > myRank }">
-          <img v-if="expImg[e.area]" class="exp-banner" :src="expImg[e.area]" :alt="e.area + '的遊戲畫面'" loading="lazy">
-          <div class="exp-head">
+          <!-- 仿遊戲的探索地選擇畫面：地名、開放等級、稀有素材都疊在風景圖上 -->
+          <div class="exp-hero" :style="expImg[e.area] ? { backgroundImage: 'url(' + expImg[e.area] + ')' } : {}">
             <h3>{{ e.area }}</h3>
-            <span v-if="expRank(e.area) > myRank" class="lock-tag"><Lock :size="12" />開拓等級 {{ expRank(e.area) }}</span>
-          </div>
-          <div class="exp-rare" :title="e.rare.name">
-            <icon class="item" :class="'item-' + e.rare.icon" />
-            <div>
-              <small>稀有素材・固定帶回</small>
-              <strong>{{ e.rare.name }}</strong>
+            <span v-if="expRank(e.area) > myRank" class="exp-lock"><Lock :size="13" />開拓等級 {{ expRank(e.area) }} 開放</span>
+            <div class="exp-rare" :title="e.rare.name">
+              <icon class="item" :class="'item-' + e.rare.icon" />
+              <div>
+                <small>稀有素材・固定帶回</small>
+                <strong>{{ e.rare.name }}</strong>
+              </div>
             </div>
           </div>
           <div class="exp-label">可能帶回</div>
@@ -536,11 +557,12 @@ import ShotDongwu from "@/assets/wrd/dongwu.png";
 import ShotZuowu from "@/assets/wrd/zuowu.png";
 const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
 const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
-import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
+import { cropAdvice, animalAdvice, Milestones, seedSource, canCatch } from "@/model/farmAdvice";
+import { PasturePresets } from "@/model/pasturePresets";
 import { islandIcon, isRare, SizeNames } from "@/model/island";
 import { PanelFunctions, Modes, ExpSources, Currencies, PriceFactors, FarmTips, Tutorial, RankDetails, LevelGuide, FarmLayout } from "@/model/guideContent";
 import "@/assets/items.css";
-import { Island, ToolRanks, type Building } from "@/model/island";
+import { Island, ToolRanks, type Building, type Animal } from "@/model/island";
 
 @Component({
   components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Lock, MjiBox },
@@ -610,6 +632,29 @@ export default class GuideView extends Vue {
 
   get crops() {
     return cropAdvice(this.farmRank);
+  }
+
+  pastPreset = "calc";
+
+  /** 目前等級的牧場格數適用的玩家方案 */
+  get presetsFor() {
+    return PasturePresets.filter(ps => ps.slots === this.animals.slots);
+  }
+
+  get curPreset() {
+    return this.presetsFor.find(ps => ps.key === this.pastPreset) ?? null;
+  }
+
+  get presetRows() {
+    const ps = this.curPreset;
+    if (!ps) return [];
+    return ps.animals
+      .map(([id, n]) => ({ a: Island.animals.find(x => x.id === id)!, n }))
+      .filter(r => r.a);
+  }
+
+  canCatchAt(a: Animal) {
+    return canCatch(a, this.farmRank);
   }
 
   get animals() {
@@ -1198,6 +1243,46 @@ export default class GuideView extends Vue {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   align-items: start;
+}
+
+.preset-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+
+  button {
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    font: 600 13px / 1.3 var(--font);
+    cursor: pointer;
+
+    &.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+  }
+}
+
+.preset-desc {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+
+  .preset-src {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+}
+
+.advice-list li.preset-free {
+  padding-left: 52px;
 }
 
 .advice-list {
@@ -2066,12 +2151,53 @@ export default class GuideView extends Vue {
   gap: 12px;
   overflow: hidden;
 
-  .exp-banner {
-    display: block;
-    width: calc(100% + 40px);
+  .exp-hero {
+    position: relative;
     margin: -18px -20px 0;
-    aspect-ratio: 278 / 56;
-    object-fit: cover;
+    min-height: 128px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: var(--surface-2) center / cover no-repeat;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* 下半部加一層漸層，讓疊在圖上的字看得清楚 */
+  .exp-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+    pointer-events: none;
+  }
+
+  .exp-hero > * {
+    position: relative;
+  }
+
+  .exp-hero h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 22px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8);
+  }
+
+  .exp-lock {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
   }
 
   h3 {
@@ -2083,11 +2209,12 @@ export default class GuideView extends Vue {
 .exp-rare {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px 8px 8px;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
   border-radius: 10px;
-  background: var(--warn-bg);
-  color: var(--warn-text);
+  background: rgba(255, 248, 230, 0.92);
+  color: #8a5a00;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 
   icon.item {
     border-radius: 8px;
