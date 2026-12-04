@@ -15,7 +15,6 @@
     <div class="solver-layout">
       <div class="solver-side">
         <section class="card cond-card">
-          <h2 class="card-title">條件</h2>
           <div class="cond-fields">
             <label for="tension">
               <span>目前工坊氣勢</span>
