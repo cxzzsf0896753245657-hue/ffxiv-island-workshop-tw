@@ -179,14 +179,14 @@ export default class App extends Vue {
   showOnboarding = false;
 
   navItems: NavItem[] = [
-    { to: "/plan", label: "排班表", side: "排班表", short: "排班", icon: CalendarDays, match: ["/plan"], tab: true },
+    { to: "/help", label: "使用說明", side: "說明", short: "說明", icon: BookOpen, match: ["/help"] },
+    { to: "/plan", label: "排班表", side: "排班表", short: "排班", icon: CalendarDays, match: ["/plan"], tab: true, sep: true },
     { to: "/pred", label: "需求與趨勢", side: "需求與趨勢", short: "趨勢", icon: TrendingUp, match: ["/pred", "/pat"], tab: true },
     { to: "/solver", label: "單日排班", side: "單日排班", short: "單日", icon: Calculator, match: ["/solver"] },
     { to: "/animals", label: "動物時鐘", side: "動物時鐘", short: "動物", icon: PawPrint, match: ["/animals"], tab: true, sep: true },
     { to: "/map", label: "採集地圖", side: "採集地圖", short: "地圖", icon: MapIcon, match: ["/map"], tab: true },
     { to: "/guide", label: "開拓攻略", side: "開拓攻略", short: "攻略", icon: Compass, match: ["/guide"] },
     { to: "/setting", label: "設定", side: "設定", short: "設定", icon: Settings, match: ["/setting"], sep: true },
-    { to: "/help", label: "使用說明", side: "說明", short: "說明", icon: BookOpen, match: ["/help"] },
   ];
 
   moreOpen = false;
