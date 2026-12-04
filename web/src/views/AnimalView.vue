@@ -83,7 +83,7 @@
       <template v-else>
       <section class="card feed-card">
         <div class="pc-head">
-          <h2>飼料庫存</h2>
+          <h2 class="h-with-tip">飼料庫存<InfoTip label="飼料庫存說明">每隻動物每天吃一份飼料，種類在下方「牧場現有動物」逐隻設定。開啟自動扣除後，每天 16:00 換日時扣除；網站沒開著時不會扣，下次打開會把錯過的天數一起補扣。</InfoTip></h2>
           <div class="feed-switches">
             <label class="switch-row">
               <input type="checkbox" :checked="pref.autoDeduct" @change="onAutoDeduct(($event.target as HTMLInputElement).checked)">
@@ -95,9 +95,8 @@
             </label>
           </div>
         </div>
-        <p class="muted pc-desc feed-desc">
-          每隻動物每天一份，種類在「牧場現有動物」設定。
-          <template v-if="pref.autoDeduct">下次扣除 <b>{{ nextResetText }}</b>（{{ formatDuration(nextResetMs - now) }} 後），沒開網站時下次打開補扣。</template>
+        <p v-if="pref.autoDeduct" class="muted pc-desc feed-desc">
+          下次扣除 <b>{{ nextResetText }}</b>（{{ formatDuration(nextResetMs - now) }} 後）
         </p>
 
         <div v-if="feedAlerts.length" class="feed-alerts">
@@ -171,9 +170,8 @@
 
         <section class="card pasture-card">
           <div class="pc-head">
-            <h2>每天可以收集的素材</h2>
+            <h2 class="h-with-tip">每天可以收集的素材<InfoTip label="收集素材說明">每隻動物每天可以收集一次畜產素材：一般素材一定會有，稀有素材是額外機率掉落。動物心情越好，收集到的數量越多。</InfoTip></h2>
           </div>
-          <p class="muted pc-desc">每隻動物每天可以收集一次畜產素材：一般素材一定會有，稀有素材是額外機率掉落。動物心情越好，收集到的數量越多。</p>
           <ul class="produce-list">
             <li v-for="m in produceRows" :key="m.item">
               <icon class="item" :class="'item-' + m.icon" />
@@ -242,6 +240,7 @@
 import { Component, Prop, Vue } from "vue-facing-decorator";
 import { Clock3, MapPin, Map as MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle } from "lucide-vue-next";
 import AnimalCard from "@/components/AnimalCard.vue";
+import InfoTip from "@/components/InfoTip.vue";
 import { userRank, animalRank } from "@/model/rankLock";
 import { animalPref, setOwned, ownedTotal, isTracked, PASTURE_MAX, type FeedKey, type FeedLog } from "@/model/animalPref";
 import { Feeds, FeedOptions, feedIcon, feedOf, dailyNeed, daysLeft, setAutoDeduct, processFeed, notifyShortage, nextReset, CARETAKER_FEE } from "@/model/pasture";
@@ -262,7 +261,7 @@ interface Row {
 }
 
 @Component({
-  components: { Clock3, MapPin, MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle, AnimalCard, Popup: Dialog, IslandMap },
+  components: { Clock3, MapPin, MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle, AnimalCard, Popup: Dialog, IslandMap, InfoTip },
 })
 export default class AnimalView extends Vue {
   @Prop({ default: null })
@@ -845,6 +844,12 @@ export default class AnimalView extends Vue {
     background: var(--warn-bg);
     color: var(--warn-text);
   }
+}
+
+.h-with-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .feed-desc {
