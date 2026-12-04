@@ -139,7 +139,7 @@
                   {{ r[0] }}
                 </span>
               </td>
-              <td class="num"><b>{{ r[1] }}</b></td>
+              <td class="num"><b>{{ r[1] }}</b><small v-if="pctText(r[1])" class="pct" :class="pctClass(r[1])">{{ pctText(r[1]) }}</small></td>
             </tr>
           </table>
         </section>
@@ -652,6 +652,18 @@ export default class GuideView extends Vue {
   /** 售價因素的小圖：受歡迎度、市場需求用遊戲的表情與箱子圖示；工坊等級用開拓工坊；工坊氣勢的上限看地標，用地標圖示 */
   factorImg = ["", "", guideIcon(buildingIcon("開拓工坊 V")), guideIcon(53927)];
 
+  /** 倍率換成「原價 +40%」這種好懂的說法 */
+  pctText(v: string) {
+    if (!v.startsWith("×")) return "";
+    const pct = Math.round((parseFloat(v.slice(1)) - 1) * 100);
+    return pct === 0 ? "原價" : (pct > 0 ? "+" : "−") + Math.abs(pct) + "%";
+  }
+
+  pctClass(v: string) {
+    const n = parseFloat(v.slice(1));
+    return n > 1 ? "up" : n < 1 ? "down" : "";
+  }
+
   feedIcon(text: string) {
     if (text.startsWith("無人島果實飼料")) return 23710;
     if (text.startsWith("無人島蔬菜飼料")) return 27555;
@@ -1016,6 +1028,19 @@ export default class GuideView extends Vue {
 
   th.num {
     text-align: right;
+  }
+
+  .pct {
+    display: inline-block;
+    min-width: 46px;
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-align: right;
+
+    &.up { color: var(--accent-text); }
+    &.down { color: var(--danger, #d0453a); }
   }
 
   td {
