@@ -9,10 +9,18 @@
 
     <div ref="tabsAnchor" class="tabs-anchor" />
     <nav class="guide-tabs segmented" aria-label="攻略章節">
-      <button v-for="t in tabs" :key="t.id" type="button" :class="{ active: tab === t.id }" @click="selectTab(t.id, $event)">
-        <component :is="t.icon" :size="16" />{{ t.name }}
-      </button>
+      <template v-for="st in stages" :key="st.n">
+        <span class="tab-stage" :class="{ active: curTab.stage === st.n }"><b>{{ st.n }}</b>{{ st.name }}</span>
+        <button v-for="t in tabsOf(st.n)" :key="t.id" type="button" :class="{ active: tab === t.id }" @click="selectTab(t.id, $event)">
+          <component :is="t.icon" :size="16" />{{ t.name }}
+        </button>
+      </template>
     </nav>
+
+    <div class="chapter-bar">
+      <span class="cb-stage">第 {{ curTab.stage }} 階・{{ stages[curTab.stage - 1].name }}</span>
+      <span class="cb-desc">{{ curTab.desc }}</span>
+    </div>
 
     <!-- 開始之前 -->
     <template v-if="tab === 'start'">
@@ -626,6 +634,17 @@
       <p class="source-note compact">不採集方案參考國服玩家「6.4 無人島全自動 一點不挖」方案（以國際服 6.4 的遠征資料計算，作者也說明不確定是否為最佳解）。實際收益會因每週需求而不同，建議搭配排班表使用。</p>
     </template>
 
+    <nav class="chapter-nav" aria-label="上一章、下一章">
+      <button v-if="prevTab" type="button" class="cn-btn prev" @click="selectTab(prevTab.id)">
+        <small>上一章</small><span><ArrowLeft :size="16" />{{ prevTab.name }}</span>
+      </button>
+      <span class="cn-gap" />
+      <button v-if="nextTab" type="button" class="cn-btn next" @click="selectTab(nextTab.id)">
+        <small>下一章<template v-if="nextTab.stage !== curTab.stage">・進入第 {{ nextTab.stage }} 階</template></small>
+        <span>{{ nextTab.name }}<ArrowRight :size="16" /></span>
+      </button>
+    </nav>
+
     <p class="source-note">
       等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理與「基礎內容」的遊戲畫面截圖來自 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>（原為簡體中文版畫面，圖上文字已改為繁中服用語）；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
     </p>
@@ -635,7 +654,7 @@
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from "vue-facing-decorator";
 import { userRank } from "@/model/rankLock";
-import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Gift, Lock } from "lucide-vue-next";
+import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Gift, Lock, ArrowLeft } from "lucide-vue-next";
 import ShopData from "@/data/islandShop.json";
 
 interface ShopItem { item: number; name: string; icon: number; cat: string; count: number; blue: number | null; green: number | null; rank?: number | null }
@@ -671,7 +690,7 @@ import "@/assets/items.css";
 import { Island, ToolRanks, type Building, type Animal } from "@/model/island";
 
 @Component({
-  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Lock, MjiBox },
+  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Lock, MjiBox, ArrowLeft },
 })
 export default class GuideView extends Vue {
   @Prop({ default: null })
@@ -814,18 +833,40 @@ export default class GuideView extends Vue {
       window.setTimeout(() => { if (this.flashKey === b.key) this.flashKey = ""; }, 2200);
     });
   }
-  tabs = [
-    { id: "start", name: "開始之前", icon: Compass },
-    { id: "basics", name: "基礎內容", icon: BookOpen },
-    { id: "tutorial", name: "新手指引", icon: ListChecks },
-    { id: "rank", name: "等級與解鎖", icon: TrendingUp },
-    { id: "levelup", name: "升級指引", icon: Rocket },
-    { id: "farm", name: "種植與畜牧", icon: Sprout },
-    { id: "build", name: "建築材料", icon: Home },
-    { id: "landmark", name: "地標", icon: Landmark },
-    { id: "expedition", name: "遠征探索", icon: Ship },
-    { id: "shop", name: "兌換獎勵", icon: Gift },
+  stages = [
+    { n: 1, name: "入門" },
+    { n: 2, name: "升級" },
+    { n: 3, name: "進階" },
   ];
+  tabs = [
+    { id: "start", stage: 1, name: "開始之前", icon: Compass, desc: "還沒去過無人島：先接任務、了解怎麼前往島上。" },
+    { id: "tutorial", stage: 1, name: "新手指引", icon: ListChecks, desc: "剛到島上：照著完成新手任務，蓋出第一棟木屋、開拓耕地。" },
+    { id: "basics", stage: 1, name: "基礎內容", icon: BookOpen, desc: "新手任務做完後：開拓管理視窗、經驗值、貨幣與工坊售價等基本規則。" },
+    { id: "levelup", stage: 2, name: "升級指引", icon: Rocket, desc: "開始升級：每個階段該做什麼、優先蓋哪些建築。" },
+    { id: "farm", stage: 2, name: "種植與畜牧", icon: Sprout, desc: "耕地與牧場開放後（開拓等級 2 起）：每個等級建議種什麼、養什麼。" },
+    { id: "build", stage: 2, name: "建築材料", icon: Home, desc: "要擴建或改建時查：每棟建築需要的材料。" },
+    { id: "rank", stage: 2, name: "等級與解鎖", icon: TrendingUp, desc: "查表用：每個開拓等級需要的經驗值、解鎖內容與獎勵。" },
+    { id: "expedition", stage: 3, name: "遠征探索", icon: Ship, desc: "開拓等級 5 起：派遣探索帶回素材，以及完全不採集的方案。" },
+    { id: "landmark", stage: 3, name: "地標", icon: Landmark, desc: "中後期：地標可以提高工坊氣勢上限，這裡有建造許可證的取得方法。" },
+    { id: "shop", stage: 3, name: "兌換獎勵", icon: Gift, desc: "累積青船幣與票據後：可以兌換的坐騎、寵物、服裝等獎勵。" },
+  ];
+
+  tabsOf(n: number) {
+    return this.tabs.filter(x => x.stage === n);
+  }
+
+  get tabIndex() {
+    return Math.max(0, this.tabs.findIndex(x => x.id === this.tab));
+  }
+  get curTab() {
+    return this.tabs[this.tabIndex];
+  }
+  get prevTab() {
+    return this.tabs[this.tabIndex - 1];
+  }
+  get nextTab() {
+    return this.tabs[this.tabIndex + 1];
+  }
 
   shopCats = ["全部", ...ShopCatOrder.filter(c => Shop.some(s => s.cat === c))];
   shopCat = "全部";
@@ -894,13 +935,21 @@ export default class GuideView extends Vue {
 
   selectTab(id: string, evt?: Event) {
     this.tab = id;
-    const btn = evt?.currentTarget as HTMLElement | undefined;
+    const btn = (evt?.currentTarget as HTMLElement | undefined)
+      ?? (document.querySelector(".guide-tabs button.active") as HTMLElement | null) ?? undefined;
+    if (!evt) {
+      this.$nextTick(() => {
+        const b = document.querySelector(".guide-tabs button.active") as HTMLElement | null;
+        const bar = b?.parentElement;
+        if (b && bar) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+      });
+    }
     const bar = btn?.parentElement;
     // 只橫向捲動分頁列，避免整頁跟著跳
     if (btn && bar) bar.scrollTo({ left: btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
-    // 分頁列已經黏在上方時，切換章節後回到章節開頭
+    // 分頁列已經黏在上方時（或從頁尾按下一章），切換章節後回到章節開頭
     const anchor = this.$refs.tabsAnchor as HTMLElement | undefined;
-    if (anchor && anchor.getBoundingClientRect().top < 0) {
+    if (anchor && (anchor.getBoundingClientRect().top < 0 || !evt)) {
       const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 0;
       const mobile = window.matchMedia("(max-width: 767px)").matches;
       window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - (mobile ? offset : 0) });
@@ -1032,13 +1081,111 @@ export default class GuideView extends Vue {
   backdrop-filter: blur(10px);
   box-shadow: 0 0 0 8px var(--bg), 0 6px 14px -8px rgba(0, 0, 0, 0.25);
 
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+
   button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    flex: none;
+    gap: 5px;
     min-height: 40px;
-    padding: 0 16px;
+    padding: 0 9px;
     font-size: var(--fs-md);
+    white-space: nowrap;
+  }
+}
+
+
+/* 章節分階段 */
+.guide-tabs .tab-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 0 6px 0 12px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-3);
+  white-space: nowrap;
+
+  &:not(:first-child) {
+    margin-left: 6px;
+    border-left: 1px solid var(--border);
+  }
+
+  b {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    font-size: 11px;
+  }
+
+  &.active { color: var(--accent-text); }
+}
+
+.chapter-bar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft, var(--surface-2));
+  font-size: var(--fs-md);
+
+  .cb-stage {
+    font-weight: 700;
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+  .cb-desc { color: var(--text-2); }
+}
+
+.chapter-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 28px 0 8px;
+
+  .cn-gap { flex: 1; }
+}
+
+.cn-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+
+  &:hover { border-color: var(--accent); }
+  small { font-size: var(--fs-sm); color: var(--text-3); }
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  &.prev { text-align: left; align-items: flex-start; }
+  &.next {
+    text-align: right;
+    align-items: flex-end;
+    border-color: var(--accent);
+    span { color: var(--accent-text); }
   }
 }
 
@@ -2682,6 +2829,9 @@ export default class GuideView extends Vue {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .chapter-nav { gap: 8px; }
+  .cn-btn { min-width: 0; flex: 1; padding: 10px 12px; }
+  .cn-btn span { font-size: 15px; }
   /* 手機：章節分頁改成一排左右滑動，固定在頂部列下方 */
   .guide-tabs {
     top: var(--topbar-h);
