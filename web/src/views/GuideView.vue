@@ -22,22 +22,25 @@
       </header>
       <ol class="step-cards">
         <li class="card step-card">
-          <span class="step-no">1</span>
           <img :src="guideIcon(61411)" alt="無人島開拓記任務" class="step-img">
-          <h3>接任務</h3>
-          <p>完成 6.0 主線劇情後，在<strong>舊薩雷安</strong>接受任務<strong>「出發！前往無人島！」</strong>。</p>
+          <div class="step-body">
+            <h3><span class="step-no">1</span>接任務</h3>
+            <p>完成 6.0 主線劇情後，在<strong>舊薩雷安</strong>接受任務<strong>「出發！前往無人島！」</strong>。</p>
+          </div>
         </li>
         <li class="card step-card">
-          <span class="step-no">2</span>
           <img :src="guideIcon(60456)" alt="渡船" class="step-img">
-          <h3>找擺渡員</h3>
-          <p>到<strong>拉諾西亞低地・莫拉比造船廠</strong>找<strong>無人島擺渡員 巴爾丁</strong>，之後隨時可以找他上島。</p>
+          <div class="step-body">
+            <h3><span class="step-no">2</span>找擺渡員</h3>
+            <p>到<strong>拉諾西亞低地・莫拉比造船廠</strong>找<strong>無人島擺渡員 巴爾丁</strong>，之後隨時可以找他上島。</p>
+          </div>
         </li>
         <li class="card step-card">
-          <span class="step-no">3</span>
           <img :src="guideIcon(60446)" alt="等級提升" class="step-img">
-          <h3>升開拓等級</h3>
-          <p>所有進度都看<strong>開拓等級</strong>，和能工巧匠、大地使者的職業等級無關。</p>
+          <div class="step-body">
+            <h3><span class="step-no">3</span>升開拓等級</h3>
+            <p>所有進度都看<strong>開拓等級</strong>，和能工巧匠、大地使者的職業等級無關。</p>
+          </div>
         </li>
       </ol>
 
@@ -839,30 +842,47 @@ export default class GuideView extends Vue {
 
 .step-card {
   position: relative;
-  padding: 22px 22px 20px !important;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px !important;
+
+  .step-img {
+    width: 40px;
+    height: 40px;
+    margin: 2px 0 0;
+    flex: none;
+  }
+
+  .step-body {
+    min-width: 0;
+  }
 
   .step-no {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
     border-radius: 50%;
     background: var(--accent);
     color: #fff;
-    font-size: 19px;
+    font-size: 13px;
     font-weight: 800;
+    vertical-align: 2px;
   }
 
   h3 {
-    margin-top: 12px;
-    font-size: 19px;
+    margin: 0;
+    font-size: 17px;
   }
 
   p {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     color: var(--text-2);
-    line-height: 1.75;
+    font-size: 14px;
+    line-height: 1.6;
   }
 }
 
