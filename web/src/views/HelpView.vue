@@ -1,40 +1,78 @@
 <template>
   <div class="page help-page">
     <div class="page-header">
-      <div>
+      <div class="title-inline">
         <h1>使用說明</h1>
-        <p class="subtitle">每個功能都只要幾個步驟。</p>
+        <p class="subtitle">照順序看：先排好第一週，再學怎麼調整，最後是開拓輔助工具。</p>
       </div>
     </div>
 
-    <section class="card quick">
-      <h2 class="quick-title">三步驟開始使用</h2>
-      <ol class="quick-steps">
-        <li>
-          <span class="q-num">1</span>
-          <div>
-            <h3>確認工坊設定</h3>
-            <p>到<RouterLink to="/setting">設定</RouterLink>確認開拓等級、工坊等級與工坊數量。預設為全部滿級。等級設錯會排到做不出來的產品，或算錯收益。</p>
-          </div>
-        </li>
-        <li>
-          <span class="q-num">2</span>
-          <div>
-            <h3>需求趨勢會自動套用</h3>
-            <p>每週二 16:00（台北時間）重置後，<RouterLink to="/pred">需求與趨勢</RouterLink>會自動換成本週的內建趨勢。</p>
-          </div>
-        </li>
-        <li>
-          <span class="q-num">3</span>
-          <div>
-            <h3>一鍵排班</h3>
-            <p>到<RouterLink to="/plan">排班表</RouterLink>按「一鍵排班」，幾秒內排好整週；按「兩週一起排」會用下週的內建趨勢再排一份下週的。點任何一天可以看其他推薦組合並手動調整。</p>
+    <nav class="lv-tabs" aria-label="學習階段">
+      <button
+        v-for="(lv, li) in levels"
+        :key="lv.key"
+        type="button"
+        class="lv-tab"
+        :class="{ active: cur === li, done: li < cur }"
+        @click="go(li)"
+      >
+        <span class="lv-num">{{ li + 1 }}</span>
+        <span class="lv-text">
+          <strong>{{ lv.name }}</strong>
+          <small>{{ lv.hint }}</small>
+        </span>
+      </button>
+    </nav>
+
+    <section class="card lv-card">
+      <p class="lv-intro">{{ level.intro }}</p>
+      <ol class="lv-steps">
+        <li v-for="(s, si) in level.steps" :key="si">
+          <span class="q-num">{{ si + 1 }}</span>
+          <div class="lv-body">
+            <h3>{{ s.title }}</h3>
+            <p v-for="(tx, ti) in s.text" :key="ti">{{ tx }}</p>
+
+            <ul v-if="s.legend" class="legend">
+              <li v-for="(lg, gi) in s.legend" :key="gi">
+                <span class="lg-key">
+                  <icon v-if="lg.pop" :class="'mji mji-popular-' + lg.pop" class="lg-ic" />
+                  <MjiBox v-else-if="lg.box !== undefined" :count="lg.box" class="lg-box" />
+                  <template v-else>{{ lg.key }}</template>
+                </span>
+                <span>{{ lg.text }}</span>
+              </li>
+            </ul>
+
+            <RouterLink v-if="s.to" :to="s.to" class="go-link">
+              {{ s.toLabel }}<ArrowRight :size="15" />
+            </RouterLink>
           </div>
         </li>
       </ol>
-      <p class="quick-note muted">排班表與設定只存在這個瀏覽器；換電腦或清除瀏覽資料就會不見。</p>
+
+      <details v-if="level.terms" class="terms">
+        <summary>看不懂的名詞</summary>
+        <dl>
+          <template v-for="tm in level.terms" :key="tm[0]">
+            <dt>{{ tm[0] }}</dt>
+            <dd>{{ tm[1] }}</dd>
+          </template>
+        </dl>
+      </details>
+
+      <div class="lv-foot">
+        <button v-if="cur > 0" class="btn btn-ghost" type="button" @click="go(cur - 1)">
+          <ArrowLeft :size="16" />上一階：{{ levels[cur - 1].name }}
+        </button>
+        <span class="spacer" />
+        <button v-if="cur < levels.length - 1" class="btn btn-primary" type="button" @click="go(cur + 1)">
+          下一階：{{ levels[cur + 1].name }}<ArrowRight :size="16" />
+        </button>
+      </div>
     </section>
 
+    <h2 class="all-title">所有功能</h2>
     <div class="feature-grid">
       <RouterLink to="/plan" class="card feature">
         <CalendarDays :size="20" />
@@ -59,30 +97,27 @@
       <RouterLink to="/map" class="card feature">
         <MapIcon :size="20" />
         <strong>採集地圖</strong>
-        <span>素材的採集範圍、工具與動物位置</span>
+        <span>素材的採集範圍、工具與採集路線</span>
       </RouterLink>
       <RouterLink to="/guide" class="card feature">
         <Compass :size="20" />
         <strong>開拓攻略</strong>
-        <span>開拓等級、建築材料與遠征探索</span>
+        <span>開拓等級、建築、牧場方案與遠征探索</span>
       </RouterLink>
-      <button type="button" class="card feature" @click="$router.push('/plan')">
-        <Cat :size="20" />
-        <strong>貓耳小員的請求</strong>
-        <span>貼上遊戲截圖自動辨識請求產品</span>
-      </button>
       <RouterLink to="/setting" class="card feature">
         <SettingsIcon :size="20" />
         <strong>設定</strong>
         <span>開拓等級、工坊數量、外觀與排班計算方式</span>
       </RouterLink>
     </div>
-
+    <p class="quick-note muted">排班表與設定只存在這個瀏覽器；換電腦或清除瀏覽資料就會不見。</p>
   </div>
 </template>
 
 <script lang="ts">
-import { CalendarDays, TrendingUp, Calculator, Cat, PawPrint, Map as MapIcon, Compass, Settings as SettingsIcon } from "lucide-vue-next";
+import { CalendarDays, TrendingUp, Calculator, Cat, PawPrint, Map as MapIcon, Compass, Settings as SettingsIcon, ArrowRight, ArrowLeft } from "lucide-vue-next";
+import MjiBox from "@/components/MjiBox.vue";
+import { HelpLevels } from "@/model/helpContent";
 import Close from "@/components/Close.vue";
 import Step from "@/components/Step.vue";
 import Steps from "@/components/Steps.vue";
@@ -94,12 +129,30 @@ import { Component, Prop, Vue } from "vue-facing-decorator";
     StepsComp: Steps,
     Step: Step,
     Close: Close,
-    CalendarDays, TrendingUp, Calculator, Cat, PawPrint, MapIcon, Compass, SettingsIcon,
+    CalendarDays, TrendingUp, Calculator, Cat, PawPrint, MapIcon, Compass, SettingsIcon, ArrowRight, ArrowLeft, MjiBox,
   }
 })
 export default class TemplateView extends Vue {
   @Prop()
   solver!: SolverProxy;
+
+  levels = HelpLevels;
+  cur = 0;
+
+  created() {
+    const q = Number(this.$route.query.lv);
+    if (q >= 1 && q <= HelpLevels.length) this.cur = q - 1;
+  }
+
+  get level() {
+    return this.levels[this.cur];
+  }
+
+  go(i: number) {
+    this.cur = i;
+    this.$router.replace({ query: { lv: String(i + 1) } });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   get year() {
     return new Date().getFullYear();
@@ -123,6 +176,151 @@ export default class TemplateView extends Vue {
     margin-bottom: 4px;
   }
 }
+
+
+.lv-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lv-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+
+  &:hover { border-color: var(--accent); }
+
+  .lv-num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    font-weight: 700;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .lv-text { display: flex; flex-direction: column; min-width: 0; }
+  strong { font-size: 15px; }
+  small { font-size: var(--fs-sm); color: var(--text-3); }
+
+  &.done .lv-num { border-color: var(--accent); color: var(--accent-text); }
+  &.active {
+    border-color: var(--accent);
+    background: var(--accent-soft, var(--surface));
+    .lv-num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  }
+}
+
+.lv-card { padding: 22px !important; }
+
+.lv-intro {
+  margin: 0 0 16px;
+  color: var(--text-2);
+}
+
+.lv-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  > li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  > li:first-child { border-top: none; padding-top: 0; }
+
+  h3 { font-size: 16px; margin: 2px 0 4px; }
+  p { margin: 2px 0; color: var(--text-2); line-height: 1.7; max-width: 78ch; }
+}
+
+.lv-body { flex: 1; min-width: 0; }
+
+.legend {
+  list-style: none;
+  margin: 8px 0 2px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(127,127,127,.08));
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+
+  li { display: flex; align-items: center; gap: 10px; }
+}
+
+.lg-key {
+  flex: none;
+  min-width: 92px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--text);
+}
+
+icon.lg-ic { --scale: .5 !important; }
+.lg-box :deep(icon.mji) { --scale: .55; }
+
+.go-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.terms {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  summary { cursor: pointer; font-weight: 600; }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 10px 0 2px;
+    font-size: var(--fs-sm);
+  }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--text-2); }
+}
+
+.lv-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  .spacer { flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+.all-title { font-size: 17px; margin: 8px 0 0; }
 
 .quick-title {
   font-size: 18px;
@@ -253,5 +451,15 @@ button.sched {
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .lv-tabs { gap: 6px; }
+  .lv-tab { padding: 8px; gap: 6px; flex-direction: column; text-align: center; }
+  .lv-tab small { display: none; }
+  .lv-tab strong { font-size: 14px; }
+  .legend li { flex-direction: column; align-items: flex-start; gap: 0; }
+  .lg-key { min-width: 0; }
+  .lv-steps > li { gap: 10px; }
+  .lv-card { padding: 16px !important; }
+  .terms dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .terms dd { margin-bottom: 6px; }
 }
 </style>

@@ -49,6 +49,12 @@
         </li>
       </ol>
 
+      <p class="ob-more muted">
+        第一次玩無人島？
+        <RouterLink to="/help" @click="$emit('close')">使用說明</RouterLink>
+        依新手、進階、開拓輔助三個階段，一步步介紹每個功能。
+      </p>
+
       <div class="ob-foot">
         <button class="btn btn-ghost" type="button" @click="$emit('close')">之後再說</button>
         <button class="btn btn-primary btn-lg" type="button" @click="start">
@@ -184,6 +190,12 @@ export default class Onboarding extends Vue {
     input {
       width: 100%;
     }
+  }
+
+  .ob-more {
+    margin: 16px 0 0;
+    font-size: var(--fs-sm);
+    a { color: var(--accent-text); font-weight: 600; }
   }
 
   .ob-foot {
