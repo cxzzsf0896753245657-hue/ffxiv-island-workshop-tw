@@ -487,6 +487,7 @@ export default class App extends Vue {
 
 /* ---------- 主內容 ---------- */
 .main {
+  position: relative;
   margin-left: var(--sidebar-w);
   min-height: 100vh;
   display: flex;
@@ -500,13 +501,21 @@ export default class App extends Vue {
 }
 
 /* 右上角：回報、贊助 */
+/* 跟頁面大標題同一排 */
 .top-links {
-  position: relative;
+  position: absolute;
+  top: 32px;
+  right: clamp(16px, 2vw, 32px);
   z-index: 50;
   display: flex;
   justify-content: flex-end;
-  padding: 12px clamp(16px, 2vw, 32px) 0;
-  margin-bottom: -16px;
+}
+
+/* 標題那一排留空間給右上角按鈕 */
+@media (min-width: 569px) {
+  .body .page-header {
+    padding-right: 230px;
+  }
 }
 
 .body-loading {
