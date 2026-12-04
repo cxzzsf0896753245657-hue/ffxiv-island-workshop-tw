@@ -652,6 +652,18 @@ icon.blue-coin {
   font-size: var(--fs-md);
 }
 
+/* 標題與說明同一行：說明接在標題後方 */
+.page-header .title-inline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.page-header .title-inline .subtitle {
+  margin: 0;
+}
+
 .page-actions {
   display: flex;
   flex-wrap: wrap;

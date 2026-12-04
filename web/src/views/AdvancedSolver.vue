@@ -1,7 +1,7 @@
 <template>
   <div class="page solver-page">
     <div class="page-header">
-      <div>
+      <div class="title-inline">
         <h1>單日排班</h1>
         <p class="subtitle">設定某一天的條件，列出收益最高的工坊佇列組合。</p>
       </div>
