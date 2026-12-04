@@ -811,7 +811,9 @@ export default class GuideView extends Vue {
         n,
         alt: ps.alts?.[id] ? Island.animals.find(x => x.id === ps.alts![id]) : undefined,
       }))
-      .filter(r => r.a);
+      .filter(r => r.a)
+      // 依體型（小→大），同體型再依名字排序
+      .sort((x, y) => x.a.size - y.a.size || x.a.name.localeCompare(y.a.name, "zh-Hant"));
   }
 
   canCatchAt(a: Animal) {
