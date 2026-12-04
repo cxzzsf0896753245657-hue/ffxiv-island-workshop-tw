@@ -26,12 +26,8 @@
         <a class="sl-item" :href="ganknow" target="_blank" rel="noopener">
           <Fish :size="16" />用 Ganknow 贊助<span class="sl-end" aria-hidden="true">↗</span>
         </a>
-        <button type="button" class="sl-item sl-jko" :aria-expanded="showQr" @click="showQr = !showQr">
-          <span class="sl-jko-ico" aria-hidden="true">街</span>街口支付<ChevronDown :size="15" class="sl-end sl-caret" />
-        </button>
-        <div v-if="showQr" class="sl-qr">
-          <div class="sl-qr-t">街口支付</div>
-          <img :src="qr" width="208" height="208" alt="街口支付 QR Code">
+        <div class="sl-item sl-pending">
+          <Hourglass :size="16" />傳送門審核中
         </div>
       </div>
     </div>
@@ -40,21 +36,18 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from "vue-facing-decorator";
-import { Megaphone, Fish, ChevronDown } from "lucide-vue-next";
-import JkoQr from "@/assets/jkopay-qr.png";
+import { Megaphone, Fish, Hourglass } from "lucide-vue-next";
 
 export const ContactMail = "cxzzsf0896753245657@gmail.com";
 
 @Component({
-  components: { Megaphone, Fish, ChevronDown },
+  components: { Megaphone, Fish, Hourglass },
 })
 export default class SiteLinks extends Vue {
   @Prop({ default: false })
   compact!: boolean;
 
   open = false;
-  showQr = false;
-  qr = JkoQr;
   ganknow = "https://ganknow.com/cxz089675/tip";
 
   get reportHref() {
@@ -65,7 +58,6 @@ export default class SiteLinks extends Vue {
 
   toggle(force?: boolean) {
     this.open = force ?? !this.open;
-    if (!this.open) this.showQr = false;
   }
 
   onDoc(e: Event) {
@@ -187,52 +179,14 @@ export default class SiteLinks extends Vue {
   }
 }
 
-.sl-jko {
-  &:hover,
-  &[aria-expanded="true"] {
-    border-color: #c8102e;
-    color: inherit;
+.sl-pending {
+  cursor: default;
+  color: var(--text-3);
+  border-style: dashed;
+
+  &:hover {
+    border-color: var(--border);
+    color: var(--text-3);
   }
-
-  &[aria-expanded="true"] .sl-caret {
-    transform: rotate(180deg);
-  }
-}
-
-.sl-jko-ico {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  background: #c8102e;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.sl-qr {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 10px 12px;
-  border-radius: 10px;
-  background: #fff;
-
-  img {
-    display: block;
-    width: 208px;
-    height: 208px;
-    image-rendering: pixelated;
-  }
-}
-
-.sl-qr-t {
-  font-size: 15px;
-  font-weight: 800;
-  color: #c8102e;
-  letter-spacing: 1px;
 }
 </style>
