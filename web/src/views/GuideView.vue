@@ -1371,8 +1371,8 @@ export default class GuideView extends Vue {
 .unlock-list {
   margin: 0 0 6px;
   padding-left: 18px;
-  line-height: 1.65;
-  font-size: var(--fs-sm);
+  line-height: 1.7;
+  font-size: 15px;
   color: var(--text);
 }
 
@@ -1486,6 +1486,16 @@ export default class GuideView extends Vue {
   color: var(--text-2);
 }
 
+.rank-table .badge {
+  font-size: 14px !important;
+  padding: 3px 9px !important;
+}
+
+.rank-table .badge img {
+  width: 20px;
+  height: 20px;
+}
+
 .rank-table tr.row-locked td {
   opacity: 0.5;
   filter: grayscale(1);
@@ -1595,7 +1605,7 @@ export default class GuideView extends Vue {
 }
 
 .rr-kind {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 6px;
@@ -1609,8 +1619,9 @@ export default class GuideView extends Vue {
 
 .rr-cond {
   margin: 4px 0 6px;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
 }
 
 .rr-items {
@@ -1626,7 +1637,7 @@ export default class GuideView extends Vue {
   padding: 3px 8px 3px 3px;
   border-radius: 8px;
   background: var(--surface, rgba(255, 255, 255, .7));
-  font-size: 13px;
+  font-size: 14px;
 
   img {
     width: 28px;
