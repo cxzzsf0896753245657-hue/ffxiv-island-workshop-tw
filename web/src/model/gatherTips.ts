@@ -4,7 +4,7 @@
  * 文字為重新整理的摘要，「一圈收穫」是原作者實測的大約數量。
  */
 
-export const GatherTips: { title: string; text: string }[] = [
+export const GatherTips: { title: string; text: string; macro?: string }[] = [
   {
     title: "敲 11 下就會重生",
     text: "同一區的採集點敲到第 11 下時，第一個敲掉的點會重新長出來。挑 11 個點以上、能繞成一圈的路線，就能一直循環採下去（原作者稱為「封環」）。",
@@ -12,6 +12,7 @@ export const GatherTips: { title: string; text: string }[] = [
   {
     title: "用巨集自動走向採集點",
     text: "做一個巨集依序執行 /targetnpc、/lockon、/automove，會自動選取畫面中最近的採集點並走過去，再按確定鍵採集。路線是直線，偶爾要用方向鍵修正面向。",
+    macro: "/targetnpc\n/lockon\n/automove\n/ac 衝刺",
   },
   {
     title: "加速技能別每點都放",

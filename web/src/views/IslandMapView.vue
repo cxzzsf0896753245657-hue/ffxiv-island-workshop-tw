@@ -144,6 +144,12 @@
         <div v-for="tip in tips" :key="tip.title" class="gt-item">
           <strong>{{ tip.title }}</strong>
           <p>{{ tip.text }}</p>
+          <div v-if="tip.macro" class="gt-macro">
+            <pre>{{ tip.macro }}</pre>
+            <button type="button" class="btn btn-sm" :class="{ 'btn-primary': copied !== tip.title }" @click="copyMacro(tip)">
+              <Check v-if="copied === tip.title" :size="15" /><Copy v-else :size="15" />{{ copied === tip.title ? '已複製' : '複製巨集' }}
+            </button>
+          </div>
         </div>
       </div>
       <p class="source-note compact">巴哈姆特 FF14 板 Leeslet〈<a :href="tipsSource" target="_blank" rel="noopener">無人島材料採集攻略</a>〉，選素材時顯示的採集路線也來自這篇。</p>
@@ -155,7 +161,7 @@
 import { GatherTips, GatherRoutes, GatherTipsSource } from "@/model/gatherTips";
 import { Component, Prop, Vue } from "vue-facing-decorator";
 import { userRank, animalRank } from "@/model/rankLock";
-import { Pickaxe, PawPrint, Search, Lock } from "lucide-vue-next";
+import { Pickaxe, PawPrint, Search, Lock, Copy, Check } from "lucide-vue-next";
 import "@/assets/items.css";
 import IslandMap, { type MapPin } from "@/components/IslandMap.vue";
 import { guideIcon, toolIcon } from "@/model/guideIcons";
@@ -169,7 +175,7 @@ function loadGroupBy(): "rank" | "tool" {
 const TOOL_ORDER = ["空手", "開拓用石斧", "開拓用石錘", "開拓用銅鏟", "開拓用銅鐮", "開拓用青銅魚叉", "開拓用十字鎬", "開拓用鐵斧", "開拓用鋼錘", "開拓用秘銀十字鎬", "開拓用鑿子"];
 
 @Component({
-  components: { Pickaxe, PawPrint, Search, Lock, IslandMap },
+  components: { Pickaxe, PawPrint, Search, Lock, Copy, Check, IslandMap },
 })
 export default class IslandMapView extends Vue {
   @Prop({ default: null })
@@ -180,6 +186,26 @@ export default class IslandMapView extends Vue {
   }
 
   animalRank = animalRank;
+  copied = "";
+
+  /** 複製巨集到剪貼簿；不支援 Clipboard API 時改用選取文字複製 */
+  async copyMacro(tip: { title: string; macro?: string }) {
+    const text = tip.macro ?? "";
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch { /* 無法複製時至少保留畫面上的文字 */ }
+      ta.remove();
+    }
+    this.copied = tip.title;
+    window.setTimeout(() => { if (this.copied === tip.title) this.copied = ""; }, 2000);
+  }
 
   layer: "gather" | "animal" = "gather";
   keyword = "";
@@ -340,6 +366,33 @@ export default class IslandMapView extends Vue {
   h2 {
     margin: 0 0 12px;
     font-size: 18px;
+  }
+}
+
+.gt-macro {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+
+  pre {
+    flex: 1;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font: 600 13px / 1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color: var(--text);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
 }
 
