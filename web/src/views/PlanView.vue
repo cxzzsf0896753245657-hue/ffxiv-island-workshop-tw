@@ -1,27 +1,27 @@
 <template>
   <div class="plan-view page">
     <div class="page-header">
-      <div>
+      <div class="title-inline">
         <h1>排班表</h1>
-        <p class="subtitle">
-          使用第 {{ solver.week + 1 }} 週的需求趨勢計算
-          <RouterLink to="/pred" class="subtle-link">檢查趨勢</RouterLink>
-        </p>
+        <RouterLink to="/pred" class="trend-chip" title="檢查這週的需求趨勢">
+          <TrendingUp :size="15" />使用第 {{ solver.week + 1 }} 週需求趨勢<span class="tc-go">檢查</span>
+        </RouterLink>
       </div>
-      <div class="page-actions">
-        <button class="btn btn-ghost" type="button" title="依貓耳小員的請求排班" @click="isSolveFavor = true">
-          <Cat :size="18" /><span class="hide-xs">貓耳小員的請求</span><span class="show-xs">貓耳請求</span>
-        </button>
-        <button class="btn btn-ghost" type="button" title="建立空白排班表自己排" @click="createPlan">
-          <Plus :size="18" />空白排班表
-        </button>
-        <button class="btn btn-ghost" type="button" title="本週與下週各排一份" @click="createPlanFromSolve(2)">
-          <CalendarRange :size="18" />兩週一起排
-        </button>
-        <button class="btn btn-primary" type="button" @click="createPlanFromSolve(1)">
-          <Sparkles :size="18" />一鍵排班
-        </button>
-      </div>
+    </div>
+    <div class="plan-toolbar">
+      <button class="btn btn-primary" type="button" @click="createPlanFromSolve(1)">
+        <Sparkles :size="18" />一鍵排班
+      </button>
+      <button class="btn btn-ghost" type="button" title="本週與下週各排一份" @click="createPlanFromSolve(2)">
+        <CalendarRange :size="18" />兩週一起排
+      </button>
+      <span class="tb-sep" />
+      <button class="btn btn-ghost" type="button" title="依貓耳小員的請求排班" @click="isSolveFavor = true">
+        <Cat :size="18" /><span class="hide-xs">貓耳小員的請求</span><span class="show-xs">貓耳請求</span>
+      </button>
+      <button class="btn btn-ghost" type="button" title="建立空白排班表自己排" @click="createPlan">
+        <Plus :size="18" />空白排班表
+      </button>
     </div>
     <popup
       v-show="solverDialog"
@@ -214,7 +214,7 @@ import Dialog from "@/components/Dialog.vue";
 import LoadingSpinner from "@/components/LoadingSpinner.vue";
 import ItemSelection from "@/components/ItemSelection.vue";
 import { CraftworkData } from "@/data/data";
-import { Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download, ImageUp, ListChecks } from "lucide-vue-next";
+import { Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download, ImageUp, ListChecks, TrendingUp } from "lucide-vue-next";
 import FavorScan from "@/components/FavorScan.vue";
 import { favorNum } from "@/model/favorScan";
 @Component({
@@ -225,7 +225,7 @@ import { favorNum } from "@/model/favorScan";
     Popup: Dialog,
     Loading: LoadingSpinner,
     ItemSelection: ItemSelection,
-    Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download, ImageUp, ListChecks,
+    Plus, Sparkles, Cat, CalendarDays, CalendarRange, Loader, Download, ImageUp, ListChecks, TrendingUp,
     FavorScan,
   }
 })
@@ -992,12 +992,71 @@ class WorkerPlan {
   .solver {
     height: 88vh;
   }
-  .plan-view .page-actions {
-    width: 100%;
+  .plan-view .plan-toolbar {
+    padding: 6px;
+    gap: 4px;
 
-    .btn-primary {
-      flex: 1;
-    }
+    .btn-primary { flex: 1 1 100%; }
+    .tb-sep { display: none; }
+    .btn-ghost { flex: 1; }
+  }
+}
+
+/* ---------- 頁面標題區 ---------- */
+.plan-view .page-header {
+  margin-bottom: 14px;
+}
+
+.plan-view .trend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur) var(--ease);
+
+  svg { color: var(--accent-text); }
+
+  .tc-go {
+    margin-left: 2px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent-soft-text, var(--accent-text));
+    font-size: var(--fs-xs);
+  }
+
+  &:hover { border-color: var(--accent); }
+}
+
+/* 操作列：主要按鈕放最前面 */
+.plan-view .plan-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { padding-left: 20px; padding-right: 22px; }
+
+  .tb-sep {
+    width: 1px;
+    height: 24px;
+    margin: 0 6px;
+    background: var(--border);
   }
 }
 </style>
