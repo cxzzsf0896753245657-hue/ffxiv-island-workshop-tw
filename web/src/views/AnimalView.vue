@@ -95,10 +95,9 @@
             </label>
           </div>
         </div>
-        <p class="muted pc-desc">
-          每隻動物每天吃一份飼料，飼料種類在下方「牧場現有動物」逐種設定。
-          <template v-if="pref.autoDeduct">下次扣除：<b>{{ nextResetText }}</b>（還有 {{ formatDuration(nextResetMs - now) }}）。網站沒開著時不會扣，下次打開會把錯過的天數一起補扣。</template>
-          <template v-else>開啟自動扣除後，會從下一次換日開始扣。</template>
+        <p class="muted pc-desc feed-desc">
+          每隻動物每天一份，種類在「牧場現有動物」設定。
+          <template v-if="pref.autoDeduct">下次扣除 <b>{{ nextResetText }}</b>（{{ formatDuration(nextResetMs - now) }} 後），沒開網站時下次打開補扣。</template>
         </p>
 
         <div v-if="feedAlerts.length" class="feed-alerts">
@@ -107,25 +106,20 @@
 
         <div class="feed-grid">
           <div v-for="f in feeds" :key="f.key" class="feed-item" :class="{ low: need[f.key] > 0 && daysLeft(f.key) < 1, warn: need[f.key] > 0 && daysLeft(f.key) >= 1 && daysLeft(f.key) < 3 }">
-            <div class="fi-head">
-              <img :src="feedIcon(f.key)" alt="">
-              <div>
-                <strong>{{ f.name }}</strong>
-                <span class="muted">{{ f.effect }}</span>
-              </div>
+            <img class="fi-icon" :src="feedIcon(f.key)" alt="" :title="f.name + '：' + f.effect">
+            <div class="fi-text">
+              <strong :title="f.name + '：' + f.effect">{{ f.name.replace('無人島', '') }}</strong>
+              <span class="fi-meta">
+                每天 <b>{{ need[f.key] }}</b>
+                <template v-if="need[f.key] > 0">・夠 <b>{{ daysLeft(f.key) }}</b> 天</template>
+              </span>
             </div>
             <div class="fi-stock">
-              <span class="mini-label">庫存</span>
               <div class="stock-input">
                 <button type="button" aria-label="減少 10" @click="addStock(f.key, -10)">−10</button>
                 <input type="number" min="0" max="9999" :value="pref.stock[f.key]" :aria-label="f.name + ' 庫存'" @change="setStock(f.key, ($event.target as HTMLInputElement).value)">
                 <button type="button" aria-label="增加 10" @click="addStock(f.key, 10)">+10</button>
               </div>
-            </div>
-            <div class="fi-meta">
-              <span>每天用 <b>{{ need[f.key] }}</b> 個</span>
-              <span v-if="need[f.key] > 0">夠用 <b>{{ daysLeft(f.key) }}</b> 天</span>
-              <span v-else class="muted">目前沒有動物吃這種</span>
             </div>
           </div>
         </div>
@@ -791,9 +785,14 @@ export default class AnimalView extends Vue {
 
 .feed-card {
   margin-top: 18px;
-  padding: 18px 20px !important;
+  padding: 14px 18px !important;
+
+  .pc-head {
+    flex-wrap: wrap;
+  }
 
   h2 {
+    white-space: nowrap;
     margin: 0;
     font-size: 19px;
   }
@@ -848,18 +847,24 @@ export default class AnimalView extends Vue {
   }
 }
 
-.feed-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+.feed-desc {
+  margin: 4px 0 0 !important;
+  font-size: 13px !important;
 }
 
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 一種飼料一行：圖示、名稱與用量、庫存 */
 .feed-item {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -874,33 +879,29 @@ export default class AnimalView extends Vue {
   }
 }
 
-.fi-head {
+.fi-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.fi-text {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
 
-  img {
-    width: 40px;
-    height: 40px;
-    flex: none;
-  }
-
-  > div {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .muted {
-    font-size: var(--fs-xs);
+  strong {
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
 .fi-stock {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex: none;
 }
 
 .mini-label {
@@ -918,8 +919,8 @@ export default class AnimalView extends Vue {
   background: var(--surface);
 
   button {
-    height: 34px;
-    padding: 0 10px;
+    height: 30px;
+    padding: 0 8px;
     border: 0;
     background: var(--surface-2);
     color: var(--text);
@@ -928,13 +929,13 @@ export default class AnimalView extends Vue {
   }
 
   input {
-    width: 70px;
-    height: 34px;
+    width: 52px;
+    height: 30px;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     text-align: center;
-    font: 800 17px / 1 var(--font);
+    font: 800 15px / 1 var(--font);
     font-variant-numeric: tabular-nums;
     background: transparent;
     color: var(--text);
@@ -943,15 +944,12 @@ export default class AnimalView extends Vue {
 }
 
 .fi-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--fs-sm);
-  color: var(--text-2);
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
 
   b {
     color: var(--text);
-    font-size: var(--fs-md);
   }
 }
 
@@ -965,7 +963,7 @@ export default class AnimalView extends Vue {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: var(--fs-sm);
 }
 
@@ -1199,9 +1197,6 @@ export default class AnimalView extends Vue {
 }
 
 @media (max-width: 1100px) {
-  .feed-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .pasture-layout {
     grid-template-columns: minmax(0, 1fr);
   }
