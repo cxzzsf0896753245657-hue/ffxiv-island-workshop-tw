@@ -189,7 +189,6 @@
       <header class="sec-head">
         <h2>各等級的種植與畜牧建議</h2>
         <p>依這個開拓等級已經能做的海島產品，算出哪些作物和畜產素材最常用在高價產品，再依耕地、牧場的格數分配。</p>
-        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，預設顯示你目前適用的建議；灰色的等級還沒開放（可在「設定」修改等級）。</p>
       </header>
       <div class="rank-picker" role="tablist" aria-label="開拓等級">
         <span class="mini-label">開拓等級</span>
@@ -293,7 +292,6 @@
         <h2>開拓等級</h2>
         <p>從 1 級升到 {{ maxRank }} 級共需 <strong>{{ fmt(totalExp) }}</strong> 經驗值。每一級列出升上去後可以做的事；點建築名稱可以直接看它的材料。</p>
         <p class="legend"><span class="badge">建築</span><span class="badge tool">開拓工具</span><span class="badge accent">其他解鎖</span></p>
-        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <section class="card table-card">
         <div class="table-wrap">
@@ -343,7 +341,6 @@
       <header class="sec-head">
         <h2>建築材料</h2>
         <p>每棟建築由 I 改建到 V，每一階都要先達到需要的開拓等級。</p>
-        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <section v-for="g in buildingGroups" :key="g.name" class="card mat-table-card">
         <h3 class="mat-table-title ic-title big"><img :src="guideIcon(buildingIcon(g.name + ' V'))" alt="">{{ g.name }}</h3>
@@ -371,7 +368,6 @@
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(53927)" alt="">地標</h2>
         <p>每蓋好一個地標，開拓工坊的工坊氣勢上限就會提高（0～5 個地標：10／15／20／25／35／45）。地標用地最多 5 塊，蓋好的地標之後可以交材料換成別的。</p>
-        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <section class="card mat-table-card">
         <div class="mat-table lm-table">
@@ -452,7 +448,6 @@
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(65096)" alt="">兌換獎勵</h2>
         <p>在開拓據點找<strong>收購小員</strong>，用開拓工坊賺的<b>青船幣</b>（<img :src="cowrieIcon" alt="" class="inline-ic">）或囤貨倉庫出貨換來的<b>綠島幣</b>（<img :src="greenIcon" alt="" class="inline-ic">）兌換。標示等級的獎勵要先取得對應開拓等級的成就才會出現在商店裡。</p>
-        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <div class="shop-filter segmented">
         <button v-for="c in shopCats" :key="c" type="button" :class="{ active: shopCat === c }" @click="shopCat = c">
@@ -483,10 +478,10 @@
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(53924)" alt="">遠征探索</h2>
         <p>從囤貨倉庫派魔法人偶到各區域探索。每個區域的<strong>稀有素材</strong>固定會帶回，其他素材隨機。開拓等級 5 蓋好囤貨倉庫後開放，「洞窟」要到 12 級。</p>
-        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的探索地（可在「設定」修改等級）。</p>
       </header>
       <div class="exp-grid">
         <section v-for="e in expeditions" :key="e.area" class="card exp-card" :class="{ locked: expRank(e.area) > myRank }">
+          <img v-if="expImg[e.area]" class="exp-banner" :src="expImg[e.area]" :alt="e.area + '的遊戲畫面'" loading="lazy">
           <div class="exp-head">
             <h3>{{ e.area }}</h3>
             <span v-if="expRank(e.area) > myRank" class="lock-tag"><Lock :size="12" />開拓等級 {{ expRank(e.area) }}</span>
@@ -529,6 +524,12 @@ import RankRewards from "@/data/rankRewards.json";
 import { guideIcon, buildingIcon, toolIcon, ModeIcons } from "@/model/guideIcons";
 import { hl } from "@/model/highlight";
 import MjiBox from "@/components/MjiBox.vue";
+import ExpGrass from "@/assets/expedition/exp-grass.png";
+import ExpStream from "@/assets/expedition/exp-stream.png";
+import ExpForest from "@/assets/expedition/exp-forest.png";
+import ExpBeach from "@/assets/expedition/exp-beach.png";
+import ExpMountain from "@/assets/expedition/exp-mountain.png";
+import ExpCave from "@/assets/expedition/exp-cave.png";
 import ShotMianban from "@/assets/wrd/mianban.png";
 import ShotMoshi from "@/assets/wrd/moshi.png";
 import ShotJingyan2 from "@/assets/wrd/jingyan2.png";
@@ -591,6 +592,9 @@ export default class GuideView extends Vue {
   farmLayout = FarmLayout;
   milestones = Milestones;
   farmRank = 7;
+
+  /** 遠征探索地的遊戲畫面（囤貨倉庫的探索地選擇畫面） */
+  expImg: Record<string, string> = { 草原: ExpGrass, 溪流: ExpStream, 森林: ExpForest, 沙灘: ExpBeach, 山: ExpMountain, 洞窟: ExpCave };
 
   /** 囤貨倉庫 I（開拓等級 5）開放五個探索地，洞窟在 12 級 */
   expRank(area: string) {
@@ -2049,6 +2053,15 @@ export default class GuideView extends Vue {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow: hidden;
+
+  .exp-banner {
+    display: block;
+    width: calc(100% + 40px);
+    margin: -18px -20px 0;
+    aspect-ratio: 278 / 56;
+    object-fit: cover;
+  }
 
   h3 {
     font-size: 19px;
