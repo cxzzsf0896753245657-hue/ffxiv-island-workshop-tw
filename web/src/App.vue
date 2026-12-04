@@ -47,6 +47,7 @@
         <RouterLink v-if="inited" to="/pred" class="badge" :class="solver.isCurrentWeekPattern ? 'accent' : 'warn'">
           第 {{ solver.week + 1 }} 週
         </RouterLink>
+        <SiteLinks :compact="true" />
         <button class="icon-btn" type="button" :aria-label="'外觀：' + modeName" @click="theme.cycleMode()">
           <component :is="modeIcon" :size="20" />
         </button>
@@ -54,6 +55,9 @@
     </header>
 
     <main class="main" :step-style="style">
+      <div class="top-links hide-xs">
+        <SiteLinks />
+      </div>
       <RouterView
         v-if="inited"
         :solver="solver"
@@ -78,6 +82,7 @@
           原作：<a href="https://github.com/ffxiv-cyou/ffxiv-island-sanctuary-craftwork" target="_blank" rel="noopener">ffxiv-cyou / 無人島工坊求解器</a>
           ・產品、材料名稱與遊戲用語依繁中服遊戲資料
         </p>
+        <p>聯絡信箱：<a :href="'mailto:' + contactMail">{{ contactMail }}</a></p>
         <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved. 本站為玩家自製工具，與 SQUARE ENIX 無關；遊戲圖片與資料版權屬於 SQUARE ENIX。</p>
       </footer>
     </main>
@@ -142,6 +147,7 @@ import "@/assets/theme.css";
 import LoadingSpinner from "./components/LoadingSpinner.vue";
 import ItemDetailComponent from "./components/ItemDetail.vue";
 import Onboarding from "./components/Onboarding.vue";
+import SiteLinks, { ContactMail } from "./components/SiteLinks.vue";
 import PageScrollbar from "./components/PageScrollbar.vue";
 import { processFeed, notifyShortage } from "./model/pasture";
 import {
@@ -158,6 +164,7 @@ interface NavItem { to: string; label: string; side: string; short: string; icon
     Loading: LoadingSpinner,
     ItemDetail: ItemDetailComponent,
     Onboarding,
+    SiteLinks,
     PageScrollbar,
     Hammer, CircleCheck, CircleAlert, Ellipsis,
   }
@@ -167,6 +174,7 @@ export default class App extends Vue {
   theme = themeState;
 
   inited = false;
+  contactMail = ContactMail;
   errMessage = "";
   showOnboarding = false;
 
@@ -489,6 +497,16 @@ export default class App extends Vue {
   flex: 1;
   width: 100%;
   padding: 28px clamp(16px, 2vw, 32px) 24px;
+}
+
+/* 右上角：回報、贊助 */
+.top-links {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px clamp(16px, 2vw, 32px) 0;
+  margin-bottom: -16px;
 }
 
 .body-loading {
