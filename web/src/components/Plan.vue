@@ -3,24 +3,17 @@
     <slot name="header" />
     <div class="plan-header">
       <div class="plan-total">
-        <div class="plan-name">
-          <strong v-if="index !== undefined">排班表 {{ index + 1 }}</strong>
+        <span class="plan-label">
+          <template v-if="index !== undefined">排班表 {{ index + 1 }}・</template>
           <span v-if="weekLabel" class="week-tag" :class="{ next: weekLabel.includes('下週'), past: weekLabel.includes('已過') }">{{ weekLabel }}</span>
-        </div>
-        <div class="plan-stats">
-          <div class="ps-stat ps-main">
-            <span class="stat-label">總收益</span>
-            <span class="total-value"><icon class="blue-coin" />{{ fmt(sumVal) }}</span>
-          </div>
-          <div class="ps-stat">
-            <span class="stat-label">材料成本</span>
-            <span class="stat-value">{{ fmt(sumCost) }}</span>
-          </div>
-          <div v-if="solver.config.showNetValue" class="ps-stat">
-            <span class="stat-label">淨收益</span>
-            <span class="stat-value">{{ fmt(netVal) }}</span>
-          </div>
-        </div>
+          總收益
+        </span>
+        <span class="total-value">
+          <icon class="blue-coin" />{{ fmt(sumVal) }}
+        </span>
+        <span class="plan-cost">
+          材料成本 {{ fmt(sumCost) }}<template v-if="solver.config.showNetValue">・淨收益 {{ fmt(netVal) }}</template>
+        </span>
       </div>
       <div class="plan-actions">
         <div class="layout-switch segmented" role="group" aria-label="顯示方式">
@@ -1207,74 +1200,6 @@ export default class PlanView extends Vue {
     }
     .plan-content {
       flex-direction: column;
-    }
-  }
-}
-
-/* ---------- 標題列：名稱＋數據 ---------- */
-.plan .plan-header {
-  align-items: center;
-  padding-bottom: 12px;
-  margin-bottom: 12px !important;
-  border-bottom: 1px solid var(--border);
-
-  .plan-total {
-    gap: 6px 22px !important;
-  }
-
-  .plan-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    strong {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text);
-    }
-  }
-
-  .plan-stats {
-    display: flex;
-    align-items: stretch;
-    flex-wrap: wrap;
-  }
-
-  .ps-stat {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1px;
-    padding: 0 18px;
-    border-left: 1px solid var(--border);
-
-    &:first-child { padding-left: 0; border-left: 0; }
-  }
-
-  .stat-label {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--text-3);
-  }
-
-  .stat-value {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-2);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.25;
-  }
-
-  .total-value {
-    font-size: 22px !important;
-    font-weight: 800 !important;
-    line-height: 1.15 !important;
-    font-variant-numeric: tabular-nums;
-
-    icon.blue-coin {
-      --scale: 0.5 !important;
-      vertical-align: -3px !important;
-      margin-right: 4px;
     }
   }
 }

@@ -632,13 +632,21 @@ icon.blue-coin {
   margin-left: 0;
 }
 
+/* 頁面大標題區：第一排標題＋說明，第二排工具列 */
 .page-header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.page-header > :first-child {
+  display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  margin-bottom: 20px;
+  gap: 4px 14px;
+  min-height: 44px;
 }
 
 .page-header h1 {
@@ -647,21 +655,22 @@ icon.blue-coin {
 }
 
 .page-header .subtitle {
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--text-2);
   font-size: var(--fs-md);
 }
 
-/* 標題與說明同一行：說明接在標題後方 */
-.page-header .title-inline {
+/* 工具列：主要按鈕放最前面 */
+.page-header > :last-child:not(:first-child),
+.plan-toolbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 4px 14px;
-}
-
-.page-header .title-inline .subtitle {
-  margin: 0;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
 }
 
 .page-actions {
