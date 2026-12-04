@@ -645,12 +645,14 @@ export default class AnimalView extends Vue {
   padding: 0;
   list-style: none;
 
+  /* 時間在上，天氣圖示與名稱同一排 */
   li {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
     align-items: center;
-    gap: 1px;
-    padding: 5px 2px;
+    gap: 2px 4px;
+    padding: 6px 4px;
     border-radius: 8px;
     background: var(--surface-2);
     text-align: center;
@@ -658,11 +660,12 @@ export default class AnimalView extends Vue {
   }
 
   img {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 
   .fc-time {
+    grid-column: 1 / -1;
     font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -1245,7 +1248,7 @@ export default class AnimalView extends Vue {
     flex-basis: calc(100% - 60px);
   }
   .forecast {
-    grid-template-columns: repeat(7, 52px);
+    grid-template-columns: repeat(7, 74px);
     overflow-x: auto;
     scrollbar-width: none;
   }
