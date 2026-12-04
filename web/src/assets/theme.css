@@ -785,3 +785,27 @@ kbd {
   padding-top: 0;
   border-top: 0;
 }
+
+/* ---------- 依開拓等級尚未開放的內容 ---------- */
+.locked {
+  opacity: 0.5;
+  filter: grayscale(1);
+  transition: opacity var(--dur) var(--ease), filter var(--dur) var(--ease);
+}
+
+.locked:hover,
+.locked:focus-visible,
+.locked.active {
+  opacity: 0.85;
+}
+
+.lock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  white-space: nowrap;
+}

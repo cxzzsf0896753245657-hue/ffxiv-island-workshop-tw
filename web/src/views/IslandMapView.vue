@@ -32,7 +32,7 @@
           </div>
           <div v-for="g in groups" :key="g.key" class="mat-group">
             <div class="mg-head">
-              <span v-if="groupBy === 'rank'" class="mg-rank" :title="'開拓等級 ' + g.rank + ' 開放・' + g.items.length + ' 種'">
+              <span v-if="groupBy === 'rank'" class="mg-rank" :class="{ 'mg-locked': g.rank > myRank }" :title="'開拓等級 ' + g.rank + ' 開放・' + g.items.length + ' 種'">
                 <small>Lv</small>
                 <b>{{ g.rank }}</b>
               </span>
@@ -49,13 +49,14 @@
                 :key="it.item"
                 type="button"
                 class="mat-btn"
-                :class="{ active: selected?.item === it.item }"
+                :class="{ active: selected?.item === it.item, locked: it.rank > myRank }"
                 :title="it.name + '（' + it.tool + '・開拓等級 ' + it.rank + '）'"
                 @click="selected = it"
               >
                 <icon class="item" :class="'item-' + it.icon" />
                 <span class="mb-name">{{ it.name.replace(/^(無人島|海島)/, '') }}<span v-if="it.need" class="mb-flag" :title="it.need">＊</span></span>
-                <span class="mb-sub">
+                <span v-if="it.rank > myRank" class="lock-tag"><Lock :size="11" />{{ it.rank }}</span>
+                <span v-else class="mb-sub">
                   <img v-if="groupBy === 'rank' && toolIconUrl(it.tool)" :src="toolIconUrl(it.tool)" :alt="it.tool">
                   <template v-else-if="groupBy !== 'rank'">{{ it.rank }}</template>
                 </span>
@@ -77,11 +78,13 @@
               :key="a.id"
               type="button"
               class="animal-btn"
-              :class="{ active: selectedAnimal?.id === a.id }"
+              :class="{ active: selectedAnimal?.id === a.id, locked: animalRank(a.size) > myRank }"
+              :title="animalRank(a.size) > myRank ? '開拓等級 ' + animalRank(a.size) + ' 才能捕捉' : a.name"
               @click="selectedAnimal = selectedAnimal?.id === a.id ? null : a"
             >
               <img :src="islandIcon(a.icon)" alt="">
               <span>{{ a.name }}</span>
+              <span v-if="animalRank(a.size) > myRank" class="lock-tag"><Lock :size="11" />{{ animalRank(a.size) }}</span>
             </button>
           </div>
           <RouterLink to="/animals" class="subtle-link mji-text-small">到動物時鐘看出現倒數 →</RouterLink>
@@ -96,6 +99,7 @@
               <strong>{{ selected.name }}</strong>
               <span class="muted">開拓等級 {{ selected.rank }} 開放・需要{{ selected.tool === '空手' ? '空手即可' : selected.tool }}</span>
             </div>
+            <span v-if="selected.rank > myRank" class="badge"><Lock :size="12" />尚未開放（目前開拓等級 {{ myRank }}）</span>
             <span v-if="selected.need" class="badge warn">{{ selected.need }}</span>
             <span v-if="!selected.cave" class="badge accent">{{ selected.areas.length }} 個主要範圍</span>
           </template>
@@ -149,8 +153,9 @@
 
 <script lang="ts">
 import { GatherTips, GatherRoutes, GatherTipsSource } from "@/model/gatherTips";
-import { Component, Vue } from "vue-facing-decorator";
-import { Pickaxe, PawPrint, Search } from "lucide-vue-next";
+import { Component, Prop, Vue } from "vue-facing-decorator";
+import { userRank, animalRank } from "@/model/rankLock";
+import { Pickaxe, PawPrint, Search, Lock } from "lucide-vue-next";
 import "@/assets/items.css";
 import IslandMap, { type MapPin } from "@/components/IslandMap.vue";
 import { guideIcon, toolIcon } from "@/model/guideIcons";
@@ -164,9 +169,18 @@ function loadGroupBy(): "rank" | "tool" {
 const TOOL_ORDER = ["空手", "開拓用石斧", "開拓用石錘", "開拓用銅鏟", "開拓用銅鐮", "開拓用青銅魚叉", "開拓用十字鎬", "開拓用鐵斧", "開拓用鋼錘", "開拓用秘銀十字鎬", "開拓用鑿子"];
 
 @Component({
-  components: { Pickaxe, PawPrint, Search, IslandMap },
+  components: { Pickaxe, PawPrint, Search, Lock, IslandMap },
 })
 export default class IslandMapView extends Vue {
+  @Prop({ default: null })
+  solver!: any;
+
+  get myRank() {
+    return userRank(this.solver);
+  }
+
+  animalRank = animalRank;
+
   layer: "gather" | "animal" = "gather";
   keyword = "";
   selected: GatherItem | null = null;
@@ -486,6 +500,11 @@ export default class IslandMapView extends Vue {
     font-weight: 800;
     line-height: 1.05;
   }
+}
+
+.mg-rank.mg-locked {
+  background: var(--surface-2);
+  color: var(--text-3);
 }
 
 .mg-tool {

@@ -271,6 +271,7 @@
         <h2>開拓等級</h2>
         <p>從 1 級升到 {{ maxRank }} 級共需 <strong>{{ fmt(totalExp) }}</strong> 經驗值。每一級列出升上去後可以做的事；點建築名稱可以直接看它的材料。</p>
         <p class="legend"><span class="badge">建築</span><span class="badge tool">開拓工具</span><span class="badge accent">其他解鎖</span></p>
+        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <section class="card table-card">
         <div class="table-wrap">
@@ -279,8 +280,8 @@
               <tr><th>等級</th><th class="num">升到下一級</th><th class="num">累計</th><th>解鎖內容</th></tr>
             </thead>
             <tbody>
-              <tr v-for="r in rankRows" :key="r.rank" :class="{ milestone: r.unlocks.length || r.notes.length }">
-                <td><span class="rank-num">{{ r.rank }}</span></td>
+              <tr v-for="r in rankRows" :key="r.rank" :class="{ milestone: r.unlocks.length || r.notes.length, 'row-locked': r.rank > myRank, 'row-current': r.rank === myRank }">
+                <td><span class="rank-num">{{ r.rank }}</span><span v-if="r.rank === myRank" class="cur-tag">目前</span><Lock v-else-if="r.rank > myRank" :size="12" class="row-lock" /></td>
                 <td class="num">{{ r.exp ? fmt(r.exp) : '最高等級' }}</td>
                 <td class="num muted">{{ fmt(r.total) }}</td>
                 <td class="unlock-cell">
@@ -320,6 +321,7 @@
       <header class="sec-head">
         <h2>建築材料</h2>
         <p>每棟建築由 I 改建到 V，每一階都要先達到需要的開拓等級。</p>
+        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <section v-for="g in buildingGroups" :key="g.name" class="card mat-table-card">
         <h3 class="mat-table-title ic-title big"><img :src="guideIcon(buildingIcon(g.name + ' V'))" alt="">{{ g.name }}</h3>
@@ -327,9 +329,9 @@
           <div class="mt-row mt-head">
             <span>階段</span><span>開拓等級</span><span class="mt-mats-head">需要的材料</span>
           </div>
-          <div v-for="b in g.items" :id="'b-' + b.key" :key="b.key" class="mt-row" :class="{ flash: flashKey === b.key }">
+          <div v-for="b in g.items" :id="'b-' + b.key" :key="b.key" class="mt-row" :class="{ flash: flashKey === b.key, locked: (b.rank ?? 0) > myRank }">
             <span class="mt-name bd-name"><img :src="guideIcon(buildingIcon(b.name))" alt="">{{ stage(b.name) }}</span>
-            <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span></span>
+            <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span><Lock v-if="(b.rank ?? 0) > myRank" :size="12" class="row-lock" /></span>
             <div class="mt-mats">
               <span v-for="m in b.mats" :key="m.pouch" class="mat-cell" :title="m.name">
                 <icon class="item" :class="'item-' + m.icon" />
@@ -347,13 +349,14 @@
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(53927)" alt="">地標</h2>
         <p>每蓋好一個地標，開拓工坊的工坊氣勢上限就會提高（0～5 個地標：10／15／20／25／35／45）。地標用地最多 5 塊，蓋好的地標之後可以交材料換成別的。</p>
+        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <section class="card mat-table-card">
         <div class="mat-table lm-table">
           <div class="mt-row mt-head">
             <span>地標</span><span>開拓等級</span><span class="mt-mats-head">需要的材料</span>
           </div>
-          <div v-for="b in landmarks" :key="b.key" class="mt-row">
+          <div v-for="b in landmarks" :key="b.key" class="mt-row" :class="{ locked: (b.rank ?? 0) > myRank }">
             <span class="mt-name lm-name">
               <img :src="lmIcon(Permit.images[b.name])" alt="" class="lm-img">
               <span class="lm-text">
@@ -362,7 +365,7 @@
                 <button v-else-if="b.how === 'quest'" type="button" class="badge accent lm-link" @click="goPermit(b.name)">任務取得建造許可證書 ›</button>
               </span>
             </span>
-            <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span></span>
+            <span class="mt-rank"><span class="rank-num">{{ b.rank }}</span><Lock v-if="(b.rank ?? 0) > myRank" :size="12" class="row-lock" /></span>
             <div class="mt-mats">
               <span v-for="m in b.mats" :key="m.pouch" class="mat-cell" :title="m.name">
                 <icon class="item" :class="'item-' + m.icon" />
@@ -427,6 +430,7 @@
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(65096)" alt="">兌換獎勵</h2>
         <p>在開拓據點找<strong>收購小員</strong>，用開拓工坊賺的<b>青船幣</b>（<img :src="cowrieIcon" alt="" class="inline-ic">）或囤貨倉庫出貨換來的<b>綠島幣</b>（<img :src="greenIcon" alt="" class="inline-ic">）兌換。標示等級的獎勵要先取得對應開拓等級的成就才會出現在商店裡。</p>
+        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的內容（可在「設定」修改等級）。</p>
       </header>
       <div class="shop-filter segmented">
         <button v-for="c in shopCats" :key="c" type="button" :class="{ active: shopCat === c }" @click="shopCat = c">
@@ -436,14 +440,14 @@
       <section v-for="g in shopGroups" :key="g.cat" class="card shop-card">
         <h3>{{ g.cat }}</h3>
         <div class="shop-grid">
-          <div v-for="s in g.items" :key="s.item" class="shop-item">
+          <div v-for="s in g.items" :key="s.item" class="shop-item" :class="{ locked: (s.rank ?? 0) > myRank }">
             <img :src="shopIcon(s.icon)" alt="" loading="lazy">
             <div class="si-body">
               <span class="si-name">{{ s.name }}<template v-if="s.count > 1"> ×{{ s.count }}</template></span>
               <span class="si-cost">
                 <span v-if="s.blue" class="cost blue" title="青船幣"><img :src="cowrieIcon" alt="">{{ fmt(s.blue) }}</span>
                 <span v-if="s.green" class="cost green" title="綠島幣"><img :src="greenIcon" alt="">{{ fmt(s.green) }}</span>
-                <span v-if="s.rank" class="badge accent">開拓等級 {{ s.rank }}</span>
+                <span v-if="s.rank" class="badge" :class="s.rank > myRank ? '' : 'accent'"><Lock v-if="s.rank > myRank" :size="11" />開拓等級 {{ s.rank }}</span>
               </span>
             </div>
           </div>
@@ -488,8 +492,9 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-facing-decorator";
-import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Gift } from "lucide-vue-next";
+import { Component, Prop, Vue } from "vue-facing-decorator";
+import { userRank } from "@/model/rankLock";
+import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Gift, Lock } from "lucide-vue-next";
 import ShopData from "@/data/islandShop.json";
 
 interface ShopItem { item: number; name: string; icon: number; cat: string; count: number; blue: number | null; green: number | null; rank?: number | null }
@@ -518,9 +523,16 @@ import "@/assets/items.css";
 import { Island, ToolRanks, type Building } from "@/model/island";
 
 @Component({
-  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb },
+  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Lock },
 })
 export default class GuideView extends Vue {
+  @Prop({ default: null })
+  solver!: any;
+
+  get myRank() {
+    return userRank(this.solver);
+  }
+
   tab = "start";
   panel = PanelFunctions;
   modes = Modes;
@@ -1301,6 +1313,44 @@ export default class GuideView extends Vue {
   td .badge {
     margin: 2px 4px 2px 0;
   }
+}
+
+.lock-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.rank-table tr.row-locked td {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.rank-table tr.row-current td {
+  background: var(--accent-soft);
+}
+
+.cur-tag {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.row-lock {
+  display: block;
+  margin: 3px auto 0;
+  color: var(--text-3);
+}
+
+.mt-rank .row-lock {
+  display: inline-block;
+  margin: 0 0 0 4px;
+  vertical-align: middle;
 }
 
 .rank-num {

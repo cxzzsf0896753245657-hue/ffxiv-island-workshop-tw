@@ -216,13 +216,13 @@
       <template v-else>
         <h2 class="section-title">會在特定時間或天氣出現 <span class="muted">{{ rareRows.length }} 種</span><span class="muted tool-hint">小型用捕獸網・中型用捕獸繩・大型用睡眠球</span></h2>
         <div class="animal-list">
-          <animal-card v-for="row in rareRows" :key="row.a.id" :animal="row.a" :win="row.win" :now="now" @map="showOnMap" />
+          <animal-card v-for="row in rareRows" :key="row.a.id" :animal="row.a" :win="row.win" :now="now" :lock-rank="lockOf(row.a)" @map="showOnMap" />
           <p v-if="rareRows.length === 0" class="muted empty-note">沒有符合條件的動物。</p>
         </div>
 
         <h2 v-if="commonRows.length" class="section-title">隨時都會出現 <span class="muted">{{ commonRows.length }} 種</span></h2>
         <div v-if="commonRows.length" class="animal-list">
-          <animal-card v-for="a in commonRows" :key="a.id" :animal="a" :now="now" @map="showOnMap" />
+          <animal-card v-for="a in commonRows" :key="a.id" :animal="a" :now="now" :lock-rank="lockOf(a)" @map="showOnMap" />
         </div>
       </template>
     </template>
@@ -245,9 +245,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-facing-decorator";
+import { Component, Prop, Vue } from "vue-facing-decorator";
 import { Clock3, MapPin, Map as MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle } from "lucide-vue-next";
 import AnimalCard from "@/components/AnimalCard.vue";
+import { userRank, animalRank } from "@/model/rankLock";
 import { animalPref, setOwned, ownedTotal, isTracked, PASTURE_MAX, type FeedKey, type FeedLog } from "@/model/animalPref";
 import { Feeds, FeedOptions, feedIcon, feedOf, dailyNeed, daysLeft, setAutoDeduct, processFeed, notifyShortage, nextReset, CARETAKER_FEE } from "@/model/pasture";
 import "@/assets/items.css";
@@ -270,6 +271,15 @@ interface Row {
   components: { Clock3, MapPin, MapIcon, Star, Home, PawPrint, Minus, Plus, BellRing, BellOff, AlertTriangle, AnimalCard, Popup: Dialog, IslandMap },
 })
 export default class AnimalView extends Vue {
+  @Prop({ default: null })
+  solver!: any;
+
+  /** 尚未開放捕捉時回傳需要的開拓等級，否則 0 */
+  lockOf(a: Animal) {
+    const r = animalRank(a.size);
+    return r > userRank(this.solver) ? r : 0;
+  }
+
   now = Date.now();
   timer = 0;
   windows: Record<number, SpawnWindow | null> = {};

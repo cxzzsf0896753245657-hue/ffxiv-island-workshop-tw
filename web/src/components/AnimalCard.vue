@@ -1,7 +1,7 @@
 <template>
   <article
     class="animal-card"
-    :class="{ live: live, soon: soon, tracked: tracked, owned: count > 0 }"
+    :class="{ live: live && !locked, soon: soon, tracked: tracked, owned: count > 0, 'card-locked': locked }"
   >
     <!-- 上：圖示、名稱、體型 -->
     <div class="ac-head">
@@ -10,6 +10,7 @@
         <strong class="ac-name">{{ animal.name }}</strong>
         <span class="ac-tags">
           <span class="badge">{{ SizeNames[animal.size] }}</span>
+          <span v-if="locked" class="badge" :title="'開拓等級 ' + lockRank + ' 開放捕捉道具後才能捕捉'"><Lock :size="11" />Lv {{ lockRank }}</span>
           <span v-if="animal.rarity === 3" class="badge warn" title="遊戲資料的稀有度最高">稀有</span>
         </span>
       </div>
@@ -61,13 +62,13 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from "vue-facing-decorator";
-import { Clock3, MapPin, Star, Minus, Plus, Home } from "lucide-vue-next";
+import { Clock3, MapPin, Star, Minus, Plus, Home, Lock } from "lucide-vue-next";
 import { islandIcon, weatherIcon, weatherName, SizeNames, type Animal } from "@/model/island";
 import { formatDuration, formatClock, formatEt, type SpawnWindow } from "@/model/eorzea";
 import { isTracked, toggleTracked, ownedCount, setOwned, ownedTotal, PASTURE_MAX } from "@/model/animalPref";
 
 @Component({
-  components: { Clock3, MapPin, Star, Minus, Plus, Home },
+  components: { Clock3, MapPin, Star, Minus, Plus, Home, Lock },
   emits: ["map"],
 })
 export default class AnimalCard extends Vue {
@@ -79,6 +80,13 @@ export default class AnimalCard extends Vue {
 
   @Prop({ default: 0 })
   now!: number;
+
+  @Prop({ default: 0 })
+  lockRank!: number;
+
+  get locked() {
+    return this.lockRank > 0;
+  }
 
   SizeNames = SizeNames;
   islandIcon = islandIcon;
@@ -375,6 +383,20 @@ export default class AnimalCard extends Vue {
   }
   .ac-status b {
     font-size: 16px;
+  }
+}
+
+.animal-card.card-locked {
+  background: var(--surface-2);
+
+  .animal-icon,
+  .ac-rewards img {
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+
+  .ac-name {
+    color: var(--text-3);
   }
 }
 </style>
