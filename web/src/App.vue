@@ -518,6 +518,21 @@ export default class App extends Vue {
   }
 }
 
+/* 寬螢幕：頁面功能按鈕靠最右側，排在回報／贊助下面一排 */
+@media (min-width: 1200px) {
+  .body .page-header {
+    padding-right: 0;
+    align-items: flex-start;
+  }
+  .body .page-header > :first-child {
+    padding-right: 230px;
+  }
+  .body .page-header > :last-child:not(:first-child) {
+    margin-left: auto;
+    margin-top: 40px;
+  }
+}
+
 .body-loading {
   flex: 1;
   display: flex;
