@@ -106,9 +106,12 @@
             <strong>採集路線</strong>
             <span class="badge">推薦度 {{ route.rating }}</span>
             <span class="badge" :class="route.loop ? 'accent' : 'warn'">{{ route.loop ? '可以繞圈' : '要進出副本刷新' }}</span>
-            <span class="badge">巨集：{{ route.macro }}</span>
+            <span class="badge" :class="route.macro ? 'accent' : ''">巨集：{{ route.macro ? '建議' : '不建議' }}<template v-if="route.macroNote">（{{ route.macroNote }}）</template></span>
           </div>
-          <p>{{ route.text }}</p>
+          <ol class="rt-steps">
+            <li v-for="(s, i) in route.steps" :key="i">{{ s }}</li>
+          </ol>
+          <p v-if="route.focusLabel" class="rt-focus"><span class="rt-swatch" />地圖上橘色圈是路線所在的區域：{{ route.focusLabel }}</p>
         </div>
         <div v-if="layer === 'animal'" class="map-info">
           <template v-if="selectedAnimal">
@@ -235,7 +238,9 @@ export default class IslandMapView extends Vue {
 
   get mapAreas() {
     if (this.layer !== "gather" || !this.selected) return [];
-    return this.selected.areas;
+    const focus = this.route?.focus;
+    if (!focus) return this.selected.areas;
+    return this.selected.areas.map((a: { x: number; y: number }, i: number) => ({ ...a, focus: focus.indexOf(i) >= 0 }));
   }
 
   get mapPins(): MapPin[] {
@@ -280,10 +285,38 @@ export default class IslandMapView extends Vue {
     align-items: center;
   }
 
-  p {
-    margin: 6px 0 0;
-    line-height: 1.6;
+  .rt-steps {
+    margin: 8px 0 0;
+    padding-left: 1.5em;
     font-size: 14px;
+    line-height: 1.6;
+
+    li + li {
+      margin-top: 2px;
+    }
+
+    li::marker {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+  }
+
+  .rt-focus {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  .rt-swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: color-mix(in srgb, #e07a1f 55%, transparent);
+    border: 2px solid #b85a0c;
   }
 }
 

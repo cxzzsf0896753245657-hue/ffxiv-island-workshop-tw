@@ -5,6 +5,7 @@
       v-for="(a, i) in areas"
       :key="'a' + i"
       class="im-area"
+      :class="{ focus: a.focus === true, faded: a.focus === false }"
       :style="areaStyle(a)"
       :title="'X ' + a.x + '  Y ' + a.y"
     />
@@ -44,7 +45,7 @@ export interface MapPin {
 })
 export default class IslandMap extends Vue {
   @Prop({ default: () => [] })
-  areas!: { x: number; y: number }[];
+  areas!: { x: number; y: number; focus?: boolean }[];
 
   @Prop({ default: () => [] })
   pins!: MapPin[];
@@ -102,6 +103,17 @@ export default class IslandMap extends Vue {
   border: 2px dashed color-mix(in srgb, #0b5e3e 90%, transparent);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
   animation: im-pop 260ms var(--ease) both;
+}
+
+.im-area.focus {
+  background: color-mix(in srgb, #e07a1f 45%, transparent);
+  border: 3px solid #b85a0c;
+  z-index: 1;
+}
+
+.im-area.faded {
+  background: color-mix(in srgb, #12855a 18%, transparent);
+  border-color: color-mix(in srgb, #0b5e3e 45%, transparent);
 }
 
 @keyframes im-pop {

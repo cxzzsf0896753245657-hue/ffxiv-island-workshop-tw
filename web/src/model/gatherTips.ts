@@ -27,21 +27,113 @@ export const GatherTips: { title: string; text: string }[] = [
   },
 ];
 
-/** 依素材名稱列出路線提示 */
-export const GatherRoutes: Record<string, { rating: string; text: string; loop: boolean; macro: string }> = {
-  "無人島石英": { rating: "SS+", loop: true, macro: "可（不加加速）", text: "飛到島中央最高的山，在山頂採集點附近繞圈，點位很近不用調視角，約 40 秒一圈，三種礦一起收。原作者認為是最佳練等點。所有點都亮著時巨集會亂跑，先手動敲一圈。" },
-  "無人島球藻": { rating: "S", loop: true, macro: "可（加加速）", text: "在海底區繞半圈，全程要調整約五次面向，約 1 分 30 秒一圈。" },
-  "無人島岩鹽": { rating: "S+", loop: false, macro: "可", text: "有兩個岩鹽洞，左上 4 顆、右下 6 顆，建議去右下。敲完進出副本刷新；不急的話可以沿河挖錫砂順路進洞。" },
-  "無人島甘蔗": { rating: "A+", loop: true, macro: "大部分可", text: "在河兩側來回採，偶爾要騎坐騎飛過河，沒有多餘副產物。" },
-  "無人島藤蔓": { rating: "A+", loop: true, macro: "大部分可", text: "和甘蔗同一條路線，在河兩側來回採。" },
-  "無人島大理石": { rating: "A+", loop: true, macro: "大部分可", text: "大理石只有 7 塊，要順路補採其他點才能繞圈：左上可補甘藍種子，右上可補錫砂，看缺什麼選一條。" },
-  "無人島棉花": { rating: "A-", loop: true, macro: "約一半可", text: "建議去右下區域，同區要補採麻才能繞圈。" },
-  "無人島銅礦": { rating: "B-", loop: true, macro: "不可", text: "在島的左側中段採，高低差大要騎坐騎；要多敲 4 個點補足才能繞圈，會順便收到靈銀礦。" },
-  "無人島靈銀礦": { rating: "B-", loop: true, macro: "不可", text: "和銅礦同一條路線，在島的左側中段。" },
-  "無人島麻": { rating: "B-", loop: true, macro: "不可", text: "在東邊海灘，從北側黏土採到南側黏土，再飛回北側重複。" },
-  "無人島蜂巢": { rating: "B-", loop: true, macro: "不可", text: "沿路砍樹，一圈只有 10 棵，要多砍 1 棵才能繞圈，會順便收到蘋果。" },
-  "無人島蘋果": { rating: "B-", loop: true, macro: "不可", text: "和蜂巢同一條路線。" },
-  "無人島樹液": { rating: "D-", loop: false, macro: "不可", text: "沒辦法繞圈，沿路砍完後進出副本刷新再來一次。" },
+/**
+ * 依素材名稱列出路線。原文的路線圖無法取得，這裡只整理文字步驟；
+ * focus 是位置資料中和原文描述區域吻合的圓圈索引，地圖上會改用橘色標示。
+ */
+export interface GatherRoute {
+  rating: string;
+  loop: boolean;
+  macro: boolean;
+  macroNote?: string;
+  steps: string[];
+  focus?: number[];
+  focusLabel?: string;
+}
+
+const CopperRoute: GatherRoute = {
+  rating: "B-", loop: true, macro: false,
+  steps: [
+    "從島的左側中段開始，高低差大，移動時騎坐騎。",
+    "敲銅礦，順路收靈銀礦。",
+    "一圈還差 4 個點，補敲附近其他採集點湊滿 11 個就能循環。",
+  ],
+};
+
+const TreeRoute: GatherRoute = {
+  rating: "B-", loop: true, macro: false,
+  steps: [
+    "沿路砍樹，蜂巢和蘋果會一起收。",
+    "一圈只有 10 棵，再多砍 1 棵湊滿 11 個點就能循環。",
+  ],
+};
+
+const RiverRoute: GatherRoute = {
+  rating: "A+", loop: true, macro: true, macroNote: "大部分路段可用",
+  steps: [
+    "沿著河的兩側來回採，甘蔗和藤蔓交替敲。",
+    "大約兩成路段要騎坐騎飛過河。",
+    "敲滿 11 個點後就會循環，沒有多餘副產物。",
+  ],
+};
+
+export const GatherRoutes: Record<string, GatherRoute> = {
+  "無人島石英": {
+    rating: "SS+", loop: true, macro: true, macroNote: "不用加速",
+    steps: [
+      "飛到島中央最高的山頂。",
+      "在第一個採集點左側邊緣放場標，天氣差時從營地也找得到山頂。",
+      "用巨集走過去，按確定鍵採集，重複。點很近，不用調視角。",
+      "一開始所有點都亮著時巨集會亂跑，先手動敲一圈，之後就會循環。",
+      "一圈約 40 秒，石英和另外兩種礦一起收。原作者認為是最佳練等點。",
+    ],
+  },
+  "無人島球藻": {
+    rating: "S", loop: true, macro: true, macroNote: "加入加速",
+    focus: [2, 3], focusLabel: "島東側的海",
+    steps: [
+      "到島東側的海裡，只繞海底的半圈。",
+      "前 6 個點直接用巨集。",
+      "之後每到一段，把視角往右或往下轉，讓下一個點成為畫面中唯一能選到的點，一圈約調 5 次。",
+      "一圈約 1 分 30 秒。",
+    ],
+  },
+  "無人島岩鹽": {
+    rating: "S+", loop: false, macro: true,
+    focus: [1], focusLabel: "右下的岩鹽洞",
+    steps: [
+      "去右下的岩鹽洞（6 顆，左上的洞只有 4 顆）。",
+      "不急的話，可以先沿左側河流挖錫砂，順路進洞。",
+      "敲完後進出一次副本（例如九宮幻卡室）刷新，再敲一輪。",
+    ],
+  },
+  "無人島甘蔗": RiverRoute,
+  "無人島藤蔓": RiverRoute,
+  "無人島大理石": {
+    rating: "A+", loop: true, macro: true, macroNote: "大部分路段可用",
+    steps: [
+      "大理石只有 7 塊，不夠 11 個點，要順路補採其他點。",
+      "缺甘藍種子：往左上補 5 個種子點。",
+      "缺錫砂：往右上補最近的 4 個錫砂點。",
+    ],
+  },
+  "無人島棉花": {
+    rating: "A-", loop: true, macro: false, macroNote: "只有約一半路段能用",
+    focus: [1], focusLabel: "右下的棉花區",
+    steps: [
+      "去右下的棉花區。",
+      "同區補敲 4 個麻，湊滿 11 個點就能循環。",
+    ],
+  },
+  "無人島銅礦": { ...CopperRoute, focus: [1], focusLabel: "島的左側中段" },
+  "無人島靈銀礦": CopperRoute,
+  "無人島麻": {
+    rating: "B-", loop: true, macro: false,
+    focus: [0, 2, 3], focusLabel: "東邊海灘",
+    steps: [
+      "在東邊海灘，從北側的黏土一路採到南側的黏土。",
+      "飛回北側，重複同一條路。",
+    ],
+  },
+  "無人島蜂巢": TreeRoute,
+  "無人島蘋果": TreeRoute,
+  "無人島樹液": {
+    rating: "D-", loop: false, macro: false,
+    steps: [
+      "沿路砍完一輪（約 11 個點），沒辦法繞成一圈。",
+      "進出一次副本刷新全圖，再砍一輪。",
+    ],
+  },
 };
 
 export const GatherTipsSource = "https://forum.gamer.com.tw/C.php?bsn=17608&snA=22107";
