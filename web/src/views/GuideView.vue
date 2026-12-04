@@ -488,6 +488,35 @@
         </div>
       </section>
       <p class="muted lm-note">另外，種子也是用青船幣在收購小員那邊買，每顆 2 青船幣，種類隨開拓等級增加。</p>
+
+      <!-- 貓耳小員票據 -->
+      <section class="card shop-card favor-shop" :class="{ locked: myRank < 19 }">
+        <h3 class="ic-title"><img :src="guideIcon(Favor.token.icon)" alt="">貓耳小員票據</h3>
+        <p class="favor-desc">
+          開拓等級 19 把建築都改建到最高、完成接下來的任務後，就能接<b>貓耳小員的委託</b>：每週 3 個（4 小時、6 小時、8 小時產品各一），交出指定的海島產品換票據。每週最多拿 <b>70 張</b>，身上最多放 <b>150 張</b>。票據在貿易小員那邊兌換：
+        </p>
+        <div class="favor-ex">
+          <div v-for="x in Favor.exchange" :key="x.id" class="shop-item">
+            <img :src="guideIcon(x.icon)" alt="">
+            <div class="si-body">
+              <span class="si-name">{{ x.name }}</span>
+              <span class="si-cost"><span class="cost token"><img :src="guideIcon(Favor.token.icon)" alt="">{{ x.cost }}</span></span>
+              <span class="fx-note">
+                <template v-if="x.mount">集滿 {{ x.mount.cost }} 張交給貿易小員，換坐騎 <img :src="guideIcon(x.mount.icon)" alt="" class="inline-ic"><b>{{ x.mount.name }}</b>（共 {{ x.mount.cost * x.cost }} 張票據）</template>
+                <template v-else>{{ x.note }}</template>
+              </span>
+            </div>
+          </div>
+        </div>
+        <h4 class="crate-title"><img :src="guideIcon(21002)" alt="">無人島特殊配給貨箱可能開出</h4>
+        <div v-for="g in Favor.crate" :key="g.cat" class="crate-group">
+          <span class="crate-cat">{{ g.cat }}<small>{{ g.items.length }}</small></span>
+          <div class="crate-items">
+            <span v-for="it in g.items" :key="it.id" class="crate-it" :title="it.name"><img :src="guideIcon(it.icon)" alt="" loading="lazy">{{ it.name }}</span>
+          </div>
+        </div>
+        <p class="source-note compact">貨箱內容參考 <a href="https://ffxiv.consolegameswiki.com/wiki/Sanctuary_Materiel_Container" target="_blank" rel="noopener">FFXIV Console Games Wiki</a>，物品名稱對照繁中服遊戲資料；每週張數參考 Icy Veins。</p>
+      </section>
     </template>
 
     <!-- 遠征探索 -->
@@ -559,6 +588,7 @@ const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, impor
 const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
 import { cropAdvice, animalAdvice, Milestones, seedSource, canCatch } from "@/model/farmAdvice";
 import { PasturePresets } from "@/model/pasturePresets";
+import FavorShop from "@/data/favorShop.json";
 import { islandIcon, isRare, SizeNames } from "@/model/island";
 import { PanelFunctions, Modes, ExpSources, Currencies, PriceFactors, FarmTips, Tutorial, RankDetails, LevelGuide, FarmLayout } from "@/model/guideContent";
 import "@/assets/items.css";
@@ -635,6 +665,7 @@ export default class GuideView extends Vue {
   }
 
   pastPreset = "calc";
+  Favor = FavorShop;
 
   /** 目前等級的牧場格數適用的玩家方案 */
   get presetsFor() {
@@ -1985,6 +2016,85 @@ export default class GuideView extends Vue {
   h3 {
     margin: 0 0 10px;
     font-size: var(--fs-md, 15px);
+  }
+}
+
+.favor-desc {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.favor-ex {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+.fx-note {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.cost.token {
+  color: var(--accent-text);
+}
+
+.crate-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 16px;
+
+  img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.crate-group {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.crate-cat {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-weight: 700;
+
+  small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+}
+
+.crate-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.crate-it {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 2px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 13px;
+
+  img {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
   }
 }
 

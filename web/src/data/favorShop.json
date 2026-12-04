@@ -1,0 +1,461 @@
+{
+ "token": {
+  "id": 41668,
+  "name": "貓耳小員票據",
+  "icon": 65104
+ },
+ "exchange": [
+  {
+   "id": 41709,
+   "name": "蔬菜券",
+   "icon": 26185,
+   "cost": 10,
+   "note": "集滿 200 張交給貿易小員，換坐騎「海島沙漠玫瑰角笛」",
+   "mount": {
+    "id": 41650,
+    "name": "海島沙漠玫瑰角笛",
+    "icon": 26039,
+    "cost": 200
+   }
+  },
+  {
+   "id": 41667,
+   "name": "無人島特殊配給貨箱",
+   "icon": 21002,
+   "cost": 10,
+   "note": "打開後隨機獲得下列其中一樣"
+  }
+ ],
+ "crate": [
+  {
+   "cat": "染劑",
+   "items": [
+    {
+     "id": 13714,
+     "en": "General-purpose Dark Blue Dye",
+     "name": "黑暗藍染劑",
+     "icon": 22813
+    },
+    {
+     "id": 13710,
+     "en": "General-purpose Dark Brown Dye",
+     "name": "黑暗棕染劑",
+     "icon": 22818
+    },
+    {
+     "id": 13712,
+     "en": "General-purpose Dark Green Dye",
+     "name": "黑暗綠染劑",
+     "icon": 22819
+    },
+    {
+     "id": 13716,
+     "en": "General-purpose Dark Purple Dye",
+     "name": "黑暗紫染劑",
+     "icon": 22821
+    },
+    {
+     "id": 13709,
+     "en": "General-purpose Dark Red Dye",
+     "name": "黑暗紅染劑",
+     "icon": 22814
+    },
+    {
+     "id": 13115,
+     "en": "General-purpose Jet Black Dye",
+     "name": "煤玉黑染劑",
+     "icon": 22816
+    },
+    {
+     "id": 13117,
+     "en": "General-purpose Metallic Gold Dye",
+     "name": "閃耀金染劑",
+     "icon": 22815
+    },
+    {
+     "id": 13116,
+     "en": "General-purpose Metallic Silver Dye",
+     "name": "閃耀銀染劑",
+     "icon": 22817
+    },
+    {
+     "id": 13713,
+     "en": "General-purpose Pastel Blue Dye",
+     "name": "柔彩藍染劑",
+     "icon": 22813
+    },
+    {
+     "id": 13711,
+     "en": "General-purpose Pastel Green Dye",
+     "name": "柔彩綠染劑",
+     "icon": 22819
+    },
+    {
+     "id": 13708,
+     "en": "General-purpose Pastel Pink Dye",
+     "name": "柔彩粉染劑",
+     "icon": 22814
+    },
+    {
+     "id": 13715,
+     "en": "General-purpose Pastel Purple Dye",
+     "name": "柔彩紫染劑",
+     "icon": 22821
+    },
+    {
+     "id": 13114,
+     "en": "General-purpose Pure White Dye",
+     "name": "無瑕白染劑",
+     "icon": 22820
+    }
+   ]
+  },
+  {
+   "cat": "煙火",
+   "items": [
+    {
+     "id": 38540,
+     "en": "Fieldcracker",
+     "name": "蔬菜禮花筒",
+     "icon": 22646
+    },
+    {
+     "id": 41501,
+     "en": "Islecracker",
+     "name": "海島禮花筒",
+     "icon": 22646
+    },
+    {
+     "id": 40393,
+     "en": "Seacracker",
+     "name": "海洋禮花筒",
+     "icon": 22646
+    },
+    {
+     "id": 39502,
+     "en": "Tropicracker",
+     "name": "熱帶禮花筒",
+     "icon": 22646
+    }
+   ]
+  },
+  {
+   "cat": "傢俱",
+   "items": [
+    {
+     "id": 38628,
+     "en": "Chocobo Stable Essentials",
+     "name": "陸行鳥飼養用具",
+     "icon": 52352
+    },
+    {
+     "id": 40627,
+     "en": "Cieldalaes Planter",
+     "name": "謝爾達萊盆栽",
+     "icon": 52783
+    },
+    {
+     "id": 38589,
+     "en": "Coconut Water",
+     "name": "椰汁",
+     "icon": 53440
+    },
+    {
+     "id": 39428,
+     "en": "Colorful Flower Patch",
+     "name": "五彩繽紛的花叢",
+     "icon": 52353
+    },
+    {
+     "id": 41104,
+     "en": "Faerie Pendant Wall Light",
+     "name": "仙子花飾壁燈",
+     "icon": 51542
+    },
+    {
+     "id": 38610,
+     "en": "Farmer's Straw Bed",
+     "name": "農場麥稈床",
+     "icon": 52753
+    },
+    {
+     "id": 41139,
+     "en": "Flower-wreathed Gazebo",
+     "name": "花亭",
+     "icon": 52385
+    },
+    {
+     "id": 40675,
+     "en": "Garden Creek",
+     "name": "庭院小溪",
+     "icon": 52367
+    },
+    {
+     "id": 40671,
+     "en": "Island Garden Fence",
+     "name": "海島庭園圍欄",
+     "icon": 52363
+    },
+    {
+     "id": 40672,
+     "en": "Island Parasol Table",
+     "name": "海島陽傘桌",
+     "icon": 52364
+    },
+    {
+     "id": 40673,
+     "en": "Island Wooden Chair",
+     "name": "海島庭園木椅",
+     "icon": 52365
+    },
+    {
+     "id": 39425,
+     "en": "Lemonade Stand",
+     "name": "賣檸檬水的攤位",
+     "icon": 52360
+    },
+    {
+     "id": 39419,
+     "en": "Low Garden Hedge",
+     "name": "樹籬隔離矮牆",
+     "icon": 52361
+    },
+    {
+     "id": 41138,
+     "en": "Mobile Garden Stairs",
+     "name": "可移動式庭院斜梯",
+     "icon": 52386
+    },
+    {
+     "id": 40676,
+     "en": "Mushroom Medley Lamp",
+     "name": "分層臺階式蘑菇燈",
+     "icon": 52368
+    },
+    {
+     "id": 39427,
+     "en": "Stone Garden Wall",
+     "name": "石製花園圍牆",
+     "icon": 52362
+    },
+    {
+     "id": 41142,
+     "en": "Wildflower Bed",
+     "name": "野草草叢",
+     "icon": 52390
+    }
+   ]
+  },
+  {
+   "cat": "時裝",
+   "items": [
+    {
+     "id": 41585,
+     "en": "Island Leaf Headdress",
+     "name": "海島樹葉頭飾",
+     "icon": 56636
+    },
+    {
+     "id": 41586,
+     "en": "Minmisle Top Hat",
+     "name": "海島迷你禮帽",
+     "icon": 56634
+    }
+   ]
+  },
+  {
+   "cat": "魔晶石",
+   "items": [
+    {
+     "id": 33927,
+     "en": "Craftsman's Command Materia IX",
+     "name": "巨匠魔晶石玖型",
+     "icon": 20285
+    },
+    {
+     "id": 33940,
+     "en": "Craftsman's Command Materia X",
+     "name": "巨匠魔晶石拾型",
+     "icon": 20290
+    },
+    {
+     "id": 33925,
+     "en": "Craftsman's Competence Materia IX",
+     "name": "名匠魔晶石玖型",
+     "icon": 20285
+    },
+    {
+     "id": 33938,
+     "en": "Craftsman's Competence Materia X",
+     "name": "名匠魔晶石拾型",
+     "icon": 20290
+    },
+    {
+     "id": 33926,
+     "en": "Craftsman's Cunning Materia IX",
+     "name": "魔匠魔晶石玖型",
+     "icon": 20285
+    },
+    {
+     "id": 33939,
+     "en": "Craftsman's Cunning Materia X",
+     "name": "魔匠魔晶石拾型",
+     "icon": 20290
+    },
+    {
+     "id": 33924,
+     "en": "Gatherer's Grasp Materia IX",
+     "name": "器識魔晶石玖型",
+     "icon": 20283
+    },
+    {
+     "id": 33937,
+     "en": "Gatherer's Grasp Materia X",
+     "name": "器識魔晶石拾型",
+     "icon": 20288
+    },
+    {
+     "id": 33922,
+     "en": "Gatherer's Guerdon Materia IX",
+     "name": "達識魔晶石玖型",
+     "icon": 20283
+    },
+    {
+     "id": 33935,
+     "en": "Gatherer's Guerdon Materia X",
+     "name": "達識魔晶石拾型",
+     "icon": 20288
+    },
+    {
+     "id": 33923,
+     "en": "Gatherer's Guile Materia IX",
+     "name": "博識魔晶石玖型",
+     "icon": 20283
+    },
+    {
+     "id": 33936,
+     "en": "Gatherer's Guile Materia X",
+     "name": "博識魔晶石拾型",
+     "icon": 20288
+    }
+   ]
+  },
+  {
+   "cat": "素材",
+   "items": [
+    {
+     "id": 27976,
+     "en": "Fireglass Leather",
+     "name": "玻璃革",
+     "icon": 22006
+    },
+    {
+     "id": 27975,
+     "en": "Indigo Cloth",
+     "name": "靛藍布",
+     "icon": 23154
+    },
+    {
+     "id": 31091,
+     "en": "Seacloth",
+     "name": "南洋織物",
+     "icon": 21612
+    },
+    {
+     "id": 24804,
+     "en": "Waterproof Cloth",
+     "name": "疏水棉布",
+     "icon": 21608
+    }
+   ]
+  },
+  {
+   "cat": "寵物",
+   "items": [
+    {
+     "id": 20529,
+     "en": "Bombfish",
+     "name": "刺球球",
+     "icon": 59645
+    },
+    {
+     "id": 20530,
+     "en": "Bom Boko",
+     "name": "分福",
+     "icon": 59646
+    },
+    {
+     "id": 20524,
+     "en": "Castaway Chocobo Chick",
+     "name": "巧兒海陸行鳥",
+     "icon": 29148
+    },
+    {
+     "id": 15447,
+     "en": "Dwarf Rabbit",
+     "name": "小矮兔",
+     "icon": 59609
+    },
+    {
+     "id": 20542,
+     "en": "Ghido",
+     "name": "吉多",
+     "icon": 59658
+    },
+    {
+     "id": 13279,
+     "en": "Hunting Hawk",
+     "name": "獵鷹",
+     "icon": 59562
+    },
+    {
+     "id": 13283,
+     "en": "Korpokkur Kid",
+     "name": "葉小妖妖",
+     "icon": 59566
+    },
+    {
+     "id": 20525,
+     "en": "Odder Otter",
+     "name": "獺獺",
+     "icon": 59641
+    },
+    {
+     "id": 20531,
+     "en": "Road Sparrow",
+     "name": "旅雀兒",
+     "icon": 59647
+    },
+    {
+     "id": 16572,
+     "en": "Shaggy Shoat",
+     "name": "疣豬小子",
+     "icon": 59616
+    },
+    {
+     "id": 20528,
+     "en": "Tiny Tatsunoko",
+     "name": "龍之孫",
+     "icon": 29149
+    }
+   ]
+  },
+  {
+   "cat": "坐騎",
+   "items": [
+    {
+     "id": 41650,
+     "en": "Island Adenium Whistle",
+     "name": "海島沙漠玫瑰角笛",
+     "icon": 26039
+    },
+    {
+     "id": 41649,
+     "en": "Island Peerifool Whistle",
+     "name": "海島皮里福爾角笛",
+     "icon": 26039
+    }
+   ]
+  }
+ ]
+}
