@@ -523,7 +523,27 @@
     <template v-else-if="tab === 'expedition'">
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(53924)" alt="">遠征探索</h2>
-        <p>從囤貨倉庫派魔法人偶到各區域探索。每個區域的<strong>稀有素材</strong>固定會帶回，其他素材隨機。開拓等級 5 蓋好囤貨倉庫後開放，「洞窟」要到 12 級。</p>
+        <p>從<strong>囤貨倉庫</strong>派魔法人偶到各區域探索。每個區域的<strong>稀有素材</strong>固定會帶回，其他素材隨機。</p>
+        <div class="granary-facts">
+          <div class="gf-main" :class="{ locked: myRank < 5 }">
+            <img :src="guideIcon(buildingIcon('囤貨倉庫 I'))" alt="">
+            <div>
+              <small>開放條件</small>
+              <strong>開拓等級 <b>5</b>・蓋好囤貨倉庫 I</strong>
+            </div>
+          </div>
+          <div class="gf-main" :class="{ locked: myRank < 12 }">
+            <img v-if="expImg['洞窟']" :src="expImg['洞窟']" alt="" class="gf-cave">
+            <div>
+              <small>洞窟</small>
+              <strong>開拓等級 <b>12</b> 才能去</strong>
+            </div>
+          </div>
+          <div class="gf-ups">
+            <small>囤貨倉庫改建</small>
+            <span v-for="b in granaryUps" :key="b.name" class="gf-up" :class="{ locked: b.rank > myRank }">{{ b.name.replace('囤貨倉庫 ', '') }}<b>Lv {{ b.rank }}</b></span>
+          </div>
+        </div>
       </header>
       <div class="exp-grid">
         <section v-for="e in expeditions" :key="e.area" class="card exp-card" :class="{ locked: expRank(e.area) > myRank }">
@@ -640,6 +660,9 @@ export default class GuideView extends Vue {
   farmLayout = FarmLayout;
   milestones = Milestones;
   farmRank = 7;
+
+  /** 囤貨倉庫各階的改建等級 */
+  granaryUps = Island.buildings.filter(b => b.name.startsWith("囤貨倉庫")).map(b => ({ name: b.name, rank: b.rank ?? 0 }));
 
   /** 遠征探索地的遊戲畫面（囤貨倉庫的探索地選擇畫面） */
   expImg: Record<string, string> = { 草原: ExpGrass, 溪流: ExpStream, 森林: ExpForest, 沙灘: ExpBeach, 山: ExpMountain, 洞窟: ExpCave };
@@ -2248,6 +2271,82 @@ export default class GuideView extends Vue {
 }
 
 /* 遠征探索 */
+.granary-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+
+  small {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+}
+
+.gf-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+
+  img {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+
+  .gf-cave {
+    width: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  strong {
+    font-size: 15px;
+  }
+
+  b {
+    font-size: 20px;
+    color: var(--accent-text);
+  }
+}
+
+.gf-ups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+
+  small {
+    margin-right: 4px;
+  }
+}
+
+.gf-up {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+
+  b {
+    font-size: 12px;
+    color: var(--accent-text);
+  }
+}
+
 .exp-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
