@@ -409,9 +409,9 @@
         <div class="permit-head">
           <img :src="lmIcon(Permit.images[lmName])" alt="" class="permit-lm">
           <div>
-            <h3>{{ lmName }}</h3>
-            <div class="permit-name">
-              <img :src="lmIcon(p.icon)" alt="">{{ p.name }}
+            <div class="permit-title">
+              <h3>{{ lmName }}</h3>
+              <span class="permit-name"><img :src="lmIcon(p.icon)" alt="">{{ p.name }}</span>
             </div>
             <p class="permit-cond">
               <template v-if="lmName === '船景跳跳樂'">把開拓據點的空地建築全部蓋完後接任務「{{ p.quest }}」，任務獎勵就會給一張證書；之後也能在貿易小員用零件兌換。</template>
@@ -425,13 +425,9 @@
             <div class="part-head">
               <img :src="lmIcon(part.icon)" alt="">
               <div>
-                <strong>{{ part.name }}</strong>
-                <span class="part-count">× {{ part.count }}</span>
+                <strong>{{ part.name }} <span class="part-count">×{{ part.count }}</span></strong>
+                <span class="part-crafters" :title="'Lv90・' + part.crafters.map((c: string) => c + '秘笈第十卷').join('／')">{{ part.crafters.join('／') }}</span>
               </div>
-            </div>
-            <div class="part-crafters">
-              <span v-for="c in part.crafters" :key="c" class="badge">{{ c }}</span>
-              <small>Lv90・{{ part.crafters.map((c: string) => c + '秘笈第十卷').join('／') }}</small>
             </div>
             <div class="part-mats">
               <span v-for="m in part.mats" :key="m.name" class="pm">
@@ -1724,109 +1720,124 @@ export default class GuideView extends Vue {
 }
 
 .permit-card {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  padding: 14px 16px !important;
 }
 
 .permit-head {
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  margin-bottom: 12px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
 
   .permit-lm {
-    width: 72px;
-    height: 72px;
+    width: 48px;
+    height: 48px;
     flex: none;
   }
 
   h3 {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: 17px;
   }
+}
+
+.permit-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
 }
 
 .permit-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 1px 8px 1px 2px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  font-size: 13px;
   font-weight: 600;
 
   img {
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
 }
 
 .permit-cond {
-  margin: 6px 0 0;
-  font-size: var(--fs-sm, 13px);
-  line-height: 1.6;
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
   color: var(--text-2, inherit);
 }
 
 .permit-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
 }
 
 .part {
   border: 1px solid var(--border, rgba(127, 127, 127, .2));
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .part-head {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 
   img {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 
   strong {
-    display: block;
-    line-height: 1.35;
+    line-height: 1.3;
+    font-size: 14px;
   }
 }
 
 .part-count {
   font-weight: 700;
-  color: var(--accent, #2a8);
+  color: var(--accent-text, #2a8);
 }
 
 .part-crafters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-
-  small {
-    width: 100%;
-    opacity: .7;
-    font-size: 12px;
-  }
+  font-size: 12px;
+  color: var(--text-3);
 }
 
+/* 素材改成換行的小標籤，不再一行一個 */
 .part-mats {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 4px;
   font-size: 13px;
 
   .pm {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
+    padding: 1px 7px 1px 1px;
+    border-radius: 6px;
+    background: var(--surface-2);
 
     img {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
     }
   }
 }
