@@ -177,6 +177,7 @@
       <header class="sec-head">
         <h2>各等級的種植與畜牧建議</h2>
         <p>依這個開拓等級已經能做的海島產品，算出哪些作物和畜產素材最常用在高價產品，再依耕地、牧場的格數分配。</p>
+        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，預設顯示你目前適用的建議；灰色的等級還沒開放（可在「設定」修改等級）。</p>
       </header>
       <div class="rank-picker" role="tablist" aria-label="開拓等級">
         <span class="mini-label">開拓等級</span>
@@ -186,16 +187,18 @@
           type="button"
           role="tab"
           :aria-selected="farmRank === r"
-          :class="{ active: farmRank === r }"
+          :class="{ active: farmRank === r, locked: r > myRank }"
+          :title="r > myRank ? '還沒開放（目前開拓等級 ' + myRank + '）' : '開拓等級 ' + r"
           @click="farmRank = r"
-        >{{ r }}</button>
+        ><Lock v-if="r > myRank" :size="11" />{{ r }}</button>
       </div>
       <p class="farm-unlock muted">
         <b>開拓等級 {{ farmRank }}</b>：耕地 {{ crops.plots }} 塊、牧場 {{ animals.slots }} 隻・可以抓{{ catchText }}
         <template v-if="crops.newSeeds.length">・新種子：{{ crops.newSeeds.join('、') }}（{{ seedSource(farmRank) }}）</template>
       </p>
 
-      <div class="farm-grid2">
+      <p v-if="farmRank > myRank" class="future-note"><Lock :size="14" />這是升到開拓等級 {{ farmRank }} 之後的建議，你目前是 {{ myRank }} 級。</p>
+      <div class="farm-grid2" :class="{ 'farm-future': farmRank > myRank }">
         <section class="card info-card">
           <h3>耕地：建議種 {{ crops.plots }} 塊</h3>
           <ul class="advice-list">
@@ -460,12 +463,14 @@
     <template v-else-if="tab === 'expedition'">
       <header class="sec-head">
         <h2 class="ic-title big"><img :src="guideIcon(53924)" alt="">遠征探索</h2>
-        <p>從囤貨倉庫派魔法人偶到各區域探索。每個區域的<strong>稀有素材</strong>固定會帶回，其他素材隨機。</p>
+        <p>從囤貨倉庫派魔法人偶到各區域探索。每個區域的<strong>稀有素材</strong>固定會帶回，其他素材隨機。開拓等級 5 蓋好囤貨倉庫後開放，「洞窟」要到 12 級。</p>
+        <p class="lock-note"><Lock :size="13" />目前開拓等級 <b>{{ myRank }}</b>，灰色是還沒開放的探索地（可在「設定」修改等級）。</p>
       </header>
       <div class="exp-grid">
-        <section v-for="e in expeditions" :key="e.area" class="card exp-card">
+        <section v-for="e in expeditions" :key="e.area" class="card exp-card" :class="{ locked: expRank(e.area) > myRank }">
           <div class="exp-head">
             <h3>{{ e.area }}</h3>
+            <span v-if="expRank(e.area) > myRank" class="lock-tag"><Lock :size="12" />開拓等級 {{ expRank(e.area) }}</span>
           </div>
           <div class="exp-rare" :title="e.rare.name">
             <icon class="item" :class="'item-' + e.rare.icon" />
@@ -492,7 +497,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-facing-decorator";
+import { Component, Prop, Vue, Watch } from "vue-facing-decorator";
 import { userRank } from "@/model/rankLock";
 import { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Gift, Lock } from "lucide-vue-next";
 import ShopData from "@/data/islandShop.json";
@@ -546,6 +551,18 @@ export default class GuideView extends Vue {
   farmLayout = FarmLayout;
   milestones = Milestones;
   farmRank = 7;
+
+  /** 囤貨倉庫 I（開拓等級 5）開放五個探索地，洞窟在 12 級 */
+  expRank(area: string) {
+    return area === "洞窟" ? 12 : 5;
+  }
+
+  /** 預設顯示目前等級適用的種植建議 */
+  @Watch("myRank", { immediate: true })
+  syncFarmRank(rank: number) {
+    const ok = this.milestones.filter(m => m <= rank);
+    this.farmRank = ok.length ? ok[ok.length - 1] : this.milestones[0];
+  }
   seedSource = seedSource;
   islandIcon = islandIcon;
   isRare = isRare;
@@ -1313,6 +1330,50 @@ export default class GuideView extends Vue {
   td .badge {
     margin: 2px 4px 2px 0;
   }
+}
+
+.rank-picker button.locked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  filter: none;
+  opacity: 0.55;
+  color: var(--text-3);
+  background: var(--surface-2);
+
+  &.active {
+    opacity: 1;
+    background: var(--text-3);
+    border-color: var(--text-3);
+    color: #fff;
+  }
+}
+
+.future-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.farm-future {
+  opacity: 0.7;
+}
+
+.exp-card .exp-head:has(.lock-tag) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exp-card .lock-tag {
+  margin-left: auto;
 }
 
 .lock-note {
