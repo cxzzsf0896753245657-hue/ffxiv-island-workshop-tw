@@ -250,14 +250,21 @@
         <p>每個等級區間該優先做什麼。詳細的解鎖內容在「等級與解鎖」。</p>
       </header>
       <div class="lv-list">
-        <section v-for="g in levelGuide" :key="g.range" class="card lv-card">
+        <section v-for="(g, gi) in levelGuide" :key="g.range" class="card lv-card">
           <div class="lv-range"><small>開拓等級</small><b>{{ g.range }}</b></div>
           <div class="lv-body">
             <h3>{{ g.title }}</h3>
+            <div v-if="lvIcons[gi]" class="lv-icons">
+              <span v-for="ic in lvIcons[gi]" :key="ic.name" class="lv-ic"><img :src="guideIcon(ic.id)" alt="">{{ ic.name }}</span>
+            </div>
             <ul class="dot-list"><li v-for="pt in g.points" :key="pt" v-html="hl(pt)" /></ul>
             <div v-if="g.list" class="lv-extra">
               <div class="mini-label">遠征探索建議先帶回</div>
-              <div class="lv-chips"><span v-for="x in g.list" :key="x" class="badge">{{ x }}</span></div>
+              <div class="lv-chips">
+                <span v-for="x in g.list" :key="x" class="lv-ic">
+                  <icon v-if="matIcon(x)" class="item" :class="'item-' + matIcon(x)" />{{ x }}
+                </span>
+              </div>
             </div>
           </div>
         </section>
@@ -559,6 +566,28 @@ export default class GuideView extends Vue {
   tutorial = Tutorial;
   rankDetails = RankDetails;
   levelGuide = LevelGuide;
+
+  /** 升級指引每一段提到的主要建築、工具（依 LevelGuide 的順序） */
+  lvIcons: ({ name: string; id: number | undefined }[] | null)[] = [
+    [{ name: "新手任務", id: 61411 }],
+    [{ name: "小島木屋 II", id: buildingIcon("小島木屋 II") }, { name: "耕地", id: buildingIcon("耕地") }, { name: "牧場", id: buildingIcon("牧場") }, { name: "地標：風車／樹屋", id: buildingIcon("風車") }],
+    [{ name: "開拓用銅鏟", id: toolIcon("開拓用銅鏟") }, { name: "囤貨倉庫 I", id: buildingIcon("囤貨倉庫 I") }, { name: "空地", id: buildingIcon("空地") }],
+    [{ name: "開拓工坊", id: buildingIcon("開拓工坊 III") }, { name: "牧場", id: buildingIcon("牧場") }, { name: "耕地", id: buildingIcon("耕地") }],
+    [{ name: "開拓工坊 IV", id: buildingIcon("開拓工坊 IV") }, { name: "新地標：小島庭園", id: buildingIcon("小島庭園") }],
+  ];
+
+  /** 「無人島銀礦 ×3」→ 素材圖示 id */
+  matIcon(text: string) {
+    const name = text.replace(/\s*×.*$/, "");
+    const g = Island.gathering.find(x => x.name === name);
+    if (g) return g.icon;
+    for (const e of Island.expeditions) {
+      if (e.rare.name === name) return e.rare.icon;
+      const m = e.mats.find(x => x.name === name);
+      if (m) return m.icon;
+    }
+    return 0;
+  }
   farmLayout = FarmLayout;
   milestones = Milestones;
   farmRank = 7;
@@ -1329,6 +1358,34 @@ export default class GuideView extends Vue {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+}
+
+.lv-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 2px;
+}
+
+.lv-ic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+
+  img,
+  icon.item {
+    width: 28px;
+    height: 28px;
+    background-size: cover;
+    border-radius: 6px;
+    flex: none;
+  }
 }
 
 .farm-card {
