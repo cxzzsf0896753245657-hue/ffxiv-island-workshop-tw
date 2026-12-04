@@ -120,13 +120,19 @@
       </figure>
       <div class="factor-grid">
         <section v-for="(f, fi) in priceFactors" :key="f.name" class="card info-card">
-          <h3 class="ic-title"><img :src="factorImg[fi]" alt="">{{ f.name }}</h3>
+          <h3 class="ic-title">
+            <icon v-if="fi === 0" class="mji mji-popular-1 factor-ic" />
+            <icon v-else-if="fi === 1" class="mji mji-box factor-ic" />
+            <img v-else :src="factorImg[fi]" alt="">{{ f.name }}
+          </h3>
           <p class="muted" v-html="hl(f.desc)" />
           <table class="kv-table">
             <tr v-for="(r, ri) in f.rows" :key="r[0]">
               <td>
                 <span class="ic-cell">
                   <img v-if="fi === 2" :src="guideIcon(buildingIcon(r[0].replace('開拓工坊 ', '開拓工坊 ')))" alt="">
+                  <icon v-else-if="fi === 0" :class="'mji mji-popular-' + (ri + 1)" class="factor-row-ic" />
+                  <MjiBox v-else-if="fi === 1" :count="ri" class="factor-row-box" />
                   <span v-else-if="fi === 3" class="lm-dots"><img v-for="k in ri" :key="k" :src="guideIcon(lmOrder[k - 1])" alt=""></span>
                   {{ r[0] }}
                 </span>
@@ -513,6 +519,7 @@ import PermitData from "@/data/landmarkPermit.json";
 import RankRewards from "@/data/rankRewards.json";
 import { guideIcon, buildingIcon, toolIcon, ModeIcons } from "@/model/guideIcons";
 import { hl } from "@/model/highlight";
+import MjiBox from "@/components/MjiBox.vue";
 import ShotMianban from "@/assets/wrd/mianban.png";
 import ShotMoshi from "@/assets/wrd/moshi.png";
 import ShotJingyan2 from "@/assets/wrd/jingyan2.png";
@@ -521,8 +528,6 @@ import ShotJingyan4 from "@/assets/wrd/jingyan4.png";
 import ShotGongfang from "@/assets/wrd/gongfang.png";
 import ShotDongwu from "@/assets/wrd/dongwu.png";
 import ShotZuowu from "@/assets/wrd/zuowu.png";
-import DemandImg from "@/assets/mjicraftdemandresearch_hr1.png";
-import ScheduleImg from "@/assets/mjicraftschedule_hr1.png";
 const lmIcons = import.meta.glob("@/assets/landmark/*.png", { eager: true, import: "default" }) as Record<string, string>;
 const shopIcons = import.meta.glob("@/assets/shop/*.png", { eager: true, import: "default" }) as Record<string, string>;
 import { cropAdvice, animalAdvice, Milestones, seedSource } from "@/model/farmAdvice";
@@ -532,7 +537,7 @@ import "@/assets/items.css";
 import { Island, ToolRanks, type Building } from "@/model/island";
 
 @Component({
-  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Lock },
+  components: { Compass, TrendingUp, Home, Landmark, Ship, Backpack, Sprout, PawPrint, Factory, Users, Package, ArrowRight, BookOpen, ListChecks, Rocket, Lightbulb, Lock, MjiBox },
 })
 export default class GuideView extends Vue {
   @Prop({ default: null })
@@ -642,7 +647,8 @@ export default class GuideView extends Vue {
   expIcons = [82042, 23713, 23717, 53925, 53926, 53916, 53915];
   tutImgs = [[23713], [53919], [23702, 53926], [23717, 53925], [23712, 53916]];
   lmOrder = [53914, 53911, 53910, 53913, 53927];
-  factorImg = [DemandImg, ScheduleImg, guideIcon(53937), guideIcon(53914)];
+  /** 售價因素的小圖：受歡迎度、市場需求用遊戲的表情與箱子圖示；工坊等級用開拓工坊；工坊氣勢的上限看地標，用地標圖示 */
+  factorImg = ["", "", guideIcon(buildingIcon("開拓工坊 V")), guideIcon(53927)];
 
   feedIcon(text: string) {
     if (text.startsWith("無人島果實飼料")) return 23710;
@@ -2167,6 +2173,20 @@ export default class GuideView extends Vue {
   &:not(:empty) {
     margin-right: 6px;
   }
+}
+
+.ic-cell icon.factor-row-ic {
+  --scale: 0.55;
+  flex: none;
+}
+
+.ic-cell .factor-row-box icon.mji {
+  --scale: 0.55;
+}
+
+.ic-title icon.factor-ic {
+  --scale: 0.7;
+  flex: none;
 }
 
 .ic-title {
