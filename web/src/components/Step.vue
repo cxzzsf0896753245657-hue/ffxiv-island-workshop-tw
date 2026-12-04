@@ -208,9 +208,6 @@ export default class Step extends Vue {
         --scale: 0.36;
       }
 
-      .mji-box+.mji-box {
-        margin-left: -10px !important;
-      }
 
       span.text+span.text::before {
         content: "・";

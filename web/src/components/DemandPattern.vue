@@ -645,9 +645,6 @@ export default class DemandPattern extends Vue {
   }
 }
 
-.recipes .mji-box + .mji-box {
-  margin-left: -14px !important;
-}
 
 .recipe-item icon.mji {
   --scale: 0.55;
