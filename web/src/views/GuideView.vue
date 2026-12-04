@@ -170,7 +170,8 @@
           <li>先把背包裡的庭具<b>登記到無人島庭具列表</b>，之後就能直接擺放，<b>登記和擺放都不會消耗</b>原本的庭具。</li>
           <li>庭具列表最多登記 <b>120 件</b>。比較貴的庭具（例如櫻花樹）可以跟朋友借來登記，登記完再還回去。</li>
           <li>假人、菜園這類特殊庭具不能擺在島上。</li>
-          <li>想把建築外觀換成以前的樣式，仍然要用舊道具；一般庭具擺放不需要任何消耗品。</li>
+          <li>改建過的建築，可以在門口的門牌換回低階的外觀；道路、斜坡、地面的外觀隨小島木屋等級開放，在小島木屋的門牌更換。換外觀要用<b>海島幻象棱晶</b>，配方在生產職的<b>秘笈第九卷</b>。</li>
+          <li>島上可以放養寵物，最多 <b>40 隻</b>（可以全部放在同一區），可選的區域隨擴建變多；放在島上的寵物離島後一樣能叫出來。</li>
         </ul>
       </section>
     </template>
@@ -264,7 +265,7 @@
                 <img :src="islandIcon(row.a.icon)" alt="">
                 <div class="al-name">
                   <strong>{{ row.a.name }}<span class="badge">{{ SizeNames[row.a.size] }}</span><span v-if="isRare(row.a)" class="badge warn">要等時間或天氣</span><span v-if="!canCatchAt(row.a)" class="badge"><Lock :size="11" />還抓不到</span></strong>
-                  <span class="muted">一般：{{ row.a.rewards[0].name }}・稀有：{{ row.a.rewards[1].name }}</span>
+                  <span class="muted">一般：{{ row.a.rewards[0].name }}・稀有：{{ row.a.rewards[1].name }}<template v-if="row.alt">・也可以換成{{ row.alt.name }}</template></span>
                 </div>
                 <span class="al-count"><b>{{ row.n }}</b><small>隻</small></span>
               </li>
@@ -273,6 +274,7 @@
                 <span class="al-count"><b>{{ curPreset.free }}</b><small>隻</small></span>
               </li>
             </ul>
+            <p v-if="curPreset.note" class="note"><Lightbulb :size="15" />{{ curPreset.note }}</p>
           </template>
           <ul v-else class="advice-list">
             <li v-for="a in animals.items" :key="a.animal.id">
@@ -778,7 +780,11 @@ export default class GuideView extends Vue {
     const ps = this.curPreset;
     if (!ps) return [];
     return ps.animals
-      .map(([id, n]) => ({ a: Island.animals.find(x => x.id === id)!, n }))
+      .map(([id, n]) => ({
+        a: Island.animals.find(x => x.id === id)!,
+        n,
+        alt: ps.alts?.[id] ? Island.animals.find(x => x.id === ps.alts![id]) : undefined,
+      }))
       .filter(r => r.a);
   }
 
