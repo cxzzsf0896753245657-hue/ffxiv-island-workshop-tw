@@ -164,7 +164,7 @@
             <figcaption>{{ f.name === '耕地' ? '遊戲畫面：作物的生長階段與土壤濕潤度' : '遊戲畫面：動物的心情與飽足度' }}</figcaption>
           </figure>
           <ul class="dot-list feed-list">
-            <li v-for="pt in f.points" :key="pt" :class="{ 'with-ic': feedIcon(pt) }"><img v-if="feedIcon(pt)" :src="guideIcon(feedIcon(pt))" alt=""><span v-html="hl(pt)" /></li>
+            <li v-for="pt in f.points" :key="pt" :class="{ 'with-ic': feedIcon(pt) }"><img v-if="feedIcon(pt)" :src="guideIcon(feedIcon(pt))" alt=""><span v-html="tipHtml(pt)" /></li>
           </ul>
         </section>
       </div>
@@ -707,6 +707,13 @@ export default class GuideView extends Vue {
   currencies = Currencies;
   priceFactors = PriceFactors;
   farmTips = FarmTips;
+
+  /** 把（！）（？）換成遊戲內動物頭上的驚嘆號、問號泡泡 */
+  tipHtml(pt: string) {
+    return hl(pt)
+      .replace("（！）", '<span class="cap-mark bang" title="動物跑掉">!</span>')
+      .replace("（？）", '<span class="cap-mark ques" title="動物留下">?</span>');
+  }
   tutorial = Tutorial;
   rankDetails = RankDetails;
   levelGuide = LevelGuide;
@@ -1098,6 +1105,26 @@ export default class GuideView extends Vue {
   }
 }
 
+
+/* 捕捉失敗時動物頭上的符號 */
+.info-card .cap-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 3px;
+  vertical-align: -4px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  font: 900 13px/1 Arial, sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .4);
+
+  &.bang { background: radial-gradient(circle at 35% 30%, #ffb35c, #e0521b); }
+  &.ques { background: radial-gradient(circle at 35% 30%, #7fd0ff, #2577d4); }
+}
 
 /* 章節分階段 */
 .guide-tabs .tab-stage {
