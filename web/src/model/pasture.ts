@@ -25,10 +25,10 @@ export const Feeds: FeedDef[] = [
 ];
 
 export const FeedOptions: { key: FeedKey; name: string }[] = [
+  { key: "none", name: "不餵" },
   { key: "premium", name: "高級蔬菜飼料" },
   { key: "green", name: "蔬菜飼料" },
   { key: "sweet", name: "果實飼料" },
-  { key: "none", name: "不餵" },
 ];
 
 export function feedIcon(key: FeedKey) {
@@ -50,7 +50,8 @@ export function nextReset(ms: number) {
 }
 
 export function feedOf(id: number | string): FeedKey {
-  return animalPref.feed[String(id)] ?? "premium";
+  // 預設不使用飼料，使用者自己選了才算
+  return animalPref.feed[String(id)] ?? "none";
 }
 
 /** 每天需要的飼料量 */
