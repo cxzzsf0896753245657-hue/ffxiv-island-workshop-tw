@@ -72,7 +72,7 @@
           <p class="muted" v-html="hl(blk.desc)" />
           <figure class="shot">
             <img :src="blk === panel ? Shots.mianban : Shots.moshi" :alt="blk.title + '的遊戲畫面'" loading="lazy">
-            <figcaption>遊戲畫面（簡體中文版），編號對應下方列表</figcaption>
+            <figcaption>遊戲畫面，編號對應下方列表</figcaption>
           </figure>
           <ol class="num-list">
             <li v-for="it in blk.items" :key="it.name">
@@ -495,7 +495,7 @@
     </template>
 
     <p class="source-note">
-      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理與「基礎內容」的遊戲畫面截圖來自 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>（簡體中文版畫面）；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
+      等級經驗值、建築與地標材料、遠征素材取自繁中服遊戲資料；章節整理與「基礎內容」的遊戲畫面截圖來自 <a href="https://wrd.ffsusu.com/#/guide" target="_blank" rel="noopener">wrd.ffsusu.com</a>（原為簡體中文版畫面，圖上文字已改為繁中服用語）；工具、捕獸道具、種子與山洞的開放等級參考 FFXIV Console Games Wiki 等玩家資料；種植與畜牧建議依遊戲資料的產品材料計算。
     </p>
   </div>
 </template>
@@ -630,7 +630,7 @@ export default class GuideView extends Vue {
   Permit = PermitData as any;
   guideIcon = guideIcon;
   hl = hl;
-  // 遊戲畫面截圖（簡體中文版，來源 wrd.ffsusu.com）
+  // 遊戲畫面截圖（來源 wrd.ffsusu.com，圖上文字已改為繁中服用語）
   Shots = {
     mianban: ShotMianban, moshi: ShotMoshi, jingyan2: ShotJingyan2, jingyan3: ShotJingyan3,
     jingyan4: ShotJingyan4, gongfang: ShotGongfang, dongwu: ShotDongwu, zuowu: ShotZuowu,
