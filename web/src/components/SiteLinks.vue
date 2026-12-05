@@ -5,7 +5,7 @@
       :href="reportHref"
       target="_blank"
       rel="noopener"
-      title="回報問題或建議"
+      title="到巴哈姆特文章留言回報問題或建議"
       aria-label="回報問題或建議"
     >
       <Megaphone :size="compact ? 20 : 15" /><span v-if="!compact">回報</span>
@@ -51,9 +51,7 @@ export default class SiteLinks extends Vue {
   ganknow = "https://ganknow.com/cxz089675/tip";
 
   get reportHref() {
-    const subject = encodeURIComponent("【無人島工坊】問題回報");
-    const body = encodeURIComponent("發生的頁面：\n問題描述：\n\n（可以附上截圖）\n");
-    return `mailto:${ContactMail}?subject=${subject}&body=${body}`;
+    return "https://forum.gamer.com.tw/C.php?bsn=17608&snA=31907&tnum=1";
   }
 
   toggle(force?: boolean) {
