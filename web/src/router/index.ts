@@ -13,7 +13,8 @@ const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   // 換頁回到最上方；按上一頁則回到原本的位置
   scrollBehavior(to, from, saved) {
-    if (saved) return saved;
+    // 保留的分頁要等畫面放回去之後再捲，不然會被拉回最上方
+    if (saved) return new Promise(res => setTimeout(() => res(saved), 60));
     if (to.path !== from.path) return { top: 0 };
     return undefined;
   },
