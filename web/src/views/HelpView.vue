@@ -140,6 +140,14 @@ export default class TemplateView extends Vue {
   cur = 0;
 
   created() {
+    this.readLevel();
+  }
+
+  activated() {
+    this.readLevel();
+  }
+
+  readLevel() {
     const q = Number(this.$route.query.lv);
     if (q >= 1 && q <= HelpLevels.length) this.cur = q - 1;
   }

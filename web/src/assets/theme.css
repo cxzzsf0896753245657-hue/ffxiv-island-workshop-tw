@@ -830,3 +830,16 @@ kbd {
   color: var(--text-3);
   white-space: nowrap;
 }
+
+/* 效能：畫面外的長清單先不排版，切換分頁時比較順 */
+.recipe-item,
+.animal-card,
+.plan-batch,
+.guide-page .info-card,
+.guide-page .tip-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+.recipe-item { contain-intrinsic-size: auto 38px; }
+.animal-card { contain-intrinsic-size: auto 230px; }
+.guide-page .info-card { contain-intrinsic-size: auto 600px; }

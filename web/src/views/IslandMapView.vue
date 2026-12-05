@@ -224,12 +224,22 @@ export default class IslandMapView extends Vue {
   islandIcon = islandIcon;
 
   mounted() {
+    this.applyQuery();
+    if (!this.selected) this.selected = Island.gathering[0];
+  }
+
+  // 從其他頁面帶參數連過來時（例如動物時鐘的「全部動物位置地圖」），重新套用
+  activated() {
+    if (Object.keys(this.$route.query).length) this.applyQuery();
+  }
+
+  applyQuery() {
     if (this.$route.query.layer === "animal") this.layer = "animal";
+    else if (this.$route.query.layer === "gather") this.layer = "gather";
     const af = this.$route.query.animals;
     if (af === "all" || af === "common" || af === "rare") this.animalFilter = af;
     const q = this.$route.query.item;
-    if (q) this.selected = Island.gathering.find(g => String(g.item) === String(q)) ?? null;
-    if (!this.selected) this.selected = Island.gathering[0];
+    if (q) this.selected = Island.gathering.find(g => String(g.item) === String(q)) ?? this.selected;
   }
 
   toolRank(tool: string) {

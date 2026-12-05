@@ -11,6 +11,12 @@ const GuideView = () => import('../views/GuideView.vue');
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
+  // 換頁回到最上方；按上一頁則回到原本的位置
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    if (to.path !== from.path) return { top: 0 };
+    return undefined;
+  },
   routes: [
     {
       path: '/',
@@ -73,5 +79,15 @@ const router = createRouter({
     }
   ]
 })
+
+// 首頁載入完成後，趁瀏覽器空閒時先下載其他分頁，第一次點進去就不用等
+const prefetch: Array<() => Promise<unknown>> = [AdvancedSolver, HelpView, PredView, Setting, AnimalView, IslandMapView, GuideView];
+const idle = (cb: () => void) =>
+  ("requestIdleCallback" in window ? (window as any).requestIdleCallback(cb, { timeout: 4000 }) : setTimeout(cb, 2500));
+window.addEventListener("load", () => {
+  idle(() => {
+    prefetch.reduce((p, f) => p.then(() => f()).catch(() => undefined), Promise.resolve() as Promise<unknown>);
+  });
+});
 
 export default router

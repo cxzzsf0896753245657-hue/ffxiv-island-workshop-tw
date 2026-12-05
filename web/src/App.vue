@@ -58,12 +58,12 @@
       <div class="top-links hide-xs">
         <SiteLinks />
       </div>
-      <RouterView
-        v-if="inited"
-        :solver="solver"
-        class="body"
-        :step-style="style"
-      />
+      <!-- 切換過的分頁保留在記憶體，再回來不用重新產生畫面 -->
+      <RouterView v-if="inited" v-slot="{ Component }">
+        <KeepAlive :max="10">
+          <component :is="Component" :solver="solver" class="body" :step-style="style" />
+        </KeepAlive>
+      </RouterView>
       <div v-else class="body-loading">
         <Loading />
         <template v-if="errMessage">

@@ -368,6 +368,23 @@ export default class AnimalView extends Vue {
   formatClock = formatClock;
 
   mounted() {
+    this.startTimer();
+  }
+
+  // 分頁保留在背景時暫停計時，回來再重新計算
+  activated() {
+    if (!this.timer) {
+      this.now = Date.now();
+      this.startTimer();
+    }
+  }
+
+  deactivated() {
+    clearInterval(this.timer);
+    this.timer = 0;
+  }
+
+  startTimer() {
     this.refreshWindows();
     this.timer = window.setInterval(() => {
       this.now = Date.now();
@@ -383,6 +400,7 @@ export default class AnimalView extends Vue {
 
   unmounted() {
     clearInterval(this.timer);
+    this.timer = 0;
   }
 
   refreshWindows() {
