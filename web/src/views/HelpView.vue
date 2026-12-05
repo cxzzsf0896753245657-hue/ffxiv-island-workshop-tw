@@ -24,16 +24,16 @@
       </button>
     </nav>
 
-    <section class="card lv-card">
+    <section class="card hp-card">
       <p class="lv-intro">{{ level.intro }}</p>
       <ol class="lv-steps">
         <li v-for="(s, si) in level.steps" :key="si">
           <span class="q-num">{{ si + 1 }}</span>
-          <div class="lv-body">
+          <div class="hp-body">
             <h3>{{ s.title }}</h3>
             <p v-for="(tx, ti) in s.text" :key="ti">{{ tx }}</p>
 
-            <ul v-if="s.legend" class="legend">
+            <ul v-if="s.legend" class="hp-legend">
               <li v-for="(lg, gi) in s.legend" :key="gi">
                 <span class="lg-key">
                   <icon v-if="lg.pop" :class="'mji mji-popular-' + lg.pop" class="lg-ic" />
@@ -232,7 +232,7 @@ export default class TemplateView extends Vue {
   }
 }
 
-.lv-card { padding: 22px !important; }
+.hp-card { padding: 22px !important; }
 
 .lv-intro {
   margin: 0 0 16px;
@@ -259,9 +259,9 @@ export default class TemplateView extends Vue {
   p { margin: 2px 0; color: var(--text-2); line-height: 1.7; max-width: 78ch; }
 }
 
-.lv-body { flex: 1; min-width: 0; }
+.hp-body { flex: 1; min-width: 0; }
 
-.legend {
+.hp-legend {
   list-style: none;
   margin: 8px 0 2px;
   padding: 10px 12px;
@@ -463,10 +463,10 @@ button.sched {
   .lv-tab { padding: 8px; gap: 6px; flex-direction: column; text-align: center; }
   .lv-tab small { display: none; }
   .lv-tab strong { font-size: 14px; }
-  .legend li { flex-direction: column; align-items: flex-start; gap: 0; }
+  .hp-legend li { flex-direction: column; align-items: flex-start; gap: 0; }
   .lg-key { min-width: 0; }
   .lv-steps > li { gap: 10px; }
-  .lv-card { padding: 16px !important; }
+  .hp-card { padding: 16px !important; }
   .terms dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .terms dd { margin-bottom: 6px; }
 }
