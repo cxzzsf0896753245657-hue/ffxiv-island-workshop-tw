@@ -56,25 +56,26 @@
           @apply="(ids: number[], group: number) => applyScannedFavors(-1, ids, group)"
           @apply-both="applyScannedBoth"
         />
-        <div v-if="favorMode === 'manual'" class="favor-week segmented" role="group" aria-label="請求的週次">
-          <button type="button" :class="{ active: favorWeek === 0 }" @click="favorWeek = 0">
-            本週<span class="fw-count" :class="{ full: solveFavors.length === 3 }">{{ solveFavors.length }}/3</span>
-          </button>
-          <button type="button" :class="{ active: favorWeek === 1 }" @click="favorWeek = 1">
-            下週<span class="fw-count" :class="{ full: solveFavorsNext.length === 3 }">{{ solveFavorsNext.length }}/3</span>
-          </button>
-        </div>
-        <div v-if="favorMode === 'manual'" class="solve-favor-body">
-          <div class="solve-favor-item mji-step-box" v-for="(item, index) in favorList" :key="index" @click="editFavor(-1, index)">
-            <icon class="item" :class="getFavorIcon(item.id)" />
-            <div class="favor-item-body">
-              <span>{{getFavorName(item.id)}}</span>
+        <div v-if="favorMode === 'manual'" class="favor-weeks">
+          <div v-for="(list, w) in [solveFavors, solveFavorsNext]" :key="w" class="favor-col">
+            <div class="favor-col-head">
+              <strong>{{ w === 0 ? "本週" : "下週" }}</strong>
+              <small v-if="w === 1" class="muted">選填</small>
+              <span class="fw-count" :class="{ full: list.length === 3 }">{{ list.length }}/3</span>
             </div>
-          </div>
-          <div class="solve-favor-item" v-if="favorList.length < 3" @click="editFavor(-1, favorList.length)">
-            <button class="plan-add">
-              <icon class="sched sched-add" />
-            </button>
+            <div class="solve-favor-body">
+              <div class="solve-favor-item mji-step-box" v-for="(item, index) in list" :key="index" @click="editFavorWeek(w, index)">
+                <icon class="item" :class="getFavorIcon(item.id)" />
+                <div class="favor-item-body">
+                  <span>{{getFavorName(item.id)}}</span>
+                </div>
+              </div>
+              <div class="solve-favor-item" v-if="list.length < 3" @click="editFavorWeek(w, list.length)">
+                <button class="plan-add">
+                  <icon class="sched sched-add" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
         <label class="favor-uniform">
@@ -473,6 +474,11 @@ export default class PlanView extends Vue {
 
   get favorList(): FavorItem[] {
     return this.favorWeek === 1 ? this.solveFavorsNext : this.solveFavors;
+  }
+
+  editFavorWeek(week: number, index: number) {
+    this.favorWeek = week === 1 ? 1 : 0;
+    this.editFavor(-1, index);
   }
 
   /** 已經選滿 3 樣的週次（0 = 本週、1 = 下週） */
@@ -950,16 +956,23 @@ class WorkerPlan {
   to { transform: rotate(360deg); }
 }
 
-.favor-week {
-  display: flex;
-  margin-bottom: 10px;
+/* 本週、下週左右並排 */
+.favor-weeks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: min(680px, calc(100vw - 64px));
 
-  button {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  .solve-favor-body { width: auto; }
+
+  .favor-col-head {
+    display: flex;
+    align-items: baseline;
     gap: 8px;
+    margin-bottom: 8px;
+
+    strong { font-size: 15px; }
+    .fw-count { margin-left: auto; }
   }
 
   .fw-count {
@@ -1060,6 +1073,8 @@ class WorkerPlan {
 }
 
 @media (max-width: 767px) {
+  .favor-weeks { grid-template-columns: minmax(0, 1fr); }
+
   .plan-share-view,
   .solver {
     width: 100%;

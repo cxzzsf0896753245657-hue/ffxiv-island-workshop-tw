@@ -49,20 +49,10 @@
         </div>
       </div>
 
-      <div v-if="(result?.groups.length ?? 0) > 1" class="segmented group-switch" role="group" aria-label="選擇週次">
-        <button
-          v-for="(g, i) in result!.groups"
-          :key="i"
-          type="button"
-          :class="{ active: groupIndex === i }"
-          @click="selectGroup(i)"
-        >
-          {{ groupLabel(i) }}
-        </button>
-      </div>
-
-      <div class="picked">
-        <div v-for="(slot, i) in picked" :key="i" class="picked-row mji-info-box">
+      <div class="picked-cols" :class="{ two: twoWeeks }">
+      <div v-for="(grp, gi) in shownGroups" :key="gi" class="picked">
+        <div v-if="twoWeeks" class="picked-head">{{ groupLabel(gi) }}</div>
+        <div v-for="(slot, i) in grp" :key="i" class="picked-row mji-info-box">
           <icon v-if="slot.id > 0" class="item" :class="'item-' + recipes[slot.id].Icon" />
           <span v-else class="empty-icon-box"><CircleHelp :size="20" /></span>
           <div class="picked-body">
@@ -81,6 +71,8 @@
         </div>
       </div>
 
+      </div>
+
       <details v-if="result?.text" class="raw-text">
         <summary>辨識出的原始文字</summary>
         <pre>{{ result.text }}</pre>
@@ -89,7 +81,7 @@
       <div class="mji-footer">
         <button class="btn btn-ghost" type="button" @click="reset">重新上傳</button>
         <button v-if="twoWeeks && bothReady" class="btn btn-ghost" type="button" @click="apply">
-          只用{{ groupLabel(groupIndex) }}
+          只用{{ groupLabel(0) }}
         </button>
         <button v-if="twoWeeks && bothReady" class="btn btn-primary" type="button" @click="applyBoth">
           <Check :size="17" />兩週都使用
@@ -132,6 +124,11 @@ export default class FavorScan extends Vue {
   groupIndex = 0;
   /** 每一組（本週期／下週期）各自的三樣產品 */
   pickedGroups: Slot[][] = [];
+
+  /** 有兩組時左右並排顯示 */
+  get shownGroups(): Slot[][] {
+    return this.twoWeeks ? this.pickedGroups.slice(0, 2) : [this.picked];
+  }
 
   get picked(): Slot[] {
     return this.pickedGroups[this.groupIndex] ?? [];
@@ -432,6 +429,19 @@ export default class FavorScan extends Vue {
   border: 1px solid var(--border);
 }
 
+.picked-cols.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: min(680px, calc(100vw - 64px));
+}
+
+.picked-head {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
 .picked {
   display: flex;
   flex-direction: column;
@@ -502,6 +512,8 @@ export default class FavorScan extends Vue {
 }
 
 @media (max-width: 767px) {
+  .picked-cols.two { grid-template-columns: minmax(0, 1fr); }
+
   .favor-scan {
     width: 100%;
   }
