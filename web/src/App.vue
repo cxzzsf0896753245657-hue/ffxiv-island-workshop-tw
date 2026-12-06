@@ -39,6 +39,7 @@
           <small>{{ modeShort }}</small>
         </button>
         <span class="app-version" title="網站版本">{{ version }}</span>
+        <span class="app-author" title="作者">阿緋@鳳凰</span>
       </div>
     </aside>
 
@@ -498,6 +499,15 @@ button.side-link {
   color: var(--text-3, var(--text-2));
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+.app-author {
+  display: block;
+  margin-top: 1px;
+  text-align: center;
+  font: 500 10px / 1.2 var(--font);
+  color: var(--text-3, var(--text-2));
+  white-space: nowrap;
 }
 
 .theme-toggle {
