@@ -663,6 +663,10 @@ icon.blue-coin {
 /* 工具列：主要按鈕放最前面 */
 .page-header > :last-child:not(:first-child),
 .plan-toolbar {
+  /* 跟按鈕一樣寬就好，不撐滿整排 */
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
