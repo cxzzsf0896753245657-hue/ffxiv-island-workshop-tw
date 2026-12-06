@@ -69,11 +69,11 @@
                 <div class="favor-item-body">
                   <span>{{getFavorName(item.id)}}</span>
                 </div>
-                <span class="favor-hours">{{ solver.Recipes[item.id].Time }}h・{{ item.num }} 個</span>
+                <span class="favor-hours">{{ solver.Recipes[item.id].Time }}h</span>
               </div>
-              <div class="solve-favor-item" v-if="list.length < 3" @click="editFavorWeek(w, list.length)">
-                <button class="plan-add">
-                  <icon class="sched sched-add" />
+              <div class="solve-favor-item favor-empty" v-if="list.length < 3" @click="editFavorWeek(w, list.length)">
+                <button class="plan-add" type="button">
+                  <Plus :size="16" />{{ [4, 6, 8][list.length] }} 小時
                 </button>
               </div>
             </div>
@@ -1084,10 +1084,16 @@ class WorkerPlan {
     }
   }
 
-  .plan-add {
-    width: 100%;
-    min-height: 32px;
-    icon { transform: scale(.6); }
+  /* 空格：虛線框跟產品列一樣寬、一樣高 */
+  &.favor-empty {
+    padding: 0;
+
+    .plan-add {
+      width: 100%;
+      min-height: 40px;
+      font-size: var(--fs-sm);
+      color: var(--text-2);
+    }
   }
 }
 
