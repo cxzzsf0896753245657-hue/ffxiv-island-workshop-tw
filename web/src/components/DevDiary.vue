@@ -59,7 +59,7 @@ export default class DevDiaryPanel extends Vue {
 .dd-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 36;
   background: rgba(0, 0, 0, 0.3);
 }
 
@@ -68,7 +68,7 @@ export default class DevDiaryPanel extends Vue {
   top: 0;
   bottom: 0;
   left: var(--sidebar-w);
-  z-index: 61;
+  z-index: 38; /* 在左側選單（40）下面，從選單後方滑出 */
   width: min(440px, calc(100vw - var(--sidebar-w) - 20px));
   overflow-y: auto;
   padding: 0 20px 24px;
@@ -77,11 +77,13 @@ export default class DevDiaryPanel extends Vue {
   box-shadow: 10px 0 32px rgba(0, 0, 0, 0.25);
   transform: translateX(-105%);
   visibility: hidden;
-  transition: transform 0.22s var(--ease, ease), visibility 0.22s;
+  /* 跟潛水艇網站一樣：關 350ms、開 400ms，緩出曲線 */
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), visibility 350ms;
 
   &.open {
     transform: none;
     visibility: visible;
+    transition-duration: 400ms;
   }
 }
 
@@ -160,14 +162,16 @@ ul {
   font-size: var(--fs-md);
 }
 
-.dd-fade-enter-active,
-.dd-fade-leave-active { transition: opacity 0.2s; }
+.dd-fade-enter-active { transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.dd-fade-leave-active { transition: opacity 350ms cubic-bezier(0.22, 1, 0.36, 1); }
 .dd-fade-enter-from,
 .dd-fade-leave-to { opacity: 0; }
 
 /* 手機：沒有左側選單，從畫面左邊滑出 */
 @media (max-width: 767px) {
+  .dd-backdrop { z-index: 60; }
   .dd-drawer {
+    z-index: 61;
     left: 0;
     width: min(420px, 92vw);
   }
