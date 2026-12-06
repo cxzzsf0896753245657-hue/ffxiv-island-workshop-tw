@@ -57,7 +57,7 @@
           :class="{ active: groupIndex === i }"
           @click="selectGroup(i)"
         >
-          {{ result?.periods ? (i === 0 ? '本週期' : '下週期') : (i === 0 ? '第一組（通常是本週）' : '第二組（通常是下週）') }}
+          {{ groupLabel(i) }}
         </button>
       </div>
 
@@ -88,7 +88,13 @@
 
       <div class="mji-footer">
         <button class="btn btn-ghost" type="button" @click="reset">重新上傳</button>
-        <button class="btn btn-primary" type="button" :disabled="!ready" @click="apply">
+        <button v-if="twoWeeks && bothReady" class="btn btn-ghost" type="button" @click="apply">
+          只用{{ groupLabel(groupIndex) }}
+        </button>
+        <button v-if="twoWeeks && bothReady" class="btn btn-primary" type="button" @click="applyBoth">
+          <Check :size="17" />兩週都使用
+        </button>
+        <button v-else class="btn btn-primary" type="button" :disabled="!ready" @click="apply">
           <Check :size="17" />使用這三樣
         </button>
       </div>
@@ -107,7 +113,7 @@ interface Slot { id: number; time: number; score: number }
 
 @Component({
   components: { ImageUp, Upload, MonitorUp, Loader, Check, CircleAlert, CircleHelp },
-  emits: ["apply"],
+  emits: ["apply", "apply-both"],
 })
 export default class FavorScan extends Vue {
   @Prop()
@@ -124,7 +130,26 @@ export default class FavorScan extends Vue {
   dragOver = false;
   result: FavorScanResult | null = null;
   groupIndex = 0;
-  picked: Slot[] = [];
+  /** 每一組（本週期／下週期）各自的三樣產品 */
+  pickedGroups: Slot[][] = [];
+
+  get picked(): Slot[] {
+    return this.pickedGroups[this.groupIndex] ?? [];
+  }
+
+  /** 截圖裡同時有本週期和下週期 */
+  get twoWeeks() {
+    return (this.result?.groups.length ?? 0) > 1;
+  }
+
+  get bothReady() {
+    return this.pickedGroups.length > 1 && this.pickedGroups.slice(0, 2).every(g => g.length === 3 && g.every(p => p.id > 0));
+  }
+
+  groupLabel(i: number) {
+    if (this.result?.periods) return i === 0 ? "本週期" : "下週期";
+    return i === 0 ? "第一組（通常是本週）" : "第二組（通常是下週）";
+  }
 
   favorNum = favorNum;
 
@@ -212,7 +237,11 @@ export default class FavorScan extends Vue {
         this.error = "沒有在圖片中找到產品名稱。請確認截圖包含貓耳小員的請求視窗，文字清楚、沒有被遮住。";
         return;
       }
-      this.selectGroup(0);
+      this.pickedGroups = this.result.groups.map(g => [4, 6, 8].map(t => {
+        const c = g.find(x => x.time === t);
+        return { id: c?.id ?? 0, time: t, score: c?.score ?? 0 };
+      }));
+      this.groupIndex = 0;
       this.stage = "done";
     } catch (e: any) {
       console.error(e);
@@ -223,23 +252,25 @@ export default class FavorScan extends Vue {
 
   selectGroup(i: number) {
     this.groupIndex = i;
-    const g = this.result?.groups[i] ?? [];
-    this.picked = [4, 6, 8].map(t => {
-      const c = g.find(x => x.time === t);
-      return { id: c?.id ?? 0, time: t, score: c?.score ?? 0 };
-    });
   }
 
   apply() {
     if (!this.ready) return;
-    this.$emit("apply", this.picked.map(p => p.id));
+    this.$emit("apply", this.picked.map(p => p.id), this.groupIndex);
+    this.reset();
+  }
+
+  /** 本週期、下週期兩組一起套用 */
+  applyBoth() {
+    if (!this.bothReady) return;
+    this.$emit("apply-both", this.pickedGroups.slice(0, 2).map(g => g.map(p => p.id)));
     this.reset();
   }
 
   reset() {
     this.stage = "idle";
     this.result = null;
-    this.picked = [];
+    this.pickedGroups = [];
     this.error = "";
   }
 

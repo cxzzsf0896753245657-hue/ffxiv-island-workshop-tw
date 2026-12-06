@@ -40,7 +40,7 @@
           依貓耳小員的請求排班
           <span class="badge">不保證是最佳方案</span>
         </div>
-        <p class="muted favor-hint">選擇貓耳小員這週請求的 3 樣產品，會優先排入這些產品。</p>
+        <p class="muted favor-hint">選擇貓耳小員請求的 3 樣產品，會優先排入這些產品。下週的請求也填好，就能兩週一起排。</p>
         <div class="favor-mode segmented" role="group" aria-label="輸入方式">
           <button type="button" :class="{ active: favorMode === 'scan' }" @click="favorMode = 'scan'">
             <ImageUp :size="16" />從截圖讀取
@@ -53,16 +53,25 @@
           v-if="favorMode === 'scan'"
           :solver="solver"
           :active="isSolveFavor && favorMode === 'scan'"
-          @apply="(ids: number[]) => applyScannedFavors(-1, ids)"
+          @apply="(ids: number[], group: number) => applyScannedFavors(-1, ids, group)"
+          @apply-both="applyScannedBoth"
         />
-        <div v-else class="solve-favor-body">
-          <div class="solve-favor-item mji-step-box" v-for="(item, index) in solveFavors" :key="index" @click="editFavor(-1, index)">
+        <div v-if="favorMode === 'manual'" class="favor-week segmented" role="group" aria-label="請求的週次">
+          <button type="button" :class="{ active: favorWeek === 0 }" @click="favorWeek = 0">
+            本週<span class="fw-count" :class="{ full: solveFavors.length === 3 }">{{ solveFavors.length }}/3</span>
+          </button>
+          <button type="button" :class="{ active: favorWeek === 1 }" @click="favorWeek = 1">
+            下週<span class="fw-count" :class="{ full: solveFavorsNext.length === 3 }">{{ solveFavorsNext.length }}/3</span>
+          </button>
+        </div>
+        <div v-if="favorMode === 'manual'" class="solve-favor-body">
+          <div class="solve-favor-item mji-step-box" v-for="(item, index) in favorList" :key="index" @click="editFavor(-1, index)">
             <icon class="item" :class="getFavorIcon(item.id)" />
             <div class="favor-item-body">
               <span>{{getFavorName(item.id)}}</span>
             </div>
           </div>
-          <div class="solve-favor-item" v-if="solveFavors.length < 3" @click="editFavor(-1, solveFavors.length)">
+          <div class="solve-favor-item" v-if="favorList.length < 3" @click="editFavor(-1, favorList.length)">
             <button class="plan-add">
               <icon class="sched sched-add" />
             </button>
@@ -79,15 +88,15 @@
           class="mji-footer"
           style="text-align: right;"
         >
-          <span class="mji mji-text-orange mji-text-small" v-if="solveFavors[2]?.id === 77" style="margin-right: 1em;">水晶像需要手動調整</span>
+          <span class="mji mji-text-orange mji-text-small" v-if="favorList[2]?.id === 77" style="margin-right: 1em;">水晶像需要手動調整</span>
           <button
             v-if="favorMode === 'manual'"
             class="btn btn-primary"
             type="button"
             @click="createPlanFromFavor"
-            :disabled="solveFavors.length < 3"
+            :disabled="favorWeeksReady.length === 0"
           >
-            <Sparkles :size="17" />依請求排班
+            <Sparkles :size="17" />{{ favorWeeksReady.length === 2 ? "依請求排兩週" : favorWeeksReady[0] === 1 ? "依請求排下週" : "依請求排班" }}
           </button>
         </div>
       </div>    
@@ -456,6 +465,30 @@ export default class PlanView extends Vue {
   /** 請求對話框目前的輸入方式 */
   favorMode: "scan" | "manual" = "scan";
 
+  /** 下週的請求（選填） */
+  solveFavorsNext: FavorItem[] = [];
+
+  /** 手動選擇時正在編輯哪一週：0 = 本週、1 = 下週 */
+  favorWeek: 0 | 1 = 0;
+
+  get favorList(): FavorItem[] {
+    return this.favorWeek === 1 ? this.solveFavorsNext : this.solveFavors;
+  }
+
+  /** 已經選滿 3 樣的週次（0 = 本週、1 = 下週） */
+  get favorWeeksReady(): number[] {
+    return [this.solveFavors, this.solveFavorsNext].map((f, i) => (f.length === 3 ? i : -1)).filter(i => i >= 0);
+  }
+
+  /** 截圖同時有本週期、下週期，兩組一起套用 */
+  applyScannedBoth(groups: number[][]) {
+    const toItems = (ids: number[]) => ids.map(id => new FavorItem(id, favorNum(this.solver.Recipes[id].Time)));
+    this.solveFavors = toItems(groups[0]);
+    this.solveFavorsNext = toItems(groups[1]);
+    this.favorWeek = 0;
+    this.favorMode = "manual";
+  }
+
   /** 正在從截圖讀取請求的排班表（-1 = 無） */
   scanPlan = -1;
 
@@ -463,10 +496,12 @@ export default class PlanView extends Vue {
    * 套用截圖辨識出的三樣請求產品
    * @param plan -1 = 「依請求排班」對話框；否則為排班表索引
    */
-  applyScannedFavors(plan: number, ids: number[]) {
+  applyScannedFavors(plan: number, ids: number[], group = 0) {
     const items = ids.map(id => new FavorItem(id, favorNum(this.solver.Recipes[id].Time)));
     if (plan < 0) {
-      this.solveFavors = items;
+      if (group === 1) this.solveFavorsNext = items;
+      else this.solveFavors = items;
+      this.favorWeek = group === 1 ? 1 : 0;
       this.favorMode = "manual";
     } else {
       this.workerPlans[plan].favors = items;
@@ -486,7 +521,7 @@ export default class PlanView extends Vue {
         break;
     }
     if (this.currentPlan < 0) {
-      this.solveFavors[this.currentFavor] = new FavorItem(id, num);
+      this.favorList[this.currentFavor] = new FavorItem(id, num);
     } else {
       this.workerPlans[this.currentPlan].favors[this.currentFavor] = new FavorItem(id, num);
     }
@@ -746,18 +781,31 @@ export default class PlanView extends Vue {
     this.updateNow();
     let handler = setInterval(this.updateNow, 1000);
 
-    this.totalProgress = 1;
-    let maxSteps = await this.solver.solveWeekFavor(this.solver.effectiveBanList, this.solveFavors);
+    const weeks = this.favorWeeksReady;
+    this.totalProgress = weeks.length;
+    try {
+      const cur = this.solver.week;
+      for (let k = 0; k < weeks.length; k++) {
+        const week = cur + weeks[k];
+        const favors = weeks[k] === 1 ? this.solveFavorsNext : this.solveFavors;
+        this.progressWeekLabel = weeks[k] === 1 ? `第 ${week + 1} 週（下週）` : weeks.length > 1 ? `第 ${week + 1} 週（本週）` : "本週";
+        const s = week === cur ? this.solver : await this.solver.forWeek(week);
+        if (week > cur) this.weekViews[week] = s;
+        const maxSteps = await s.solveWeekFavor(s.effectiveBanList, favors);
+        this.progress = k + 1;
+        this.lastProgressTime = new Date().getTime();
 
-    let empty: WorkerSteps[][] = [[]];
-    let plan = new WorkerPlan(empty.concat(maxSteps));
-    plan.week = this.solver.week;
-    plan.favors = this.solveFavors;
-    this.workerPlans.push(plan);
-    this.onStepChange();
-
-    this.isLoading = false;
-    clearInterval(handler);
+        let empty: WorkerSteps[][] = [[]];
+        let plan = new WorkerPlan(empty.concat(maxSteps));
+        plan.week = week;
+        plan.favors = favors.map(f => f.clone());
+        this.workerPlans.push(plan);
+      }
+      this.onStepChange();
+    } finally {
+      this.isLoading = false;
+      clearInterval(handler);
+    }
   }
 
 
@@ -900,6 +948,33 @@ class WorkerPlan {
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.favor-week {
+  display: flex;
+  margin-bottom: 10px;
+
+  button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .fw-count {
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--surface-2, rgba(127, 127, 127, .12));
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-3);
+
+    &.full {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+  }
 }
 
 .favor-mode {
