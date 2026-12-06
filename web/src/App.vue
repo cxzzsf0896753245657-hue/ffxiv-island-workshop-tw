@@ -22,6 +22,10 @@
           <component :is="item.icon" :size="24" :stroke-width="isActive(item) ? 2.25 : 1.75" />
           <span>{{ item.side }}</span>
         </RouterLink>
+        <button type="button" class="side-link" :class="{ active: diaryOpen }" title="開發日記：版本更新紀錄" @click="diaryOpen = true">
+          <NotebookPen :size="24" :stroke-width="diaryOpen ? 2.25 : 1.75" />
+          <span>開發</span>
+        </button>
       </nav>
       <div class="side-bottom">
         <RouterLink v-if="inited" to="/pred" class="week-card">
@@ -33,10 +37,6 @@
           <component :is="modeIcon" :size="18" />
           <span>外觀</span>
           <small>{{ modeShort }}</small>
-        </button>
-        <button class="theme-toggle" type="button" title="開發日記：版本更新紀錄" @click="diaryOpen = true">
-          <NotebookPen :size="18" />
-          <span>開發</span>
         </button>
         <span class="app-version" title="網站版本">{{ version }}</span>
       </div>
@@ -398,6 +398,14 @@ export default class App extends Vue {
     right: 18px;
     border-top: 1px solid var(--border);
   }
+}
+
+button.side-link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .side-link {
