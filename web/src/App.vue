@@ -22,7 +22,7 @@
           <component :is="item.icon" :size="24" :stroke-width="isActive(item) ? 2.25 : 1.75" />
           <span>{{ item.side }}</span>
         </RouterLink>
-        <button type="button" class="side-link" :class="{ active: diaryOpen }" title="開發日記：版本更新紀錄" @click="diaryOpen = true">
+        <button type="button" class="side-link" :class="{ active: diaryOpen }" title="開發日記：版本更新紀錄" @click="diaryOpen = !diaryOpen">
           <NotebookPen :size="24" :stroke-width="diaryOpen ? 2.25 : 1.75" />
           <span>開發</span>
         </button>
@@ -130,7 +130,7 @@
         </button>
       </div>
     </div>
-    <DevDiary v-if="diaryOpen" @close="diaryOpen = false" />
+    <DevDiary :open="diaryOpen" @close="diaryOpen = false" />
 
     <Onboarding v-if="inited && showOnboarding" :solver="solver" @close="closeOnboarding" />
 
