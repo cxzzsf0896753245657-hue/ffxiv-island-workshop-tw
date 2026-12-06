@@ -203,7 +203,7 @@
       <div v-if="workerPlans.length === 0" class="card empty">
         <span class="empty-icon"><CalendarDays :size="28" /></span>
         <h2>還沒有排班表</h2>
-        <p>按「一鍵排班」，幾秒內就會算出這週收益最高的排法。<br>想同時排下週、依貓耳小員的請求排，或自己排，可以用右上角的按鈕。</p>
+        <p>按「一鍵排班」，幾秒內就會算出這週收益最高的排法。<br>想同時排下週、依貓耳小員的請求排，或自己排，可以用上方的按鈕。</p>
         <div class="actions">
           <button class="btn btn-primary btn-lg" type="button" @click="createPlanFromSolve(1)">
             <Sparkles :size="18" />一鍵排班

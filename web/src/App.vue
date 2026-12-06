@@ -34,6 +34,7 @@
           <span>外觀</span>
           <small>{{ modeShort }}</small>
         </button>
+        <span class="app-version" title="網站版本">{{ version }}</span>
       </div>
     </aside>
 
@@ -82,7 +83,7 @@
           原作：<a href="https://github.com/ffxiv-cyou/ffxiv-island-sanctuary-craftwork" target="_blank" rel="noopener">ffxiv-cyou / 無人島工坊求解器</a>
           ・產品、材料名稱與遊戲用語依繁中服遊戲資料
         </p>
-        <p>聯絡信箱：<a :href="'mailto:' + contactMail">{{ contactMail }}</a></p>
+        <p>聯絡信箱：<a :href="'mailto:' + contactMail">{{ contactMail }}</a><span class="footer-version">・版本 {{ version }}</span></p>
         <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved. 本站為玩家自製工具，與 SQUARE ENIX 無關；遊戲圖片與資料版權屬於 SQUARE ENIX。</p>
       </footer>
     </main>
@@ -170,6 +171,9 @@ interface NavItem { to: string; label: string; side: string; short: string; icon
   }
 })
 export default class App extends Vue {
+  /** 網站版本號（顯示在左下角） */
+  version = "v1.0.0";
+
   solver: SolverProxy = new SolverProxy();
   theme = themeState;
 
@@ -457,6 +461,22 @@ export default class App extends Vue {
       color: var(--warn-text);
     }
   }
+}
+
+.footer-version { display: none; }
+
+@media (max-width: 767px) {
+  .footer-version { display: inline; }
+}
+
+.app-version {
+  display: block;
+  margin-top: 2px;
+  text-align: center;
+  font: 600 11px / 1.2 var(--font);
+  color: var(--text-3, var(--text-2));
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .theme-toggle {
