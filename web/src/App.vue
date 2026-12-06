@@ -34,6 +34,10 @@
           <span>外觀</span>
           <small>{{ modeShort }}</small>
         </button>
+        <button class="theme-toggle" type="button" title="開發日記：版本更新紀錄" @click="diaryOpen = true">
+          <NotebookPen :size="18" />
+          <span>開發</span>
+        </button>
         <span class="app-version" title="網站版本">{{ version }}</span>
       </div>
     </aside>
@@ -120,8 +124,13 @@
           <component :is="item.icon" :size="22" />
           <span>{{ item.label }}</span>
         </RouterLink>
+        <button type="button" class="more-item" role="menuitem" @click="moreOpen = false; diaryOpen = true">
+          <NotebookPen :size="22" />
+          <span>開發日記</span>
+        </button>
       </div>
     </div>
+    <DevDiary v-if="diaryOpen" @close="diaryOpen = false" />
 
     <Onboarding v-if="inited && showOnboarding" :solver="solver" @close="closeOnboarding" />
 
@@ -150,10 +159,12 @@ import ItemDetailComponent from "./components/ItemDetail.vue";
 import Onboarding from "./components/Onboarding.vue";
 import SiteLinks, { ContactMail } from "./components/SiteLinks.vue";
 import PageScrollbar from "./components/PageScrollbar.vue";
+import DevDiary from "./components/DevDiary.vue";
+import { AppVersion } from "./model/devDiary";
 import { processFeed, notifyShortage } from "./model/pasture";
 import {
   CalendarDays, TrendingUp, Calculator, Settings, BookOpen, Hammer,
-  Sun, Moon, Monitor, CircleCheck, CircleAlert, PawPrint, Map as MapIcon, Compass, Ellipsis,
+  Sun, Moon, Monitor, CircleCheck, CircleAlert, PawPrint, Map as MapIcon, Compass, Ellipsis, NotebookPen,
 } from "lucide-vue-next";
 
 const ONBOARD_KEY = "MJICraftworksOnboarded";
@@ -167,12 +178,14 @@ interface NavItem { to: string; label: string; side: string; short: string; icon
     Onboarding,
     SiteLinks,
     PageScrollbar,
-    Hammer, CircleCheck, CircleAlert, Ellipsis,
+    DevDiary,
+    Hammer, CircleCheck, CircleAlert, Ellipsis, NotebookPen,
   }
 })
 export default class App extends Vue {
   /** 網站版本號（顯示在左下角） */
-  version = "v1.0.0";
+  version = AppVersion;
+  diaryOpen = false;
 
   solver: SolverProxy = new SolverProxy();
   theme = themeState;
@@ -662,6 +675,11 @@ export default class App extends Vue {
 }
 
 .more-item {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
