@@ -1,4 +1,4 @@
-name: 建置並部署到 GitHub Pages
+name: 建置並推送到 gh-pages
 
 on:
   push:
@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -51,9 +49,6 @@ jobs:
         run: |
           npm ci
           npm run build-only
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web/dist
       - uses: actions/upload-artifact@v4
         with:
           name: site
@@ -79,15 +74,3 @@ jobs:
           git add -A
           git commit -q -m "部署 ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
-
-  deploy:
-    name: 部署（GitHub Actions 來源，改用分支後會移除）
-    continue-on-error: true
-    needs: [test, build]
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
