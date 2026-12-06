@@ -49,28 +49,30 @@
         </div>
       </div>
 
+      <!-- 跟「手動選擇」同一個版面：本週、下週左右並排 -->
       <div class="picked-cols" :class="{ two: twoWeeks }">
-      <div v-for="(grp, gi) in shownGroups" :key="gi" class="picked">
-        <div v-if="twoWeeks" class="picked-head">{{ groupLabel(gi) }}</div>
-        <div v-for="(slot, i) in grp" :key="i" class="picked-row mji-info-box">
-          <icon v-if="slot.id > 0" class="item" :class="'item-' + recipes[slot.id].Icon" />
-          <span v-else class="empty-icon-box"><CircleHelp :size="20" /></span>
-          <div class="picked-body">
-            <select v-model.number="slot.id" :aria-label="'第 ' + (i + 1) + ' 樣產品'">
-              <option :value="0" disabled>請選擇產品</option>
-              <option v-for="r in optionsFor(slot.time)" :key="r.Id" :value="r.Id">
-                {{ name(r.Name) }}（{{ r.Time }}h）
-              </option>
-            </select>
-            <span class="picked-meta">
-              {{ slot.time }} 小時・需要 {{ favorNum(slot.time) }} 個
-              <span v-if="slot.id > 0 && slot.score < 0.85 && slot.score > 0" class="badge warn">請確認</span>
-              <span v-else-if="slot.id > 0 && slot.score >= 0.85" class="badge accent">已辨識</span>
-            </span>
+        <div v-for="(grp, gi) in shownGroups" :key="gi" class="picked">
+          <div class="picked-head">
+            <strong>{{ weekName(gi) }}</strong>
+            <small v-if="twoWeeks && gi === 1" class="muted">選填</small>
+            <span class="fw-count" :class="{ full: grp.every(s => s.id > 0) }">{{ grp.filter(s => s.id > 0).length }}/3</span>
           </div>
+          <label
+            v-for="(slot, i) in grp"
+            :key="i"
+            class="picked-row mji-step-box"
+            :class="{ warn: slot.id > 0 && slot.score > 0 && slot.score < 0.85, empty: slot.id <= 0 }"
+            :title="slot.id > 0 && slot.score > 0 && slot.score < 0.85 ? '辨識信心較低，請確認' : ''"
+          >
+            <icon v-if="slot.id > 0" class="item" :class="'item-' + recipes[slot.id].Icon" />
+            <span v-else class="empty-icon-box"><CircleHelp :size="18" /></span>
+            <select v-model.number="slot.id" :aria-label="weekName(gi) + '第 ' + (i + 1) + ' 樣產品'">
+              <option :value="0" disabled>選擇 {{ slot.time }} 小時的產品</option>
+              <option v-for="r in optionsFor(slot.time)" :key="r.Id" :value="r.Id">{{ name(r.Name) }}</option>
+            </select>
+            <span class="picked-hours">{{ slot.time }}h</span>
+          </label>
         </div>
-      </div>
-
       </div>
 
       <details v-if="result?.text" class="raw-text">
@@ -141,6 +143,13 @@ export default class FavorScan extends Vue {
 
   get bothReady() {
     return this.pickedGroups.length > 1 && this.pickedGroups.slice(0, 2).every(g => g.length === 3 && g.every(p => p.id > 0));
+  }
+
+  /** 欄位標題，跟手動選擇一樣用「本週／下週」 */
+  weekName(i: number) {
+    if (!this.twoWeeks) return "請求";
+    if (this.result?.periods) return i === 0 ? "本週" : "下週";
+    return i === 0 ? "本週（第一組）" : "下週（第二組）";
   }
 
   groupLabel(i: number) {
@@ -284,7 +293,7 @@ export default class FavorScan extends Vue {
 
 <style lang="scss">
 .favor-scan {
-  width: min(560px, calc(100vw - 64px));
+  width: min(680px, calc(100vw - 64px));
 }
 
 .scan-drop {
@@ -429,17 +438,34 @@ export default class FavorScan extends Vue {
   border: 1px solid var(--border);
 }
 
-.picked-cols.two {
+.picked-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  width: min(680px, calc(100vw - 64px));
 }
 
 .picked-head {
-  font-weight: 700;
-  font-size: 15px;
-  margin-bottom: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  strong { font-size: 15px; }
+
+  .fw-count {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--surface-2, rgba(127, 127, 127, .12));
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-3);
+
+    &.full {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+  }
 }
 
 .picked {
@@ -448,14 +474,24 @@ export default class FavorScan extends Vue {
   gap: 6px;
 }
 
+/* 跟手動選擇的產品列同規格：高 40、圖示 32、右邊時數 */
 .picked-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px 6px 6px;
+  min-height: 40px;
+  padding: 3px 10px 3px 3px;
+  cursor: pointer;
+
+  &:hover { border-color: var(--accent); }
+  &.warn { border-color: var(--warn, #d9a23a); }
+  &.empty { border-style: dashed; }
 
   icon.item {
     flex: none;
+    width: 32px !important;
+    height: 32px !important;
+    background-size: cover !important;
     border-radius: 6px;
   }
 
@@ -463,32 +499,34 @@ export default class FavorScan extends Vue {
     display: grid;
     place-items: center;
     flex: none;
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
     border-radius: 6px;
-    background: var(--surface-3);
+    background: var(--surface-3, var(--surface-2));
     color: var(--text-3);
   }
 
-  .picked-body {
+  select {
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    height: 32px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-md);
+    cursor: pointer;
+    text-overflow: ellipsis;
 
-    select {
-      width: 100%;
-      font-weight: 600;
-    }
+    &:focus-visible { outline: 2px solid var(--accent); border-radius: 6px; }
   }
 
-  .picked-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  .picked-hours {
+    flex: none;
     font-size: var(--fs-sm);
-    color: var(--text-2);
+    font-weight: 600;
+    color: var(--text-3);
   }
 }
 
@@ -512,7 +550,7 @@ export default class FavorScan extends Vue {
 }
 
 @media (max-width: 767px) {
-  .picked-cols.two { grid-template-columns: minmax(0, 1fr); }
+  .picked-cols { grid-template-columns: minmax(0, 1fr); }
 
   .favor-scan {
     width: 100%;
