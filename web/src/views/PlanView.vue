@@ -55,7 +55,15 @@
           :active="isSolveFavor && favorMode === 'scan'"
           @apply="(ids: number[], group: number) => applyScannedFavors(-1, ids, group)"
           @apply-both="applyScannedBoth"
-        />
+        >
+          <label class="favor-uniform">
+            <input v-model="favorUniform" type="checkbox">
+            <span>
+              <strong>所有工坊排同一套班表</strong>
+              <small class="muted">在遊戲裡設好一間後存成預設，其他工坊直接套用；收益可能比分開排略低一點。</small>
+            </span>
+          </label>
+        </favor-scan>
         <div v-if="favorMode === 'manual'" class="favor-weeks">
           <div v-for="(list, w) in [solveFavors, solveFavorsNext]" :key="w" class="favor-col">
             <div class="favor-col-head">
@@ -79,14 +87,17 @@
             </div>
           </div>
         </div>
-        <label class="favor-uniform">
-          <input v-model="favorUniform" type="checkbox">
-          <span>
-            <strong>所有工坊排同一套班表</strong>
-            <small class="muted">在遊戲裡設好一間後存成預設，其他工坊直接套用；收益可能比分開排略低一點。</small>
-          </span>
-        </label>
+        <template v-if="favorMode === 'manual'">
+          <label class="favor-uniform">
+            <input v-model="favorUniform" type="checkbox">
+            <span>
+              <strong>所有工坊排同一套班表</strong>
+              <small class="muted">在遊戲裡設好一間後存成預設，其他工坊直接套用；收益可能比分開排略低一點。</small>
+            </span>
+          </label>
+        </template>
         <div
+          v-if="favorMode === 'manual'"
           class="mji-footer"
           style="text-align: right;"
         >
@@ -963,6 +974,8 @@ class WorkerPlan {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   width: min(680px, calc(100vw - 64px));
+  height: var(--favor-body-h, 194px);
+  align-content: start;
 
   .solve-favor-body { width: auto; }
 
@@ -1100,7 +1113,7 @@ class WorkerPlan {
 .favor-weeks .solve-favor-body { gap: 6px; }
 
 @media (max-width: 767px) {
-  .favor-weeks { grid-template-columns: minmax(0, 1fr); }
+  .favor-weeks { grid-template-columns: minmax(0, 1fr); height: auto; }
 
   .plan-share-view,
   .solver {

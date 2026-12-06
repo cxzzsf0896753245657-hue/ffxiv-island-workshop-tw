@@ -9,9 +9,8 @@
       @dragleave="dragOver = false"
       @drop.prevent="onDrop"
     >
-      <ImageUp :size="30" />
-      <p class="drop-title">上傳「貓耳小員的請求」視窗截圖</p>
-      <p class="muted">拖曳圖片到這裡，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上剛截的圖</p>
+      <p class="drop-title"><ImageUp :size="20" />上傳「貓耳小員的請求」視窗截圖</p>
+      <p class="muted">拖曳圖片到這裡，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上；截整個畫面也可以，圖片不會上傳。</p>
       <div class="drop-actions">
         <label class="btn btn-primary">
           <Upload :size="17" />選擇圖片
@@ -21,9 +20,6 @@
           <MonitorUp :size="17" />擷取遊戲畫面
         </button>
       </div>
-      <p class="muted tip">
-        在遊戲中打開貓耳小員的請求視窗後截圖即可，截整個畫面也可以。圖片只在你的瀏覽器裡辨識，不會上傳。
-      </p>
       <p v-if="stage === 'error'" class="scan-error">
         <CircleAlert :size="16" />{{ error }}
       </p>
@@ -41,14 +37,7 @@
 
     <!-- 結果 -->
     <div v-else class="scan-result">
-      <div class="result-head">
-        <img v-if="preview" :src="preview" alt="截圖預覽" class="scan-thumb">
-        <div>
-          <p class="result-title">辨識到 {{ result?.candidates.length ?? 0 }} 樣產品</p>
-          <p class="muted">確認下面三樣是否正確，不對可以直接改。</p>
-        </div>
-      </div>
-
+      <pre v-if="showRaw && result?.text" class="raw-pop" @click="showRaw = false">{{ result.text }}</pre>
       <!-- 跟「手動選擇」同一個版面：本週、下週左右並排 -->
       <div class="picked-cols" :class="{ two: twoWeeks }">
         <div v-for="(grp, gi) in shownGroups" :key="gi" class="picked">
@@ -75,23 +64,27 @@
         </div>
       </div>
 
-      <details v-if="result?.text" class="raw-text">
-        <summary>辨識出的原始文字</summary>
-        <pre>{{ result.text }}</pre>
-      </details>
+    </div>
 
-      <div class="mji-footer">
-        <button class="btn btn-ghost" type="button" @click="reset">重新上傳</button>
-        <button v-if="twoWeeks && bothReady" class="btn btn-ghost" type="button" @click="apply">
-          只用{{ groupLabel(0) }}
+    <!-- 勾選項目放在按鈕上面，跟手動選擇同順序 -->
+    <slot />
+
+    <div class="mji-footer scan-footer">
+      <span v-if="stage === 'done'" class="scan-meta">
+        <img v-if="preview" :src="preview" alt="截圖預覽" class="scan-thumb">
+        <span>辨識到 {{ result?.candidates.length ?? 0 }} 樣產品</span>
+        <button v-if="result?.text" class="link-btn" type="button" @click="showRaw = !showRaw">原始文字</button>
+        <button class="link-btn" type="button" @click="reset">重新上傳</button>
+      </span>
+      <template v-if="stage === 'done' && twoWeeks && bothReady">
+        <button class="btn btn-ghost" type="button" @click="apply">只排本週</button>
+        <button class="btn btn-primary" type="button" @click="applyBoth">
+          <Sparkles :size="17" />依請求排兩週
         </button>
-        <button v-if="twoWeeks && bothReady" class="btn btn-primary" type="button" @click="applyBoth">
-          <Check :size="17" />兩週都使用
-        </button>
-        <button v-else class="btn btn-primary" type="button" :disabled="!ready" @click="apply">
-          <Check :size="17" />使用這三樣
-        </button>
-      </div>
+      </template>
+      <button v-else class="btn btn-primary" type="button" :disabled="stage !== 'done' || !ready" @click="apply">
+        <Sparkles :size="17" />依請求排班
+      </button>
     </div>
   </div>
 </template>
@@ -101,12 +94,12 @@ import { Component, Prop, Vue } from "vue-facing-decorator";
 import type { SolverProxy } from "@/model/solver";
 import { CraftworkData, Region } from "@/data/data";
 import { scanFavors, favorNum, type FavorScanResult } from "@/model/favorScan";
-import { ImageUp, Upload, MonitorUp, Loader, Check, CircleAlert, CircleHelp } from "lucide-vue-next";
+import { ImageUp, Upload, MonitorUp, Loader, Sparkles, CircleAlert, CircleHelp } from "lucide-vue-next";
 
 interface Slot { id: number; time: number; score: number }
 
 @Component({
-  components: { ImageUp, Upload, MonitorUp, Loader, Check, CircleAlert, CircleHelp },
+  components: { ImageUp, Upload, MonitorUp, Loader, Sparkles, CircleAlert, CircleHelp },
   emits: ["apply", "apply-both"],
 })
 export default class FavorScan extends Vue {
@@ -117,6 +110,7 @@ export default class FavorScan extends Vue {
   active?: boolean;
 
   stage: "idle" | "busy" | "done" | "error" = "idle";
+  showRaw = false;
   error = "";
   progress = 0;
   progressStage = "準備辨識";
@@ -278,6 +272,7 @@ export default class FavorScan extends Vue {
     this.result = null;
     this.pickedGroups = [];
     this.error = "";
+    this.showRaw = false;
   }
 
   mounted() {
@@ -296,13 +291,66 @@ export default class FavorScan extends Vue {
   width: min(680px, calc(100vw - 64px));
 }
 
+/* 截圖、手動兩種模式內容區同高，切換時視窗不跳 */
+.favor-scan > .scan-drop,
+.favor-scan > .scan-busy,
+.favor-scan > .scan-result {
+  height: var(--favor-body-h, 194px);
+  box-sizing: border-box;
+}
+
+.scan-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.scan-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+
+  .scan-thumb { width: 44px; height: 30px; }
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+}
+
+.raw-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .scan-drop {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  justify-content: center;
   gap: 8px;
-  padding: 26px 18px;
+  padding: 12px 18px;
   border: 2px dashed var(--border-strong);
   border-radius: var(--radius);
   background: var(--surface-2);
@@ -323,9 +371,12 @@ export default class FavorScan extends Vue {
   }
 
   .drop-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     color: var(--text);
     font-weight: 700;
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .drop-actions {
@@ -364,6 +415,7 @@ export default class FavorScan extends Vue {
 .scan-busy {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 12px;
 
   .busy-text {
@@ -394,13 +446,14 @@ export default class FavorScan extends Vue {
 
 .scan-preview {
   width: 100%;
-  max-height: 220px;
+  max-height: 100px;
   object-fit: contain;
   border-radius: var(--radius-sm);
   background: var(--surface-3);
 }
 
 .scan-result {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -448,7 +501,7 @@ export default class FavorScan extends Vue {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 
   strong { font-size: 15px; }
 
@@ -530,30 +583,14 @@ export default class FavorScan extends Vue {
   }
 }
 
-.raw-text {
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-
-  summary {
-    cursor: pointer;
-  }
-
-  pre {
-    max-height: 160px;
-    overflow: auto;
-    white-space: pre-wrap;
-    padding: 8px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    font-size: 12px;
-  }
-}
-
 @media (max-width: 767px) {
   .picked-cols { grid-template-columns: minmax(0, 1fr); }
 
   .favor-scan {
     width: 100%;
   }
+
+  .favor-scan > .scan-result { height: auto; }
+  .scan-footer { flex-wrap: wrap; }
 }
 </style>
