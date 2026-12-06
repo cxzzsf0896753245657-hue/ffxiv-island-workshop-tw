@@ -69,6 +69,7 @@
                 <div class="favor-item-body">
                   <span>{{getFavorName(item.id)}}</span>
                 </div>
+                <span class="favor-hours">{{ solver.Recipes[item.id].Time }}h・{{ item.num }} 個</span>
               </div>
               <div class="solve-favor-item" v-if="list.length < 3" @click="editFavorWeek(w, list.length)">
                 <button class="plan-add">
@@ -1047,10 +1048,26 @@ class WorkerPlan {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 4px 4px;
+  padding: 3px 10px 3px 3px;
   user-select: none;
   cursor: pointer;
-  min-height: 50px;
+  min-height: 40px;
+
+  icon.item {
+    flex: none;
+    width: 32px !important;
+    height: 32px !important;
+    background-size: cover !important;
+    border-radius: 6px;
+  }
+
+  .favor-hours {
+    flex: none;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
 
   &:hover {
     border-color: var(--accent);
@@ -1069,8 +1086,12 @@ class WorkerPlan {
 
   .plan-add {
     width: 100%;
+    min-height: 32px;
+    icon { transform: scale(.6); }
   }
 }
+
+.favor-weeks .solve-favor-body { gap: 6px; }
 
 @media (max-width: 767px) {
   .favor-weeks { grid-template-columns: minmax(0, 1fr); }
