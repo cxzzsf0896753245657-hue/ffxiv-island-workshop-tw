@@ -4,6 +4,12 @@
  * 全部在瀏覽器內完成：Tesseract.js 做文字辨識（語言資料第一次使用時從 jsDelivr 下載並快取），
  * 再把辨識到的文字與產品名稱做模糊比對。請求固定是 4、6、8 小時的產品各一樣，
  * 用這個規則從候選中挑出最可信的組合。
+ *
+ * 參考潛水艇計時器的截圖辨識做法改良：
+ * - 依圖片種類指定版面分析模式（只截視窗用「整塊文字」，整張螢幕用「自動版面／零散文字」），不再讓 Tesseract 漏讀整行
+ * - 白底黑字的灰階圖（不硬切黑白），保留字的邊緣，筆畫細的字比較不會斷掉
+ * - 名稱比對先找完全一致的，再做模糊比對；產品名稱共同的前綴（海島、開拓工坊）不算數，後半段的關鍵字也要對得上
+ * - 前幾輪沒找齊時，再用「只認產品名稱裡出現過的字」重新辨識一次
  */
 import { CraftworkData, type CraftworkObject as Recipe } from "@/data/data";
 
@@ -56,6 +62,13 @@ async function getWorker(lang: string): Promise<any> {
   })();
   workerPromise.catch(() => { workerPromise = null; });
   return workerPromise;
+}
+
+/** 產品名稱與標題列會用到的所有字，給「只認這些字」的辨識使用 */
+function charWhitelist(recipes: Recipe[]): string {
+  const set = new Set<string>("本下週期0123456789/:：～~-x×");
+  for (const r of recipes) if (r.Name) for (const ch of r.Name) set.add(ch);
+  return [...set].join("");
 }
 
 /** 讀入圖片（檔案、剪貼簿或擷取的畫面） */
@@ -245,6 +258,46 @@ function darkTextMask(src: HTMLCanvasElement): HTMLCanvasElement {
   return c;
 }
 
+/**
+ * 前處理變體 S（潛水艇計時器的做法）：轉灰階，深色底就反白成白底黑字，
+ * 不硬切黑白，保留字邊緣的灰階，再把亮度拉滿 0–255。
+ */
+function softGray(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = src.width;
+  c.height = src.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const n = d.length / 4;
+  const gray = new Uint8ClampedArray(n);
+  let sum = 0;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    gray[p] = g;
+    sum += g;
+  }
+  const invert = sum / n < 128;
+  const hist = new Uint32Array(256);
+  for (let p = 0; p < n; p++) hist[invert ? 255 - gray[p] : gray[p]]++;
+  // 背景（最多的亮度）當白色，最暗的 1% 當黑色
+  let acc = 0, lo = 0;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.01) { lo = v; break; } }
+  let bgv = 255, bgN = 0;
+  for (let v = 0; v < 256; v++) if (hist[v] > bgN) { bgN = hist[v]; bgv = v; }
+  const hi = Math.max(lo + 40, bgv);
+  const range = hi - lo;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    const g = invert ? 255 - gray[p] : gray[p];
+    const v = Math.max(0, Math.min(255, (g - lo) / range * 255));
+    d[i] = d[i + 1] = d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
 /** 平均亮度（0–255），用來判斷是淺色還是深色視窗 */
 function meanLum(src: HTMLCanvasElement) {
   const s = document.createElement("canvas");
@@ -258,10 +311,22 @@ function meanLum(src: HTMLCanvasElement) {
   return sum / (d.length / 4);
 }
 
+/**
+ * 是不是「本週期／下週期：2026/12/8 16:00～2026/12/15 15:59」這種標題列。
+ * 辨識常把「週」「期」讀錯、把年份讀掉一碼，所以只要符合其中一個特徵就算：
+ * 「本／下＋週期」、日期（年/月/日）、或「時:分～」。
+ */
+function isHeader(text: string) {
+  const t = text.replace(/\s+/g, "");
+  return /[本下][週周迴迥過][期其朋]/.test(t)
+    || /\d{2,4}[\/／]\d{1,3}[\/／]\d{1,2}/.test(t)
+    || /\d{1,2}[:：.]\d{2}[~～〜\-—]/.test(t);
+}
+
 /** 「本週期／下週期：2026/12/8 16:00～…」這類標題列的位置（0–1） */
 function headerYs(lines: Line[], height: number): number[] {
   return lines
-    .filter(l => /20\d\d\s*\/\s*\d{1,2}\s*\/\s*\d{1,2}/.test(l.text) || /[本下]\s*週\s*期/.test(l.text))
+    .filter(l => isHeader(l.text))
     .map(l => l.y / height)
     .sort((a, b) => a - b)
     .filter((y, i, arr) => i === 0 || y - arr[i - 1] > 0.05);
@@ -357,6 +422,48 @@ function minScore(len: number) {
   return 1; // 3 個字以下必須完全相符
 }
 
+/** 名稱後半段（去掉「海島」「開拓工坊」等共同前綴）至少要對到多少 */
+function coreMin(len: number) {
+  if (len >= 3) return 0.6;
+  if (len === 2) return 0.5;
+  return 1;
+}
+
+/**
+ * 一個產品名稱在一行文字裡的最佳比對。
+ * 完整名稱對得上時，還要檢查後半段的關鍵字：「開拓工坊焦糖」和「開拓工坊魚派」前四個字一樣，
+ * 只看整串會以為很像，所以分數取整串和後半段的平均，後半段太不像就不算。
+ * 前綴沒讀到時，只用後半段比對，分數打一點折扣。
+ */
+function matchName(full: string, core: string, text: string): { score: number; at: number; len: number; exact: boolean } | null {
+  let best: { score: number; at: number; len: number; exact: boolean } | null = null;
+  const take = (score: number, at: number, len: number, exact: boolean) => {
+    if (!best || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && len > best.len)) best = { score: Math.min(1, score), at, len, exact };
+  };
+  const [s, at, len] = bestWindow(full, text);
+  if (at >= 0 && s >= minScore(full.length)) {
+    if (s >= 1) take(1, at, len, true);
+    else if (core === full) take(s, at, len, false);
+    else {
+      const part = text.substr(Math.max(0, at - 1), len + 2);
+      const [cs] = bestWindow(core, part);
+      if (cs >= coreMin(core.length)) take((s + cs) / 2, at, len, false);
+    }
+  }
+  if (core !== full) {
+    const [s2, at2, len2] = bestWindow(core, text);
+    if (at2 >= 0 && s2 >= minScore(core.length)) {
+      // 前面清楚讀到另一種前綴（例如名稱是「開拓工坊甜新薯」，畫面上卻是「海島甜新薯…」），多半是別樣產品
+      const prefix = full.slice(0, full.length - core.length);
+      const before = text.slice(Math.max(0, at2 - 4), at2);
+      const clash = (before.endsWith("海島") && !prefix.endsWith("海島"))
+        || (/工[坊房]$/.test(before) && !/工[坊房]$/.test(prefix));
+      take(s2 * (core.length >= 4 ? 0.97 : 0.9) * (clash ? 0.8 : 1), at2, len2, false);
+    }
+  }
+  return best;
+}
+
 /** 在辨識結果中找出所有產品名稱的位置與候選 */
 export function detectProducts(lines: Line[], recipes: Recipe[], width: number, height: number): Detection[] {
   const items = recipes
@@ -369,24 +476,18 @@ export function detectProducts(lines: Line[], recipes: Recipe[], width: number, 
     if (!text.trim()) continue;
     // 同一行可能有多個名稱（兩欄並排）：反覆取最佳位置並遮掉
     for (let guard = 0; guard < 4; guard++) {
-      const scored: { c: FavorCandidate; at: number; len: number }[] = [];
+      const scored: { c: FavorCandidate; at: number; len: number; exact: boolean }[] = [];
       for (const it of items) {
-        let best: { s: number; at: number; len: number } | null = null;
-        const tries: [string, number][] = [[it.full, 1]];
-        if (it.core !== it.full) tries.push([it.core, it.core.length >= 4 ? 0.97 : 0.9]);
-        for (const [name, weight] of tries) {
-          const [s, at, len] = bestWindow(name, text);
-          if (at < 0 || s < minScore(name.length)) continue;
-          const sc = s * weight;
-          if (!best || sc > best.s + 1e-6 || (Math.abs(sc - best.s) < 1e-6 && len > best.len)) best = { s: sc, at, len };
-        }
-        if (best) scored.push({ c: { id: it.r.Id, score: Math.min(1, best.s), x: 0, y: 0, time: it.r.Time }, at: best.at, len: best.len });
+        const m = matchName(it.full, it.core, text);
+        if (m) scored.push({ c: { id: it.r.Id, score: m.score, x: 0, y: 0, time: it.r.Time }, at: m.at, len: m.len, exact: m.exact });
       }
       if (scored.length === 0) break;
       scored.sort((a, b) => b.c.score - a.c.score || b.len - a.len);
       const top = scored[0];
+      // 完全一致的名稱優先：有完全一致的，就不再列模糊比對的候選
+      const pool = top.exact ? scored.filter(s => s.exact) : scored;
       // 與最佳者重疊、分數接近的都留作候選
-      const alts = scored.filter(s =>
+      const alts = pool.filter(s =>
         s.c.score >= top.c.score - 0.06 &&
         s.at < top.at + top.len && top.at < s.at + s.len
       ).slice(0, 8);
@@ -404,7 +505,10 @@ export function detectProducts(lines: Line[], recipes: Recipe[], width: number, 
 function mergeDetections(dets: Detection[]): Detection[] {
   const out: Detection[] = [];
   for (const d of dets) {
-    const same = out.find(o => Math.abs(o.y - d.y) < 0.025 && Math.abs(o.x - d.x) < 0.12);
+    // 同一行在不同輪辨識的文字框寬度不同（有沒有連「×8」一起讀），x 會偏移；
+    // 同一高度、又是同一樣產品，就當作同一個位置
+    const top = d.alts[0]?.id;
+    const same = out.find(o => Math.abs(o.y - d.y) < 0.025 && (Math.abs(o.x - d.x) < 0.12 || o.alts[0]?.id === top));
     if (!same) { out.push({ x: d.x, y: d.y, alts: [...d.alts] }); continue; }
     for (const a of d.alts) {
       const prev = same.alts.find(p => p.id === a.id);
@@ -490,37 +594,99 @@ export function groupFavors(cands: FavorCandidate[]): FavorCandidate[][] {
 }
 
 /** 完整流程：圖片 → 文字 → 產品 */
+/** 前處理方式：mask＝只留文字顏色（黑白），soft＝白底黑字灰階（潛水艇做法），contrast＝灰階拉高對比 */
+type Prep = "mask" | "soft" | "contrast";
+/**
+ * 一輪辨識：前處理＋版面分析模式（PSM）。
+ * 6＝整塊文字（只截視窗時最準）、4＝一欄長短不一的文字、11＝零散文字（整張螢幕、中間夾著圖示時不會漏行）、3＝自動版面
+ */
+export interface ScanPass { prep: Prep; psm: "3" | "4" | "6" | "11"; whitelist?: boolean }
+
+/** 只截了請求視窗（或自動找到的視窗區塊） */
+export const CROP_PASSES: ScanPass[] = [
+  { prep: "soft", psm: "6" },
+  { prep: "mask", psm: "11" },
+  { prep: "contrast", psm: "4" },
+];
+/** 整張遊戲畫面 */
+export const FULL_PASSES: ScanPass[] = [
+  { prep: "soft", psm: "11" },
+  { prep: "mask", psm: "3" },
+  { prep: "mask", psm: "11" },
+];
+/** 前幾輪沒找齊時的最後一輪：只認產品名稱裡出現過的字 */
+export const RESCUE_PASS: ScanPass = { prep: "soft", psm: "11", whitelist: true };
+
+/** 完整流程：圖片 → 文字 → 產品 */
 export async function scanFavors(
   source: Blob | HTMLVideoElement | HTMLCanvasElement,
   recipes: Recipe[],
   english: boolean,
   onProgress?: Progress,
+  plan?: { crop: ScanPass[]; full: ScanPass[]; rescue: ScanPass | null },
 ): Promise<FavorScanResult> {
   progressCb = onProgress;
   onProgress?.("讀取圖片", 0);
   const raw = await imageToCanvas(source);
   const worker = await getWorker(english ? "eng" : "chi_tra");
+  const cropPasses = plan?.crop ?? CROP_PASSES;
+  const fullPasses = plan?.full ?? FULL_PASSES;
+  const rescue = plan ? plan.rescue : RESCUE_PASS;
+  const whitelist = english ? "" : charWhitelist(recipes);
 
-  // 先試自動找到的深色視窗區塊，找不到或辨識不到再用整張圖
-  const regions: HTMLCanvasElement[] = findPanels(raw).map(r => cropCanvas(raw, r));
-  const tries = [...regions, raw];
+  // 先試自動找到的深色視窗區塊，找不到或辨識不到再用整張圖。
+  // 使用者自己只截了視窗（圖不大）時，整張圖也當成視窗處理。
+  const rects = findPanels(raw);
+  const rawIsCrop = Math.max(raw.width, raw.height) <= 1400;
+  const tries: { canvas: HTMLCanvasElement; crop: boolean }[] = [
+    ...rects.map(r => ({ canvas: cropCanvas(raw, r), crop: true })),
+    { canvas: raw, crop: rawIsCrop },
+  ];
+  const totalSteps = tries.reduce((n, t) => n + (t.crop ? cropPasses.length : fullPasses.length) + (rescue ? 1 : 0), 0);
+  let stepNo = 0;
   const texts: string[] = [];
   const allLines: Line[] = [];
-  let best: { groups: FavorCandidate[][]; dets: Detection[]; quality: number; text: string; periods: boolean } | null = null;
+  let best: { groups: FavorCandidate[][]; dets: Detection[]; quality: number; text: string; periods: boolean; complete: boolean } | null = null;
 
-  for (let k = 0; k < tries.length; k++) {
-    const big = upscale(tries[k]);
+  for (const t of tries) {
+    const big = upscale(t.canvas);
     // 淺色視窗（台服預設的羊皮紙風格）用深色字遮罩，深色視窗用淺色字遮罩
     const light = meanLum(big) > 140;
-    const variants = light ? [darkTextMask(big), contrast(big), textMask(big)] : [textMask(big), contrast(big), darkTextMask(big)];
+    const preps = new Map<Prep, HTMLCanvasElement>();
+    const prep = (p: Prep) => {
+      let c = preps.get(p);
+      if (!c) {
+        c = p === "soft" ? softGray(big) : p === "contrast" ? contrast(big) : light ? darkTextMask(big) : textMask(big);
+        preps.set(p, c);
+      }
+      return c;
+    };
+    const passes = [...(t.crop ? cropPasses : fullPasses)];
     const dets: Detection[] = [];
     let heads: number[] = [];
     let text = "";
-    for (let v = 0; v < variants.length; v++) {
-      const canvas = variants[v];
-      const step = k * variants.length + v, steps = tries.length * variants.length;
-      progressCb = (stage, ratio) => onProgress?.(stage, (step + ratio) / steps);
-      onProgress?.("辨識文字中", step / steps);
+    let state = { groups: [] as FavorCandidate[][], quality: 0, complete: false };
+    const evaluate = () => {
+      const groups = resolveFavors(dets, heads);
+      const quality = groups.reduce((s, g) => s + g.reduce((a, c) => a + c.score, 0), 0);
+      const count = groups.reduce((s, g) => s + g.length, 0);
+      const spots = mergeDetections(dets).length;
+      // 找齊：兩週各三樣；或畫面上只有一週，三樣都很可信
+      const complete = count >= 6 || (count === 3 && heads.length < 2 && spots <= 3 && quality >= 2.7);
+      return { groups, quality, complete };
+    };
+    for (let i = 0; i < passes.length + (rescue ? 1 : 0); i++) {
+      const pass = i < passes.length ? passes[i] : rescue!;
+      // 最後的「只認名稱用字」那一輪，只在前面沒找齊時才跑
+      if (i >= passes.length && state.complete) break;
+      const canvas = prep(pass.prep);
+      const base = stepNo++;
+      progressCb = (stage, ratio) => onProgress?.(stage, Math.min(0.99, (base + ratio) / totalSteps));
+      onProgress?.("辨識文字中", Math.min(0.99, base / totalSteps));
+      await worker.setParameters({
+        tessedit_pageseg_mode: pass.psm,
+        tessedit_char_whitelist: pass.whitelist ? whitelist : "",
+      });
       const { data } = await worker.recognize(canvas, {}, { blocks: true, text: true });
       const lines: Line[] = [];
       for (const b of data.blocks ?? []) {
@@ -533,23 +699,26 @@ export async function scanFavors(
       allLines.push(...lines);
       const h = headerYs(lines, canvas.height);
       if (h.length > heads.length) heads = h;
-      if (v === 0) text = data.text ?? "";
+      if (!text) text = data.text ?? "";
       dets.push(...detectProducts(lines, recipes, canvas.width, canvas.height));
+      state = evaluate();
+      // 這個區塊已經找齊，就不用再跑其他輪
+      if (state.complete) break;
     }
     texts.push(text);
-    const groups = resolveFavors(dets, heads);
-    const quality = groups.reduce((s, g) => s + g.reduce((a, c) => a + c.score, 0), 0);
-    if (!best || quality > best.quality) best = { groups, dets, quality, text, periods: heads.length >= 2 };
-    // 這個區塊已經找到足夠的產品，就不用再試其他區塊或整張圖
-    const count = groups.reduce((s, g) => s + g.length, 0);
-    if (count >= 5 || (groups.length === 1 && count === 3 && quality >= 2.4)) break;
+    if (!best || (state.complete && !best.complete) || (state.complete === best.complete && state.quality > best.quality))
+      best = { ...state, dets: [...dets], text, periods: heads.length >= 2 };
+    // 這個區塊已經找齊，就不用再試其他區塊或整張圖
+    if (state.complete) break;
+    stepNo = Math.max(stepNo, 0);
   }
   progressCb = undefined;
+  await worker.setParameters({ tessedit_char_whitelist: "" }).catch(() => undefined);
 
   const groups = best?.groups ?? [];
   const candidates = groups.reduce((a: FavorCandidate[], g) => a.concat(g), []);
   if ((window as any).__favorDebug)
-    (window as any).__favorOcr = { lines: allLines, dets: best?.dets, candidates, regions: regions.length };
+    (window as any).__favorOcr = { lines: allLines, dets: best?.dets, candidates, regions: rects.length };
   return { groups, candidates, text: best?.text ?? texts[0] ?? "", periods: best?.periods ?? false };
 }
 

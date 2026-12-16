@@ -7,6 +7,15 @@ export interface DiaryEntry {
 
 export const DevDiary: DiaryEntry[] = [
   {
+    date: "2026/12/16",
+    version: "v1.0.2",
+    items: [
+      "排班表和貓耳小員的請求，製作時間後面加上產品分類",
+      "貓耳小員的請求截圖辨識更準：比較不會漏讀產品或選錯，整張遊戲畫面的截圖也比較認得出來",
+      "修正：「開拓工坊辣彩粉」改為遊戲裡的正確名稱「開拓工坊彩椒粉」",
+    ],
+  },
+  {
     date: "2026/12/06",
     version: "v1.0.1",
     items: [

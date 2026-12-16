@@ -27,6 +27,10 @@
         </span>
         <span class="step-time text">{{ time }}h</span>
         <span
+          v-if="themes"
+          class="step-theme text"
+        >{{ themes }}</span>
+        <span
           v-if="pattern"
           class="step-pattern text"
         >{{ patternName }}</span>
@@ -96,6 +100,16 @@ export default class Step extends Vue {
   }
   get time() {
     return this.step.Time;
+  }
+  /** 產品分類（最多兩種），例如「調味料、藥品」 */
+  get themes(): string {
+    const data = this.solver?.data;
+    if (!data) return "";
+    return [this.step.Theme0, this.step.Theme1]
+      .filter(t => t > 0)
+      .map(t => data.GetTheme(t))
+      .filter(Boolean)
+      .join("、");
   }
   get iconPath() {
     return "item-" + this.step.Icon;
@@ -256,7 +270,8 @@ export default class Step extends Vue {
       display: block;
       font-size: 11px;
       line-height: 1.2;
-      > :not(.step-time) { display: none !important; }
+      > :not(.step-time):not(.step-theme) { display: none !important; }
+      .step-theme { display: block; white-space: normal; margin-left: 0 !important; }
     }
 
     .item-remove {

@@ -77,7 +77,7 @@
                 <div class="favor-item-body">
                   <span>{{getFavorName(item.id)}}</span>
                 </div>
-                <span class="favor-hours">{{ solver.Recipes[item.id].Time }}h</span>
+                <span class="favor-hours">{{ solver.Recipes[item.id].Time }}h<span v-if="getFavorThemes(item.id)" class="favor-theme">{{ getFavorThemes(item.id) }}</span></span>
               </div>
               <div class="solve-favor-item favor-empty" v-if="list.length < 3" @click="editFavorWeek(w, list.length)">
                 <button class="plan-add" type="button">
@@ -548,6 +548,13 @@ export default class PlanView extends Vue {
   
   getFavorIcon(id: number) {
     return "item-" +  this.solver.Recipes[id].Icon;
+  }
+
+  /** 產品分類（最多兩種），接在製作時間後面 */
+  getFavorThemes(id: number) {
+    const r = this.solver.Recipes[id];
+    if (!r) return "";
+    return [r.Theme0, r.Theme1].filter(t => t > 0).map(t => this.solver.data.GetTheme(t)).filter(Boolean).join("、");
   }
 
   getFavorName(id: number) {
@@ -1080,6 +1087,11 @@ class WorkerPlan {
     font-weight: 600;
     color: var(--text-3);
     font-variant-numeric: tabular-nums;
+
+    .favor-theme {
+      margin-left: 6px;
+      font-weight: 500;
+    }
   }
 
   &:hover {
