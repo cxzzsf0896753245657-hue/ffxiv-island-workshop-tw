@@ -26,9 +26,9 @@
         <a class="sl-item" :href="ganknow" target="_blank" rel="noopener">
           <Fish :size="16" />用 Ganknow 贊助<span class="sl-end" aria-hidden="true">↗</span>
         </a>
-        <div class="sl-item sl-pending">
-          <Hourglass :size="16" />傳送門審核中
-        </div>
+        <a class="sl-item" :href="portaly" target="_blank" rel="noopener">
+          <Link :size="16" />用 Portaly 傳送門贊助<span class="sl-end" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </div>
@@ -36,12 +36,12 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from "vue-facing-decorator";
-import { Megaphone, Fish, Hourglass } from "lucide-vue-next";
+import { Megaphone, Fish, Link } from "lucide-vue-next";
 
 export const ContactMail = "cxzzsf0896753245657@gmail.com";
 
 @Component({
-  components: { Megaphone, Fish, Hourglass },
+  components: { Megaphone, Fish, Link },
 })
 export default class SiteLinks extends Vue {
   @Prop({ default: false })
@@ -49,6 +49,7 @@ export default class SiteLinks extends Vue {
 
   open = false;
   ganknow = "https://ganknow.com/cxz089675/tip";
+  portaly = "https://portaly.cc/cxz089675";
 
   get reportHref() {
     return "https://forum.gamer.com.tw/C.php?bsn=17608&snA=31907&tnum=1";
